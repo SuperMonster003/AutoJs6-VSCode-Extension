@@ -20,7 +20,10 @@
     ],
     "activationEvents": [
         "onStartupFinished",
-        "onFileSystem:autojs6fs"
+        "onFileSystem:autojs6fs",
+        "onDebugResolve:autojs6",
+        "onDebugDynamicConfigurations:autojs6",
+        "onDebugInitialConfigurations"
     ],
     "main": "./dist/extension.js",
     "l10n": "./l10n",
@@ -28,6 +31,320 @@
         "breakpoints": [
             {
                 "language": "javascript"
+            },
+            {
+                "language": "typescript"
+            }
+        ],
+        "debuggers": [
+            {
+                "type": "autojs6",
+                "label": "%debugger.autojs6.label%",
+                "languages": [
+                    "javascript",
+                    "typescript"
+                ],
+                "configurationAttributes": {
+                    "launch": {
+                        "properties": {
+                            "program": {
+                                "type": "string",
+                                "default": "${file}",
+                                "description": "%debugger.autojs6.program%"
+                            },
+                            "content": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.content%"
+                            },
+                            "project": {
+                                "type": "string",
+                                "default": "${workspaceFolder}",
+                                "description": "%debugger.autojs6.project%"
+                            },
+                            "engine": {
+                                "type": "string",
+                                "enum": [
+                                    "auto",
+                                    "rhino",
+                                    "node"
+                                ],
+                                "enumDescriptions": [
+                                    "%debugger.autojs6.engine.auto%",
+                                    "%debugger.autojs6.engine.rhino%",
+                                    "%debugger.autojs6.engine.node%"
+                                ],
+                                "default": "auto",
+                                "description": "%debugger.autojs6.engine%"
+                            },
+                            "stopOnEntry": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "%debugger.autojs6.stopOnEntry%"
+                            },
+                            "localRoot": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.localRoot%"
+                            },
+                            "remoteRoot": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.remoteRoot%"
+                            },
+                            "pathMappings": {
+                                "type": "array",
+                                "description": "%debugger.autojs6.pathMappings%",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "localPath",
+                                        "remoteName"
+                                    ],
+                                    "properties": {
+                                        "localPath": {
+                                            "type": "string",
+                                            "description": "%debugger.autojs6.pathMappings.localPath%"
+                                        },
+                                        "remoteName": {
+                                            "type": "string",
+                                            "description": "%debugger.autojs6.pathMappings.remoteName%"
+                                        }
+                                    }
+                                }
+                            },
+                            "justMyCode": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "%debugger.autojs6.justMyCode%"
+                            },
+                            "stopAllThreads": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "%debugger.autojs6.stopAllThreads%"
+                            },
+                            "uiThreadPauseTimeoutMs": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "default": 60000,
+                                "description": "%debugger.autojs6.uiThreadPauseTimeoutMs%"
+                            },
+                            "debugChildScripts": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "%debugger.autojs6.debugChildScripts%"
+                            },
+                            "childSessions": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "%debugger.autojs6.childSessions%"
+                            },
+                            "device": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.device%"
+                            },
+                            "host": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.host%"
+                            },
+                            "port": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 65535,
+                                "description": "%debugger.autojs6.port%"
+                            },
+                            "transport": {
+                                "type": "string",
+                                "enum": [
+                                    "auto",
+                                    "tcp",
+                                    "tunnel"
+                                ],
+                                "enumDescriptions": [
+                                    "%debugger.autojs6.transport.auto%",
+                                    "%debugger.autojs6.transport.tcp%",
+                                    "%debugger.autojs6.transport.tunnel%"
+                                ],
+                                "default": "auto",
+                                "description": "%debugger.autojs6.transport%"
+                            },
+                            "token": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.token%"
+                            },
+                            "terminateOnDisconnect": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "%debugger.autojs6.terminateOnDisconnect%"
+                            }
+                        }
+                    },
+                    "attach": {
+                        "properties": {
+                            "targetId": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.targetId%"
+                            },
+                            "targetName": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.targetName%"
+                            },
+                            "waitForTarget": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "%debugger.autojs6.waitForTarget%"
+                            },
+                            "waitTimeoutMs": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 600000,
+                                "description": "%debugger.autojs6.waitTimeoutMs%"
+                            },
+                            "localRoot": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.localRoot%"
+                            },
+                            "remoteRoot": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.remoteRoot%"
+                            },
+                            "pathMappings": {
+                                "type": "array",
+                                "description": "%debugger.autojs6.pathMappings%",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "localPath",
+                                        "remoteName"
+                                    ],
+                                    "properties": {
+                                        "localPath": {
+                                            "type": "string",
+                                            "description": "%debugger.autojs6.pathMappings.localPath%"
+                                        },
+                                        "remoteName": {
+                                            "type": "string",
+                                            "description": "%debugger.autojs6.pathMappings.remoteName%"
+                                        }
+                                    }
+                                }
+                            },
+                            "justMyCode": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "%debugger.autojs6.justMyCode%"
+                            },
+                            "stopAllThreads": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "%debugger.autojs6.stopAllThreads%"
+                            },
+                            "uiThreadPauseTimeoutMs": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "default": 60000,
+                                "description": "%debugger.autojs6.uiThreadPauseTimeoutMs%"
+                            },
+                            "debugChildScripts": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "%debugger.autojs6.debugChildScripts%"
+                            },
+                            "childSessions": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "%debugger.autojs6.childSessions%"
+                            },
+                            "device": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.device%"
+                            },
+                            "host": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.host%"
+                            },
+                            "port": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 65535,
+                                "description": "%debugger.autojs6.port%"
+                            },
+                            "transport": {
+                                "type": "string",
+                                "enum": [
+                                    "auto",
+                                    "tcp",
+                                    "tunnel"
+                                ],
+                                "enumDescriptions": [
+                                    "%debugger.autojs6.transport.auto%",
+                                    "%debugger.autojs6.transport.tcp%",
+                                    "%debugger.autojs6.transport.tunnel%"
+                                ],
+                                "default": "auto",
+                                "description": "%debugger.autojs6.transport%"
+                            },
+                            "token": {
+                                "type": "string",
+                                "description": "%debugger.autojs6.token%"
+                            },
+                            "terminateOnDisconnect": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "%debugger.autojs6.terminateOnDisconnect%"
+                            }
+                        }
+                    }
+                },
+                "initialConfigurations": [
+                    {
+                        "type": "autojs6",
+                        "request": "launch",
+                        "name": "%debugger.autojs6.initial.currentFile%",
+                        "program": "${file}"
+                    }
+                ],
+                "configurationSnippets": [
+                    {
+                        "label": "%debugger.autojs6.snippet.currentFile.label%",
+                        "description": "%debugger.autojs6.snippet.currentFile.description%",
+                        "body": {
+                            "type": "autojs6",
+                            "request": "launch",
+                            "name": "%debugger.autojs6.snippet.currentFile.label%",
+                            "program": "^\"\\${file}\""
+                        }
+                    },
+                    {
+                        "label": "%debugger.autojs6.snippet.project.label%",
+                        "description": "%debugger.autojs6.snippet.project.description%",
+                        "body": {
+                            "type": "autojs6",
+                            "request": "launch",
+                            "name": "%debugger.autojs6.snippet.project.label%",
+                            "project": "^\"\\${workspaceFolder}\""
+                        }
+                    },
+                    {
+                        "label": "%debugger.autojs6.snippet.attach.label%",
+                        "description": "%debugger.autojs6.snippet.attach.description%",
+                        "body": {
+                            "type": "autojs6",
+                            "request": "attach",
+                            "name": "%debugger.autojs6.snippet.attach.label%",
+                            "waitForTarget": true
+                        }
+                    },
+                    {
+                        "label": "%debugger.autojs6.snippet.address.label%",
+                        "description": "%debugger.autojs6.snippet.address.description%",
+                        "body": {
+                            "type": "autojs6",
+                            "request": "launch",
+                            "name": "%debugger.autojs6.snippet.address.label%",
+                            "program": "^\"\\${file}\"",
+                            "host": "127.0.0.1",
+                            "port": 8347
+                        }
+                    }
+                ]
             }
         ],
         "commands": [
@@ -104,6 +421,17 @@
             {
                 "command": "extension.runOnDevice",
                 "title": "%command.extension.runOnDevice.title%",
+                "category": "AutoJs6"
+            },
+            {
+                "command": "extension.debugCurrentFile",
+                "title": "%command.extension.debugCurrentFile.title%",
+                "category": "AutoJs6",
+                "icon": "$(debug-alt)"
+            },
+            {
+                "command": "extension.selectDebugDevice",
+                "title": "%command.extension.selectDebugDevice.title%",
                 "category": "AutoJs6"
             },
             {
@@ -323,6 +651,11 @@
                     "command": "extension.runOnDevice",
                     "group": "navigation@63",
                     "when": "!explorerResourceIsFolder && resourceExtname =~ /\\.(js|mjs|cjs|ts|auto)$/"
+                },
+                {
+                    "command": "extension.debugCurrentFile",
+                    "group": "navigation@64",
+                    "when": "!explorerResourceIsFolder && resourceExtname =~ /\\.(js|mjs|cjs|ts|mts|cts|tsx)$/"
                 },
                 {
                     "command": "extension.stop",
@@ -572,6 +905,13 @@
                     "command": "extension.remoteFiles.copyPath",
                     "when": "view == autojs6.deviceFiles && viewItem =~ /^fs\\./",
                     "group": "5_misc@1"
+                }
+            ],
+            "editor/title/run": [
+                {
+                    "command": "extension.debugCurrentFile",
+                    "group": "navigation@1",
+                    "when": "resourceLangId == javascript || resourceLangId == typescript"
                 }
             ]
         },

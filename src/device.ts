@@ -26,6 +26,7 @@ import {
     toPosixPath,
 } from './protocol';
 import { t } from './i18n';
+import { describeTunnelFrame, TunnelFrameData } from './debugTunnel';
 
 const packageJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8'));
 
@@ -319,6 +320,9 @@ export class Device extends events.EventEmitter {
             case MessageType.COMMAND:
                 this.emit('command', message.data as DeviceCommandParam);
                 break;
+            case MessageType.DAP:
+                this.emit('dap', message.data);
+                return;
             case MessageType.BYE: {
                 const reason = String((message.data as ByeData)?.reason || 'unknown');
                 this.peerByeReason = reason;
@@ -494,8 +498,19 @@ export class Device extends events.EventEmitter {
         if (message.id === undefined && message.type !== MessageType.PONG) {
             message.id = this.nextId++;
         }
-        logDebug(`>> ${this}:`, message.type === MessageType.COMMAND ? { ...message, data: { ...message.data, script: undefined } } : message);
+        if (message.type === MessageType.DAP) {
+            // DAP payloads may hold script sources, evaluated expressions, values and tokens: log the frame kind only.
+            // zh-CN: DAP 负载可能含脚本源码, 被求值的表达式, 变量值与令牌: 只记录帧的种类.
+            logDebug(`>> ${this}: ${describeTunnelFrame(message.data as TunnelFrameData)}`);
+        } else {
+            logDebug(`>> ${this}:`, message.type === MessageType.COMMAND ? { ...message, data: { ...message.data, script: undefined } } : message);
+        }
         return this.write(encodeJsonFrame(message));
+    }
+
+    /** Sends a DAP tunnel frame (roadmap P5.2). zh-CN: 发送 DAP 隧道帧. */
+    sendDap(data: TunnelFrameData): boolean {
+        return this.sendJson({ type: MessageType.DAP, data });
     }
 
     sendBytes(bytes: Buffer): boolean {

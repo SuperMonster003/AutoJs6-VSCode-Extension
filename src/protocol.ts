@@ -33,6 +33,8 @@ export const MessageType = {
     RESPONSE: 'response',
     /** Sent right before an intentional close (v2). zh-CN: 主动关闭前发送 (v2). */
     BYE: 'bye',
+    /** DAP tunnel frame (AutoJs6 with feature `dap`, roadmap P5.2 of 3-Probe Debugger). zh-CN: DAP 隧道帧 (声明 `dap` 的 AutoJs6). */
+    DAP: 'dap',
 } as const;
 
 /**
@@ -116,7 +118,8 @@ export interface ResponseData<T = any> {
 export type RequestMethod =
     | 'fs.roots' | 'fs.list' | 'fs.stat' | 'fs.read' | 'fs.write'
     | 'fs.mkdir' | 'fs.delete' | 'fs.rename'
-    | 'script.run' | 'sys.info';
+    | 'script.run' | 'sys.info'
+    | 'debug.info' | 'debug.start';
 
 export interface RemoteEntry {
     name: string;

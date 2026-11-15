@@ -24,6 +24,7 @@ import { DeviceFilesTreeProvider, DevicesTreeProvider, REMOTE_SCHEME, RemoteFile
 import { Settings } from './settings';
 import { confirm, pickNetworkInterface, showErrorWithAction, showMultiPick, showPick } from './ui';
 import { setLanguage, t } from './i18n';
+import { DebugSupport } from './debug';
 
 const EXTENSION_NAME = 'AutoJs6 VSCode Extension';
 const IP_LOOP_BACK = '127.0.0.1';
@@ -189,6 +190,16 @@ export class Extension implements vscode.Disposable, PairingHandler {
         this.startServers();
         this.devices.pairing = this;
         this.restoreConnections();
+
+        // Remote debugging with 3-Probe Debugger (roadmap P5 of 3-Probe Debugger). zh-CN: 用 3-Probe Debugger 远程调试.
+        this.disposables.push(new DebugSupport(context, {
+            devices: this.devices,
+            adb: this.adb,
+            projectFilter: (localDir: string) => {
+                this.prepareProject(localDir);
+                return this.project?.fileFilter ?? null;
+            },
+        }));
     }
 
     /* Lifecycle. zh-CN: 生命周期. */
