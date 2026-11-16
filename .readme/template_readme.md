@@ -319,6 +319,8 @@
     - {{ vscode211 }}
 - {{ vscode212 }}
     - {{ vscode213 }}
+- {{ vscode222 }}
+    - {{ vscode223 }}
 - {{ vscode214 }}
     - {{ vscode215 }}
 - {{ vscode216 }}

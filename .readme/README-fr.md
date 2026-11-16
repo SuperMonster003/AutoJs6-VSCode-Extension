@@ -328,6 +328,8 @@ Exemple:
     - Une connexion de développement ne porte qu'une session de débogage par tunnel à la fois; pour déboguer plusieurs scripts en même temps, utilisez ADB ou le réseau local direct
 - Un fichier `.mts` ou un projet Node.js s'arrête une fois de plus en passant la première ligne
     - Cela vient de l'endroit où Node.js (V8) s'arrête à l'entrée: la première pause précède la première instruction, il suffit de faire un pas de plus; les points d'arrêt ne sont pas concernés
+- Un script Node.js avec `stopOnEntry` ne s'arrête pas sur la première ligne
+    - Quand l'entrée est un fichier JavaScript contenant des points d'arrêt, le débogueur JavaScript de VSCode place sur sa première ligne un point d'arrêt interne (pour poser les points d'arrêt à temps) qui coïncide avec la pause d'entrée; celle-ci est alors ignorée et le premier arrêt est un point d'arrêt. Pour s'arrêter sur la première ligne, posez-y aussi un point d'arrêt
 - Un fichier `.ts` seul ne s'exécute pas sur Node.js
     - Un fichier `.ts` seul est compilé et s'exécute sur Rhino; pour exécuter du TypeScript sur Node.js, utilisez un fichier `.mts` / `.cts` ou un projet Node.js
 - D'autres éditeurs (par exemple Neovim ou les IDE JetBrains) peuvent-ils déboguer

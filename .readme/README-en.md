@@ -328,6 +328,8 @@ Example:
     - One development connection carries one tunnel debug session at a time; to debug several scripts at once, use ADB or LAN direct
 - A Node.js `.mts` file or Node.js project stops once more when stepping over the first line
     - This comes from where Node.js (V8) pauses on entry: the first pause is before the first statement, so step once more; breakpoints are not affected
+- A Node.js script with `stopOnEntry` does not stop on the first line
+    - When the entry is a JavaScript file with breakpoints in it, the JavaScript debugger of VSCode puts an internal breakpoint on its first line (to set the breakpoints in time), which meets the entry pause, so the entry pause is passed over and the first stop is a breakpoint; to stop on the first line, set a breakpoint there as well
 - A single `.ts` file does not run on Node.js
     - A single `.ts` file is compiled and runs on Rhino; to run TypeScript on Node.js, use a `.mts` / `.cts` file or a Node.js project
 - Can other editors (for example Neovim or JetBrains IDEs) debug

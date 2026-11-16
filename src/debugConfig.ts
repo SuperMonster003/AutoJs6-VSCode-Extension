@@ -290,15 +290,15 @@ export type NodeAttachMapping =
     | { sourceMapPathOverrides: Record<string, string>; resolveSourceMapLocations: null };
 
 /**
- * The mapping for the `node` attach: a script that runs from a device file ([entryUrl] a `file:` URL or an absolute
- * path) lines its folder up with the local one ([nodeAttachRoots]); a launch from a text runs under a bare name (T114:
- * the name of the local file, or for a TypeScript text the name of its compiled entry), which js-debug cannot rebase
- * onto a folder, so the local file's name is mapped to the local file instead (for a plain script the script itself,
- * for TypeScript the source in the compiled entry's inline source map), and source maps are read wherever the script
- * is (js-debug reads them only inside the workspace by default).
- * zh-CN: `node` 附加的映射: 从设备文件运行的脚本 ([entryUrl] 是 `file:` URL 或绝对路径) 把其目录与本地目录对齐 ([nodeAttachRoots]); 从文本启动的脚本以
- * 裸名称运行 (T114: 本地文件名, TypeScript 文本则是其编译产物的名称), js-debug 无法把它换算到某个目录, 所以改为把本地文件名映射到本地文件 (普通脚本即脚本本身,
- * TypeScript 则是编译产物内联源映射里的源文件), 并允许在脚本所在的任何位置读取源映射 (js-debug 默认只读工作区内的).
+ * The mapping for the `node` attach: a script that runs from a file on the device ([entryUrl] a `file:` URL or an
+ * absolute path; since AutoJs6 6.8.1 also a plain text from this computer, as a file of the same name, gap G3 / Q138 A)
+ * lines its folder up with the local one ([nodeAttachRoots]); a TypeScript text (`.mts` / `.cts`) runs under the bare
+ * name of its compiled entry (T114), which js-debug cannot rebase onto a folder, so the local file's name is mapped to
+ * the local file instead (the source in the compiled entry's inline source map), and source maps are read wherever
+ * the script is (js-debug reads them only inside the workspace by default).
+ * zh-CN: `node` 附加的映射: 从设备上的文件运行的脚本 ([entryUrl] 是 `file:` URL 或绝对路径; AutoJs6 6.8.1 起本机的普通文本也以同名文件运行, 缺口 G3 /
+ * Q138 A) 把其目录与本地目录对齐 ([nodeAttachRoots]); TypeScript 文本 (`.mts` / `.cts`) 以其编译产物的裸名称运行 (T114), js-debug 无法把它换算到某个
+ * 目录, 所以改为把本地文件名映射到本地文件 (编译产物内联源映射里的源文件), 并允许在脚本所在的任何位置读取源映射 (js-debug 默认只读工作区内的).
  */
 export function nodeAttachMapping(localEntry: string, entryUrl: string, remoteRoot: string | undefined): NodeAttachMapping {
     const entryPath = fileUrlToPath(entryUrl);

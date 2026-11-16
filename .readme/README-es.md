@@ -328,6 +328,8 @@ Ejemplo:
     - Una conexión de desarrollo admite una sola sesión de depuración por túnel a la vez; para depurar varios scripts a la vez, usa ADB o la red local directa
 - Un archivo `.mts` o un proyecto Node.js se detiene una vez más al pasar por la primera línea
     - Se debe a dónde se pausa Node.js (V8) al entrar: la primera pausa está antes de la primera sentencia, así que basta con dar un paso más; los puntos de interrupción no se ven afectados
+- Un script Node.js con `stopOnEntry` no se detiene en la primera línea
+    - Cuando la entrada es un archivo JavaScript con puntos de interrupción, el depurador de JavaScript de VSCode coloca en su primera línea un punto de interrupción interno (para establecer los puntos de interrupción a tiempo) que coincide con la pausa de entrada, así que esta se omite y la primera parada es un punto de interrupción; para detenerse en la primera línea, pon también un punto de interrupción en ella
 - Un archivo `.ts` suelto no se ejecuta en Node.js
     - Un archivo `.ts` suelto se compila y se ejecuta en Rhino; para ejecutar TypeScript en Node.js, usa un archivo `.mts` / `.cts` o un proyecto Node.js
 - Pueden depurar otros editores (por ejemplo Neovim o los IDE de JetBrains)?

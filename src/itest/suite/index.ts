@@ -321,7 +321,7 @@ async function nodeEntry(label = 'node-entry', expectedChannel = 'adb', extra: o
     try {
         const since = sessions.size;
         const t0 = Date.now();
-        const parent = await start({ type: 'autojs6', request: 'launch', name: label, program: file, stopOnEntry: true, ...extra });
+        const parent = await start({ type: 'autojs6', request: 'launch', name: label, program: file, ...extra });
         check(planOf(parent) === expectedChannel, `${label}: channel`, planOf(parent));
         const leaf = await nodeLeaf(since);
         let parentOf = leaf.session.parentSession;
@@ -329,26 +329,55 @@ async function nodeEntry(label = 'node-entry', expectedChannel = 'adb', extra: o
             parentOf = parentOf.parentSession;
         }
         check(parentOf?.id === parent.session.id, `${label}: js-debug runs as a child of the autojs6 session`, `${leaf.session.type}, ${Date.now() - t0} ms to the first stop`);
-        const first = await waitStop(leaf, 1);
-        const entryFrames = await stack(leaf, first.body.threadId);
-        check(samePath(entryFrames[0]?.source?.path, file) && entryFrames[0]?.line === 1, `${label}: stops on the first line`,
-            `${where(entryFrames[0])}, reason ${first.body.reason}`);
-        await leaf.session.customRequest('continue', { threadId: first.body.threadId });
-        // A single .node.js file runs under a bare name, which js-debug cannot match to the local file (gap G3).
-        // zh-CN: 单个 .node.js 文件以裸名称运行, js-debug 无法把它与本地文件对应 (缺口 G3).
-        const second = await waitStop(leaf, 2).catch((e: Error) => {
+        // A single .node.js file runs as a file of the same name (gap G3 fixed by the host, Q138 A).
+        // zh-CN: 单个 .node.js 文件以同名文件运行 (缺口 G3 由宿主修复, Q138 A).
+        const stop = await waitStop(leaf, 1).catch((e: Error) => {
             throw new Error(`breakpoint in the local file (gap G3): ${e.message}`);
         });
-        const frames = await stack(leaf, second.body.threadId);
-        check(samePath(frames[0]?.source?.path, file) && frames[0]?.line === LINES.nodeReturn, `${label}: breakpoint`, `${where(frames[0])}`);
+        const frames = await stack(leaf, stop.body.threadId);
+        check(samePath(frames[0]?.source?.path, file) && frames[0]?.line === LINES.nodeReturn, `${label}: breakpoint in the local file`, `${where(frames[0])}, reason ${stop.body.reason}`);
         check(frames.length >= 2, `${label}: call stack`, `${frames.length} frame(s)`);
         const values = await variables(leaf, frames[0].id);
         check(values.get('sum') === '42', `${label}: variables`, `sum=${values.get('sum')}`);
-        await leaf.session.customRequest('continue', { threadId: second.body.threadId });
+        await leaf.session.customRequest('continue', { threadId: stop.body.threadId });
         await until(() => parent.terminated, 60_000, 'end of the autojs6 session').catch(() => vscode.debug.stopDebugging(parent.session));
         check(parent.terminated && leaf.terminated, `${label}: parent and child ended`, `parent ${parent.terminated}, child ${leaf.terminated}`);
     } finally {
         vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/**
+ * `stopOnEntry` of a single Node.js file: without breakpoints in the file the script stops on its first line; with one
+ * there, js-debug's own breakpoint on line 1 of the module (set to bind breakpoints before the module runs) meets the
+ * entry pause and js-debug passes over it, so the first stop is that breakpoint; a breakpoint on line 1 stops there.
+ * zh-CN: 单个 Node.js 文件的 `stopOnEntry`: 文件中没有断点时停在第一行; 有断点时, js-debug 自己在模块第一行设的断点 (为在模块运行前绑定断点) 与入口暂停
+ * 重合, js-debug 会越过它, 首次暂停落在该断点; 在第一行设断点则停在第一行.
+ */
+async function nodeEntryStop() {
+    const label = 'node-entry-stop';
+    const file = path.join(workspace, 'node', 'hello.node.js');
+    for (const [ name, lines, expected ] of [ [ 'no breakpoints', [], [ 1 ] ], [ 'breakpoints on lines 1 and 4', [ 1, LINES.nodeReturn ], [ 1, LINES.nodeReturn ] ] ] as const) {
+        const bps = lines.map(line => addBreakpoint(vscode.Uri.file(file), line));
+        try {
+            const since = sessions.size;
+            const parent = await start({ type: 'autojs6', request: 'launch', name: `${label} (${name})`, program: file, stopOnEntry: true });
+            const leaf = await nodeLeaf(since);
+            const seen: string[] = [];
+            for (let n = 1; n <= expected.length; n++) {
+                const stop = await waitStop(leaf, n);
+                const frames = await stack(leaf, stop.body.threadId);
+                seen.push(`${where(frames[0])} (${stop.body.reason})`);
+                if (!samePath(frames[0]?.source?.path, file) || frames[0]?.line !== expected[n - 1]) {
+                    break;
+                }
+                await leaf.session.customRequest('continue', { threadId: stop.body.threadId });
+            }
+            check(seen.length === expected.length && seen.every((w, i) => w.includes(`:${expected[i]}:`)), `${label}: ${name}`, seen.join(' -> '));
+            await until(() => parent.terminated, 60_000, 'end of the autojs6 session').catch(() => vscode.debug.stopDebugging(parent.session));
+        } finally {
+            vscode.debug.removeBreakpoints(bps);
+        }
     }
 }
 
@@ -742,6 +771,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     'adb-device-file': deviceFile,
     'adb-child': childSession,
     'node-entry': nodeEntry,
+    'node-entry-stop': nodeEntryStop,
     'node-mts-bp': () => nodeTypeScriptBreakpoint('node-mts-bp', path.join(workspace, 'node', 'entry.mts'), { program: path.join(workspace, 'node', 'entry.mts') }),
     'node-project-bp': () => nodeTypeScriptBreakpoint('node-project-bp', path.join(workspace, NODE_PROJECT_NAME, 'main.ts'), { project: path.join(workspace, NODE_PROJECT_NAME) }),
     'q117-mts': () => q117('q117-mts', { program: path.join(workspace, 'node', 'entry.mts') }, path.join(workspace, 'node', 'entry.mts')),
@@ -776,7 +806,7 @@ export async function run(): Promise<void> {
     const traced = process.env.AJ6_ITEST_JS_TRACE
         ? vscode.debug.registerDebugConfigurationProvider('node', { resolveDebugConfiguration: (_, c) => ({ ...c, trace: { logFile: process.env.AJ6_ITEST_JS_TRACE, stdio: false } }) })
         : undefined;
-    const wanted = (process.env.AJ6_ITEST_SCENARIOS || 'adb-js,tunnel-js,adb-ts,adb-current-file,adb-project,adb-device-file,adb-child,node-entry,node-mts-bp,node-project-bp,q117-mts,q117-cts,q117-project-ts,e4-conditional,e4-logpoint,e4-inspect,e4-reconnect')
+    const wanted = (process.env.AJ6_ITEST_SCENARIOS || 'adb-js,tunnel-js,adb-ts,adb-current-file,adb-project,adb-device-file,adb-child,node-entry,node-mts-bp,node-project-bp,q117-mts,q117-cts,q117-project-ts,node-entry-stop,e4-conditional,e4-logpoint,e4-inspect,e4-reconnect')
         .split(',').map(s => s.trim()).filter(Boolean);
     try {
         const api = vscode.extensions.getExtension('003.autojs6-vscode-ext')!;

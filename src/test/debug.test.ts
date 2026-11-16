@@ -538,4 +538,7 @@ test('a Node.js text launch maps its bare name to the local file, a device file 
     assert.deepEqual(nodeAttachMapping(backslash, 'autojs-typescript-entry.generated.mjs', '/data/sandbox'),
         { sourceMapPathOverrides: { 'entry.mts': backslash }, resolveSourceMapLocations: null });
     assert.deepEqual(nodeAttachMapping('/home/me/p/main.ts', 'file:///data/run-1/main.ts', '/data/run-1'), { localRoot: '/home/me/p', remoteRoot: '/data/run-1' });
+    // A plain text runs as a file of the same name in the Node.js sandbox since AutoJs6 6.8.1 (Q138 A). zh-CN: 6.8.1 起普通文本在 Node.js 沙箱中以同名文件运行.
+    assert.deepEqual(nodeAttachMapping('E:/w/node/hello.node.js', 'file:///data/data/x/sandbox/hello.node.js', '/data/data/x/sandbox'),
+        { localRoot: 'E:/w/node', remoteRoot: '/data/data/x/sandbox' });
 });

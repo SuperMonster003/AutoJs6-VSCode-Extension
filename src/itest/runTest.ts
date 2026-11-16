@@ -38,7 +38,10 @@ async function main() {
     // zh-CN: 扩展的调试日志 (只有消息类型与长度, 从不含参数, 消息体与密钥) 便于排查失败.
     const userDir = path.join(work, 'user-data', 'User');
     fs.mkdirSync(userDir, { recursive: true });
-    fs.writeFileSync(path.join(userDir, 'settings.json'), JSON.stringify({ 'autojs6.log.debug': true, 'workbench.startupEditor': 'none' }, null, 4));
+    // `debug.saveBeforeStart` off: VS Code would otherwise save the edited file before the launch, so the "unsaved text"
+    // check would change the fixture on disk for the scenarios after it.
+    // zh-CN: 关掉 `debug.saveBeforeStart`: 否则 VS Code 会在启动前保存被编辑的文件, "未保存的文本" 检查会改动磁盘上的样例, 影响之后的场景.
+    fs.writeFileSync(path.join(userDir, 'settings.json'), JSON.stringify({ 'autojs6.log.debug': true, 'workbench.startupEditor': 'none', 'debug.saveBeforeStart': 'none' }, null, 4));
     const startedAt = Date.now();
     const executable = process.env.VSCODE_EXECUTABLE || INSTALLED_VSCODE.find(p => fs.existsSync(p));
     const userData = path.join(work, 'user-data');
