@@ -316,6 +316,8 @@ Example:
     - Follow the message: install or enable the plugin in the Plugin Center of AutoJs6, open it once, or update AutoJs6 and the plugin to compatible versions, then click "Retry"
 - VSCode asks which debugger to use when pressing `F5`
     - Choose "AutoJs6"; or use the "Debug Script" button in the editor title bar, or add an AutoJs6 configuration to launch.json
+- The phone does not ask whether to allow this computer
+    - 3-Probe Debugger asks in a notification: allow it to post notifications in the system settings; on MIUI / HyperOS and similar systems also turn on "Floating notifications" for it, otherwise the notification shows only in the notification shade. No answer within 90 seconds counts as a refusal
 - The phone asks every time whether to allow this computer
     - Choose "Allow and remember"; the phone asks again after "Only this time", after the saved key was removed, or after this computer was revoked on the phone
 - A LAN debug session ends at once, saying the connection to 3-Probe Debugger closed

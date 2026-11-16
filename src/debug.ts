@@ -804,7 +804,7 @@ export class DebugSupport implements vscode.Disposable {
     private showPairingHint(deviceName: string): vscode.Disposable {
         let finish: () => void = () => undefined;
         const done = new Promise<void>(resolve => finish = resolve);
-        vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t('AutoJs6: confirm this computer on {0} (3-Probe Debugger asks on the phone)', deviceName) }, () => done);
+        vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t('AutoJs6: confirm this computer on {0}; 3-Probe Debugger asks in a notification on the phone (pull down the notification shade if it does not pop up)', deviceName) }, () => done);
         return { dispose: () => finish() };
     }
 

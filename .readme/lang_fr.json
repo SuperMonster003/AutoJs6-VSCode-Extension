@@ -225,5 +225,7 @@
   "vscode216": "D'autres éditeurs (par exemple Neovim ou les IDE JetBrains) peuvent-ils déboguer",
   "vscode217": "3-Probe Debugger est un serveur DAP standard, les clients DAP génériques peuvent donc se connecter à une adresse fixe (par exemple `127.0.0.1:8347` après `adb forward tcp:8347 tcp:8347`); avec l'appairage en réseau local, ces clients voient la clé d'appairage et son utilisation dans la console de débogage",
   "vscode218": "Une session de débogage en réseau local se termine aussitôt, la connexion à 3-Probe Debugger s'étant fermée",
-  "vscode219": "Après trois échecs de suite (refus ou absence de confirmation sur le téléphone, clé d'appairage ou jeton erroné), le téléphone bloque l'adresse de cet ordinateur pendant 30 secondes et ferme aussitôt ses connexions; chaque échec après un blocage double la durée (jusqu'à 15 minutes). Réessayez une fois le blocage terminé; un succès le lève"
+  "vscode219": "Après trois échecs de suite (refus ou absence de confirmation sur le téléphone, clé d'appairage ou jeton erroné), le téléphone bloque l'adresse de cet ordinateur pendant 30 secondes et ferme aussitôt ses connexions; chaque échec après un blocage double la durée (jusqu'à 15 minutes). Réessayez une fois le blocage terminé; un succès le lève",
+  "vscode220": "Le téléphone ne demande pas s'il faut autoriser cet ordinateur",
+  "vscode221": "3-Probe Debugger demande par une notification: autorisez ses notifications dans les paramètres du système; sur MIUI / HyperOS et systèmes semblables, activez aussi les \"notifications flottantes\" pour lui, sinon la notification n'apparaît qu'en déroulant le volet des notifications. Sans réponse sous 90 secondes, la demande compte comme un refus"
 }

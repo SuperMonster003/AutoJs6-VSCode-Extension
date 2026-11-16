@@ -316,6 +316,8 @@ Ejemplo:
     - Sigue el mensaje: instala o habilita el plugin en el Centro de plugins de AutoJs6, ábrelo una vez, o actualiza AutoJs6 y el plugin a versiones compatibles, y luego haz clic en "Retry"
 - VSCode pregunta qué depurador usar al pulsar `F5`
     - Elige "AutoJs6"; o usa el botón "Debug Script" de la barra de título del editor, o añade una configuración de AutoJs6 a launch.json
+- El teléfono no pregunta si permitir este ordenador
+    - 3-Probe Debugger pregunta con una notificación: permite sus notificaciones en los ajustes del sistema; en MIUI / HyperOS y sistemas similares activa también las "notificaciones flotantes" para él, de lo contrario la notificación solo aparece al bajar el panel de notificaciones. Sin respuesta en 90 segundos cuenta como rechazo
 - El teléfono pregunta cada vez si permitir este ordenador
     - Elige "Permitir y recordar"; el teléfono vuelve a preguntar tras "Solo esta vez", tras eliminar la clave guardada o tras revocar este ordenador en el teléfono
 - Una sesión de depuración por la red local termina al instante, indicando que la conexión con 3-Probe Debugger se cerró

@@ -316,6 +316,8 @@ Exemple:
     - Suivez le message: installez ou activez le plugin dans le Centre des plugins de AutoJs6, ouvrez-le une fois, ou mettez à jour AutoJs6 et le plugin vers des versions compatibles, puis cliquez sur "Retry"
 - VSCode demande quel débogueur utiliser quand on appuie sur `F5`
     - Choisissez "AutoJs6"; ou utilisez le bouton "Debug Script" de la barre de titre de l'éditeur, ou ajoutez une configuration AutoJs6 à launch.json
+- Le téléphone ne demande pas s'il faut autoriser cet ordinateur
+    - 3-Probe Debugger demande par une notification: autorisez ses notifications dans les paramètres du système; sur MIUI / HyperOS et systèmes semblables, activez aussi les "notifications flottantes" pour lui, sinon la notification n'apparaît qu'en déroulant le volet des notifications. Sans réponse sous 90 secondes, la demande compte comme un refus
 - Le téléphone demande à chaque fois s'il faut autoriser cet ordinateur
     - Choisissez "Autoriser et mémoriser"; le téléphone redemande après "Cette fois seulement", après la suppression de la clé enregistrée, ou après la révocation de cet ordinateur sur le téléphone
 - Une session de débogage en réseau local se termine aussitôt, la connexion à 3-Probe Debugger s'étant fermée
