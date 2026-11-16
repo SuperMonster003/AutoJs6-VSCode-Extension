@@ -13,6 +13,14 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.3.0
+
+###### 2026/11/16
+
+* `Fonctionnalité` Commande de pack compagnon "Pack compagnon: déployer sur les appareils (Companion Pack: Deploy to Devices)": déploie un pack compagnon (`.aj6pack`) par ADB sur un ou plusieurs appareils, avec la progression et une simulation; le cas courant déploie directement, et les parties à déployer, les versions des plugins, les catégories de paramètres, les paramètres des plugins, les fichiers existants et le paquet AutoJs6 sont sous "Options"; le mot de passe des paramètres chiffrés est saisi masqué et effacé après usage (nécessite AutoJs6 6.8.1+)
+* `Fonctionnalité` "Pack compagnon: vérifier (Companion Pack: Inspect)" contrôle la structure, les sommes de contrôle et les signatures d'un pack compagnon; "Pack compagnon: créer (Companion Pack: Make)" en crée un à partir des plugins de l'index officiel, avec paramètres, autorisations, fichiers et paquet AutoJs6; le menu contextuel des fichiers `.aj6pack` de l'Explorateur les vérifie et les déploie directement
+* `Note` Les commandes de pack compagnon partagent leur code avec l'outil en ligne de commande `autojs6-companion` et écrivent leurs résumés dans le panneau de sortie "AutoJs6 Companion Pack"; lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
+
 # v1.2.0
 
 ###### 2026/11/16

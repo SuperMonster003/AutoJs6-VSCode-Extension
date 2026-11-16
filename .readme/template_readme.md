@@ -62,6 +62,7 @@
 - {{ vscode016 }}
 - {{ vscode017 }}
 - {{ vscode146 }}
+- {{ vscode224 }}
 
 ******
 
@@ -164,6 +165,19 @@
 - {{ vscode172 }}
 - {{ vscode173 }}
 
+7. {{ vscode225 }}
+
+- {{ vscode226 }}
+- {{ vscode227 }}
+    - {{ vscode228 }}
+    - {{ vscode229 }}
+    - {{ vscode230 }}
+- {{ vscode231 }}
+- {{ vscode232 }}
+- {{ vscode233 }}
+- {{ vscode234 }}
+- {{ vscode235 }}
+
 ******
 
 ### {{ vscode073 }}
@@ -228,6 +242,12 @@
     - {{ vscode177 }}
 - {{ vscode178 }}
     - {{ vscode179 }}
+- {{ vscode236 }}
+    - {{ vscode237 }}
+- {{ vscode238 }}
+    - {{ vscode239 }}
+- {{ vscode240 }}
+    - {{ vscode241 }}
 
 ******
 
@@ -325,6 +345,8 @@
     - {{ vscode215 }}
 - {{ vscode216 }}
     - {{ vscode217 }}
+- {{ vscode242 }}
+    - {{ vscode243 }}
 
 ******
 
@@ -358,3 +380,5 @@ python .python/generate_markdown.py
 python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
+
+{{ p_development }}

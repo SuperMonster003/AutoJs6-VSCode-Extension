@@ -71,6 +71,7 @@
 - Passerelle de commandes HTTP locale, permettant aux outils externes de déclencher les commandes de l'extension
 - Les textes de l'interface suivent la langue d'affichage de VSCode (chinois simplifié / English); elle peut aussi être définie explicitement avec `autojs6.language`
 - Déboguer les scripts de l'appareil dans VSCode: points d'arrêt, exécution pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation, pour JavaScript, TypeScript et Node.js (AutoJs6 6.8.1+, nécessite le plugin 3-Probe Debugger)
+- Packs compagnons (`.aj6pack`): vérifier un pack compagnon dans VSCode, le déployer par ADB sur un ou plusieurs appareils, ou en créer un à partir des plugins de l'index officiel (AutoJs6 6.8.1+)
 
 ******
 
@@ -173,6 +174,19 @@
 - S'attacher à un script en cours: appelez `debugging.waitForAttach()` dans le script pour attendre un débogueur, puis lancez la configuration "AutoJs6: Attach to Script"
 - Points d'arrêt conditionnels, points de journalisation, modification des valeurs, espions, évaluation au survol et évaluation dans la console de débogage sont tous disponibles
 
+7. Packs compagnons (AutoJs6 6.8.1+)
+
+- Un pack compagnon (`.aj6pack`) réunit des plugins officiels, des paramètres, une configuration des autorisations et des fichiers, à déployer en une fois sur un AutoJs6 fraîchement installé; il s'exporte depuis AutoJs6 ou se crée dans VSCode
+- Déployer: lancez "Pack compagnon: déployer sur les appareils (Companion Pack: Deploy to Devices)" ou faites un clic droit sur un fichier `.aj6pack` dans l'Explorateur et choisissez cette commande, cochez les appareils ADB (plusieurs possibles) puis appuyez sur Entrée: le contenu du pack est déployé
+    - Au besoin, modifiez d'abord dans les "Options" du menu: les parties à déployer, les versions des plugins (celles du pack, les dernières de l'index officiel ou hors ligne), les catégories de paramètres, les paramètres des plugins, les fichiers existants du même nom, le paquet AutoJs6
+    - "Simulation" lit seulement les appareils et écrit le plan dans le panneau de sortie, sans rien changer sur les appareils
+    - Si le pack contient des paramètres chiffrés, le mot de passe défini à l'exportation est demandé: la saisie est masquée, effacée après usage et jamais écrite dans le panneau de sortie, les journaux ou les paramètres; laissez vide pour ignorer la partie chiffrée
+- Vérifier: "Pack compagnon: vérifier (Companion Pack: Inspect)" contrôle la structure du pack, les sommes de contrôle et les signatures des paquets, et écrit le résultat dans le panneau de sortie "AutoJs6 Companion Pack"
+- Créer: "Pack compagnon: créer (Companion Pack: Make)" coche des plugins de l'index officiel et peut ajouter des paramètres (archive de paramètres exportée sur le téléphone ou pack compagnon), des autorisations, un dossier, un paquet AutoJs6 et un nom; les paquets arm64-v8a sont intégrés par défaut, puis vous choisissez où enregistrer
+- La progression s'affiche dans une notification et le résumé dans le panneau de sortie; "Annuler" arrête seulement l'attente: le déploiement ou la création continue et son résumé arrive quand même dans le panneau de sortie
+- Le déploiement utilise le même adb que la connexion ADB (réglable par `autojs6.adb.path`); lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
+- Les mêmes fonctions existent dans l'outil en ligne de commande et bibliothèque `autojs6-companion` (inspect / deploy / build), adapté aux scripts et à la CI
+
 ******
 
 ### Commandes (Commands)
@@ -237,6 +251,12 @@
     - Changer l'appareil sur lequel cet espace de travail débogue (lorsque plusieurs appareils sont connectés)
 - Oublier la clé d'appairage d'un téléphone (Forget a Phone's Debug Pairing Key)
     - Supprimer la clé d'appairage que VSCode conserve pour un téléphone; le téléphone redemandera au prochain débogage par le réseau local
+- Pack compagnon: déployer sur les appareils (Companion Pack: Deploy to Devices)
+    - Déploie un pack compagnon par ADB sur les appareils cochés (aussi dans le menu contextuel des fichiers `.aj6pack` de l'Explorateur)
+- Pack compagnon: vérifier (Companion Pack: Inspect)
+    - Vérifie la structure, les sommes de contrôle et les signatures d'un pack compagnon et écrit le résultat dans le panneau de sortie
+- Pack compagnon: créer (Companion Pack: Make)
+    - Crée un pack compagnon à partir des plugins de l'index officiel
 
 ******
 
@@ -334,6 +354,8 @@ Exemple:
     - Un fichier `.ts` seul est compilé et s'exécute sur Rhino; pour exécuter du TypeScript sur Node.js, utilisez un fichier `.mts` / `.cts` ou un projet Node.js
 - D'autres éditeurs (par exemple Neovim ou les IDE JetBrains) peuvent-ils déboguer
     - 3-Probe Debugger est un serveur DAP standard, les clients DAP génériques peuvent donc se connecter à une adresse fixe (par exemple `127.0.0.1:8347` après `adb forward tcp:8347 tcp:8347`); avec l'appairage en réseau local, ces clients voient la clé d'appairage et son utilisation dans la console de débogage
+- Au déploiement, l'AutoJs6 de l'appareil n'a pas d'entrée sans surveillance
+    - Le déploiement depuis l'ordinateur demande AutoJs6 6.8.1 ou ultérieur: dans l'option "Paquet AutoJs6" du menu, utilisez celui du pack ou choisissez un paquet officiel 6.8.1 ou ultérieur, installé en premier lors du déploiement
 
 ******
 
@@ -353,6 +375,14 @@ Exemple:
     - `Extension de développement Auto.js pour VSCode (projet dérivé)`
 
 ## Journal des modifications
+
+### v1.3.0
+
+###### 2026/11/16
+
+* `Fonctionnalité` Commande de pack compagnon "Pack compagnon: déployer sur les appareils (Companion Pack: Deploy to Devices)": déploie un pack compagnon (`.aj6pack`) par ADB sur un ou plusieurs appareils, avec la progression et une simulation; le cas courant déploie directement, et les parties à déployer, les versions des plugins, les catégories de paramètres, les paramètres des plugins, les fichiers existants et le paquet AutoJs6 sont sous "Options"; le mot de passe des paramètres chiffrés est saisi masqué et effacé après usage (nécessite AutoJs6 6.8.1+)
+* `Fonctionnalité` "Pack compagnon: vérifier (Companion Pack: Inspect)" contrôle la structure, les sommes de contrôle et les signatures d'un pack compagnon; "Pack compagnon: créer (Companion Pack: Make)" en crée un à partir des plugins de l'index officiel, avec paramètres, autorisations, fichiers et paquet AutoJs6; le menu contextuel des fichiers `.aj6pack` de l'Explorateur les vérifie et les déploie directement
+* `Note` Les commandes de pack compagnon partagent leur code avec l'outil en ligne de commande `autojs6-companion` et écrivent leurs résumés dans le panneau de sortie "AutoJs6 Companion Pack"; lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
 
 ### v1.2.0
 
@@ -404,15 +434,6 @@ Exemple:
 * `Amélioration` Empaquetage avec esbuild, réduisant la taille de vsix de 9.6 MB à environ 1 MB; remplacement des dépendances `pinyin` / `systeminformation` par `tiny-pinyin` et la détection via la table de routage du système
 * `Amélioration` Ajout des explications sur les ports et de la documentation du protocole `protocol.md` dans README _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
-### v1.0.13
-
-###### 2026/03/14
-
-* `Amélioration` Refonte du protocole de trames Socket côté appareil: un en-tête binaire fixe de 8 octets (longueur int32BE + type) remplace l'ancien en-tête textuel
-* `Amélioration` L'analyse du flux TCP utilise une boucle de découpage des trames fondée sur un tampon cumulatif, pour traiter plus fiablement les paquets partiels ou concaténés
-* `Amélioration` Ajout de contrôles de validité des trames (type et longueur maximale) pour détecter rapidement une désynchronisation du protocole et éviter une croissance anormale de la mémoire
-* `Amélioration` Suppression de la conversion intermédiaire inutile en chaîne lors de l'envoi de JSON et de données binaires
-
 [Journal complet](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-fr.md)
 
 ## Documentation multilingue
@@ -424,3 +445,5 @@ python .python/generate_markdown.py
 python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
+
+Tant que la bibliothèque `autojs6-companion` des commandes de pack compagnon n'est pas publiée sur npm, `package.json` la référence par le chemin local `file:../AutoJs6-Companion-CLI`: placez le dépôt AutoJs6-Companion-CLI à côté de ce dépôt et exécutez d'abord `npm install` et `npm run build` dans celui-ci. `npm run bundle` l'intègre à `dist/extension.js`, le vsix produit n'en dépend donc pas.

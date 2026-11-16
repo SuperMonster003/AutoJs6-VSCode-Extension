@@ -13,6 +13,14 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.3.0
+
+###### 2026/11/16
+
+* `Función` Comando de paquetes complementarios "Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)": despliega un paquete complementario (`.aj6pack`) por ADB en uno o varios dispositivos, con progreso y simulacro; el caso habitual despliega directamente, y las partes a desplegar, las versiones de los plugins, las categorías de ajustes, los ajustes de plugins, los archivos existentes y el paquete de AutoJs6 están en "Opciones"; la contraseña de los ajustes cifrados se escribe oculta y se borra tras usarla (requiere AutoJs6 6.8.1+)
+* `Función` "Paquete complementario: comprobar (Companion Pack: Inspect)" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; "Paquete complementario: crear (Companion Pack: Make)" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente
+* `Nota` Los comandos de paquetes complementarios comparten código con la herramienta de línea de comandos `autojs6-companion` y escriben sus resúmenes en el panel de salida "AutoJs6 Companion Pack"; leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión
+
 # v1.2.0
 
 ###### 2026/11/16

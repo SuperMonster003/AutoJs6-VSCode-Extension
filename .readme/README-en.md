@@ -71,6 +71,7 @@
 - A local HTTP command bridge lets external tools invoke extension commands
 - Interface text follows the VSCode display language (Simplified Chinese / English), or can be pinned through `autojs6.language`
 - Debug scripts on the device in VSCode: breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints, for JavaScript, TypeScript and Node.js (AutoJs6 6.8.1+, needs the 3-Probe Debugger plugin)
+- Companion packs (`.aj6pack`): inspect a companion pack in VSCode, deploy it over ADB to one or more devices, or make one from plugins of the official index (AutoJs6 6.8.1+)
 
 ******
 
@@ -173,6 +174,19 @@
 - Attach to a running script: call `debugging.waitForAttach()` in the script to wait for a debugger, then start the "AutoJs6: Attach to Script" configuration
 - Conditional breakpoints, logpoints, changing variable values, watch, hover evaluation and evaluation in the Debug Console all work
 
+7. Companion packs (AutoJs6 6.8.1+)
+
+- A companion pack (`.aj6pack`) puts official plugins, settings, a permission set and files together, to deploy them in one step to a freshly installed AutoJs6; export one in AutoJs6 or make one in VSCode
+- Deploy: run "Companion Pack: Deploy to Devices", or right-click a `.aj6pack` file in the Explorer and choose that command, check the ADB devices (several at once if you like) and press Enter: the contents of the pack are deployed
+    - When needed, change first under "Options" in the menu: the parts to deploy, the plugin versions (those in the pack, the latest of the official index, or offline), the setting categories, the plugin settings, existing files of the same name, the AutoJs6 package
+    - "Dry run" only reads the devices and writes the plan to the output panel; nothing on the devices changes
+    - When the pack has sealed settings, the password given at export is asked for: typing is hidden, it is cleared after use and never written to the output panel, the logs or the settings; leave it empty to skip the sealed part
+- Inspect: "Companion Pack: Inspect" checks the structure of the pack, its checksums and the package signatures, and writes the result to the output panel "AutoJs6 Companion Pack"
+- Make: "Companion Pack: Make" checks plugins of the official index and can add settings (a settings archive exported on the phone, or a companion pack), permissions, a folder, an AutoJs6 package and a name; packages for arm64-v8a are embedded by default, and you choose where to save it at the end
+- Progress shows in a notification and the summary in the output panel; "Cancel" only stops waiting: the deployment or the build goes on, and its summary still reaches the output panel
+- Deploying uses the same adb as the ADB connection (set it in `autojs6.adb.path`); reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline
+- The same features come as a command line tool and library, `autojs6-companion` (inspect / deploy / build), for scripts and CI
+
 ******
 
 ### Commands (Commands)
@@ -237,6 +251,12 @@
     - Change the device this workspace debugs on (when several devices are connected)
 - Forget a phone's debug pairing key (Forget a Phone's Debug Pairing Key)
     - Remove the pairing key VSCode keeps for a phone; the phone asks again the next time you debug over the LAN
+- Companion pack: deploy to devices (Companion Pack: Deploy to Devices)
+    - Deploy a companion pack over ADB to the checked devices (also in the Explorer context menu of `.aj6pack` files)
+- Companion pack: inspect (Companion Pack: Inspect)
+    - Check the structure, checksums and signatures of a companion pack and write the result to the output panel
+- Companion pack: make (Companion Pack: Make)
+    - Make a companion pack from plugins of the official index
 
 ******
 
@@ -334,6 +354,8 @@ Example:
     - A single `.ts` file is compiled and runs on Rhino; to run TypeScript on Node.js, use a `.mts` / `.cts` file or a Node.js project
 - Can other editors (for example Neovim or JetBrains IDEs) debug
     - 3-Probe Debugger is a standard DAP server, so generic DAP clients can connect to a fixed address (for example `127.0.0.1:8347` after `adb forward tcp:8347 tcp:8347`); with LAN pairing such clients see the pairing key and how to use it in the Debug Console
+- Deploying says AutoJs6 on the device has no unattended entry
+    - Deploying from a computer needs AutoJs6 6.8.1 or newer: under "AutoJs6 package" in the menu, use the one in the pack or choose an official package of 6.8.1 or newer; it is installed first
 
 ******
 
@@ -353,6 +375,14 @@ Example:
     - `Auto.js development extension for VSCode (derived project)`
 
 ## Changelog
+
+### v1.3.0
+
+###### 2026/11/16
+
+* `Feature` Companion pack command "Companion Pack: Deploy to Devices": deploys a companion pack (`.aj6pack`) over ADB to one or more devices, with progress and a dry run; the usual case deploys at once, and the parts to deploy, plugin versions, setting categories, plugin settings, existing files and the AutoJs6 package are under "Options"; the password of sealed settings is typed hidden and cleared after use (requires AutoJs6 6.8.1+)
+* `Feature` "Companion Pack: Inspect" checks the structure, checksums and signatures of a companion pack; "Companion Pack: Make" makes one from plugins of the official plugin index, with settings, permissions, files and an AutoJs6 package; the Explorer context menu of `.aj6pack` files inspects and deploys them directly
+* `Hint` The companion pack commands share their code with the command line tool `autojs6-companion` and write their summaries to the output panel "AutoJs6 Companion Pack"; reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline
 
 ### v1.2.0
 
@@ -404,15 +434,6 @@ Example:
 * `Improvement` Bundle with esbuild, reducing vsix from 9.6 MB to about 1 MB; replace `pinyin` / `systeminformation` with `tiny-pinyin` and system routing-table discovery
 * `Improvement` Add port explanations and the `protocol.md` protocol document to README _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
-### v1.0.13
-
-###### 2026/03/14
-
-* `Improvement` Refactor device-side Socket framing: replace text headers with a fixed 8-byte binary header (int32BE length + type)
-* `Improvement` Parse TCP streams with a cumulative-buffer frame loop for reliable partial and concatenated frames
-* `Improvement` Validate frame types and maximum lengths to detect protocol desynchronization early and prevent abnormal memory growth
-* `Improvement` Remove unnecessary string intermediates when sending JSON and binary data
-
 [Full changelog](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-en.md)
 
 ## Multilingual documentation
@@ -424,3 +445,5 @@ python .python/generate_markdown.py
 python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
+
+Until the library `autojs6-companion` of the companion pack commands is on npm, `package.json` refers to it by the local path `file:../AutoJs6-Companion-CLI`: put the AutoJs6-Companion-CLI repository next to this one and run `npm install` and `npm run build` in it first. `npm run bundle` puts it into `dist/extension.js`, so the packaged vsix does not depend on it.

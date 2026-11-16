@@ -71,6 +71,7 @@
 - 本地 HTTP 命令橋, 供外部工具觸發外掛命令
 - 介面文案跟隨 VSCode 顯示語言 (簡體中文 / English), 也可透過 `autojs6.language` 顯式指定
 - 在 VSCode 中除錯裝置上的指令碼: 中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點, 支援 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 外掛)
+- 伴生包 (`.aj6pack`): 在 VSCode 中檢查伴生包, 經 ADB 部署到一台或多台裝置, 或從官方外掛索引挑選外掛製作伴生包 (AutoJs6 6.8.1+)
 
 ******
 
@@ -173,6 +174,19 @@
 - 附加到執行中的指令碼: 在指令碼中呼叫 `debugging.waitForAttach()` 等待偵錯工具, 然後啟動 "AutoJs6: Attach to Script" 設定
 - 條件中斷點, 記錄點, 修改變數值, 監看, 暫留求值與偵錯主控台中的求值均可使用
 
+7. 伴生包 (AutoJs6 6.8.1+)
+
+- 伴生包 (`.aj6pack`) 把一組官方外掛, 設定, 權限設定與檔案放在一起, 一步部署到新安裝的 AutoJs6; 可以在 AutoJs6 中匯出, 也可以在 VSCode 中製作
+- 部署: 執行 "伴生包: 部署到裝置 (Companion Pack: Deploy to Devices)", 或在檔案總管中右鍵 `.aj6pack` 檔案選擇該命令, 勾選 ADB 裝置 (可多台) 後按 Enter, 即按包的內容部署
+    - 需要時先在選單的 "選項" 中修改: 部署哪些部分, 外掛版本 (包內的, 官方索引最新版或離線), 設定分類, 外掛設定, 已有的同名檔案, AutoJs6 安裝包
+    - "演練" 只讀取裝置並把計畫寫入輸出面板, 裝置上不做任何變更
+    - 包裡有加密的設定時會詢問匯出時所設的密碼: 輸入不回顯, 用後即清除, 不寫入輸出面板, 記錄與設定; 留空則略過加密的部分
+- 檢查: "伴生包: 檢查 (Companion Pack: Inspect)" 核對包的結構, 雜湊值與安裝包簽章, 結果寫入輸出面板 "AutoJs6 Companion Pack"
+- 製作: "伴生包: 製作 (Companion Pack: Make)" 從官方外掛索引勾選外掛, 可再加入設定 (手機上匯出的設定封存檔或伴生包), 權限, 資料夾, AutoJs6 安裝包與名稱, 預設內嵌 arm64-v8a 的安裝包, 最後選擇儲存位置
+- 進度顯示在通知中, 摘要寫入輸出面板; 按 "取消" 只停止等待, 部署或製作仍在進行, 結束後摘要照樣寫入輸出面板
+- 部署使用與 ADB 連線相同的 adb (可在 `autojs6.adb.path` 指定); 讀取官方外掛索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查伴生包與離線部署
+- 同樣的功能也有命令列工具與程式庫 `autojs6-companion` (inspect / deploy / build), 適合指令碼與持續整合
+
 ******
 
 ### 命令 (Commands)
@@ -237,6 +251,12 @@
     - 變更本工作區除錯時使用的裝置 (連線了多台裝置時)
 - 忘記手機的除錯配對金鑰 (Forget a Phone's Debug Pairing Key)
     - 刪除 VSCode 為某台手機儲存的配對金鑰, 下次經區域網路除錯時手機會重新詢問
+- 伴生包: 部署到裝置 (Companion Pack: Deploy to Devices)
+    - 經 ADB 把伴生包部署到勾選的裝置 (檔案總管中 `.aj6pack` 檔案的右鍵選單也有此命令)
+- 伴生包: 檢查 (Companion Pack: Inspect)
+    - 檢查伴生包的結構, 雜湊值與簽章, 結果寫入輸出面板
+- 伴生包: 製作 (Companion Pack: Make)
+    - 從官方外掛索引挑選外掛, 製作伴生包
 
 ******
 
@@ -334,6 +354,8 @@
     - 單一 `.ts` 檔案編譯後在 Rhino 上執行; 要在 Node.js 上執行 TypeScript, 請使用 `.mts` / `.cts` 檔案或 Node.js 專案
 - 其他編輯器 (例如 Neovim, JetBrains IDE) 能否除錯
     - 3-Probe Debugger 是標準的 DAP 伺服器, 通用 DAP 用戶端可以經固定位址連線 (例如 `adb forward tcp:8347 tcp:8347` 後連線 `127.0.0.1:8347`); 區域網路配對時這類用戶端會在偵錯主控台看到配對金鑰及其寫法
+- 部署伴生包時提示裝置上的 AutoJs6 沒有無人值守入口
+    - 從電腦部署需要 AutoJs6 6.8.1 或更高版本: 在選單的 "AutoJs6 安裝包" 選項中使用包內的安裝包, 或選擇 6.8.1 以上的官方安裝包, 部署時會先安裝它
 
 ******
 
@@ -353,6 +375,14 @@
     - `Auto.js VSCode 開發外掛 (二次開發專案)`
 
 ## 更新日誌
+
+### v1.3.0
+
+###### 2026/11/16
+
+* `新增` 伴生包命令 "伴生包: 部署到裝置 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台裝置, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 外掛版本, 設定分類, 外掛設定, 同名檔案與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
+* `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 雜湊值與簽章; "伴生包: 製作 (Companion Pack: Make)" 從官方外掛索引挑選外掛, 加入設定, 權限, 檔案與 AutoJs6 安裝包後製作伴生包; 檔案總管中 `.aj6pack` 檔案的右鍵選單可直接檢查與部署
+* `提示` 伴生包命令與命令列工具 `autojs6-companion` 使用同一套程式碼, 摘要寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方外掛索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 
 ### v1.2.0
 
@@ -404,15 +434,6 @@
 * `最佳化` 使用 esbuild 打包, vsix 體積由 9.6 MB 縮減至約 1 MB; 以 `tiny-pinyin` 與系統路由表探測替代 `pinyin` / `systeminformation` 依賴
 * `最佳化` README 補充埠說明與協議文件 `protocol.md` _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
-### v1.0.13
-
-###### 2026/03/14
-
-* `最佳化` 重構裝置端 Socket 分幀協議: 使用固定 8 位元組二進位制幀頭 (int32BE 長度 + 型別) 替代舊的文字式頭部寫入方式
-* `最佳化` TCP 流解析邏輯使用基於累積緩衝區的迴圈拆幀模型, 提升對半包與粘包場景的處理可靠性
-* `最佳化` 增加幀合法性校驗 (型別檢查與最大幀長度限制), 用於儘早發現協議失步並防止異常記憶體膨脹
-* `最佳化` 傳送 JSON 及二進位制資料時移除不必要的字串中轉流程
-
 [完整更新日誌](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-zh-Hant-TW.md)
 
 ## 多語言文件
@@ -424,3 +445,5 @@ python .python/generate_markdown.py
 python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
+
+伴生包命令使用的程式庫 `autojs6-companion` 發布到 npm 之前, `package.json` 以本機路徑 `file:../AutoJs6-Companion-CLI` 參照它: 把 AutoJs6-Companion-CLI 儲存庫放在本儲存庫的同層目錄, 先在其中執行 `npm install` 與 `npm run build`. `npm run bundle` 把它打包進 `dist/extension.js`, 打包出的 vsix 不依賴它.

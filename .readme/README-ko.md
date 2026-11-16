@@ -71,6 +71,7 @@
 - 외부 도구에서 확장 기능 명령을 실행할 수 있는 로컬 HTTP 명령 브리지
 - 화면 문구는 VSCode 표시 언어를 따르며 (간체 중국어 / English), `autojs6.language`로 직접 지정 가능
 - VSCode에서 기기의 스크립트 디버깅: 중단점, 단계 실행, 호출 스택, 변수, 조사식, 조건부 중단점과 로그 지점, JavaScript, TypeScript, Node.js 지원 (AutoJs6 6.8.1+, 3-Probe Debugger 플러그인 필요)
+- 컴패니언 팩 (`.aj6pack`): VSCode에서 컴패니언 팩을 검사하고, ADB로 한 대 또는 여러 대의 기기에 배포하거나, 공식 플러그인 색인에서 플러그인을 골라 컴패니언 팩을 만듦 (AutoJs6 6.8.1+)
 
 ******
 
@@ -173,6 +174,19 @@
 - 실행 중인 스크립트에 연결: 스크립트에서 `debugging.waitForAttach()`를 호출해 디버거를 기다린 뒤 "AutoJs6: Attach to Script" 구성을 시작
 - 조건부 중단점, 로그 지점, 변수 값 변경, 조사식, 마우스 오버 평가, 디버그 콘솔에서의 평가를 모두 사용할 수 있음
 
+7. 컴패니언 팩 (AutoJs6 6.8.1+)
+
+- 컴패니언 팩 (`.aj6pack`)은 공식 플러그인, 설정, 권한 구성과 파일을 하나로 묶어 새로 설치한 AutoJs6에 한 번에 배포함; AutoJs6에서 내보낼 수도 있고 VSCode에서 만들 수도 있음
+- 배포: "컴패니언 팩: 기기에 배포 (Companion Pack: Deploy to Devices)"를 실행하거나 탐색기에서 `.aj6pack` 파일을 마우스 오른쪽 버튼으로 클릭해 이 명령을 고르고, ADB 기기 (여러 대 가능)를 체크한 뒤 Enter를 누르면 팩의 내용대로 배포함
+    - 필요하면 메뉴의 "옵션"에서 먼저 변경: 배포할 부분, 플러그인 버전 (팩 안의 버전, 공식 색인의 최신 버전 또는 오프라인), 설정 범주, 플러그인 설정, 이미 있는 같은 이름의 파일, AutoJs6 패키지
+    - "시험 실행"은 기기를 읽고 계획을 출력 패널에 쓸 뿐 기기에는 아무것도 바꾸지 않음
+    - 팩에 암호화된 설정이 있으면 내보낼 때 설정한 비밀번호를 물음: 입력은 표시되지 않고 사용 후 바로 지워지며 출력 패널, 로그, 설정에 기록되지 않음; 비워 두면 암호화된 부분을 건너뜀
+- 검사: "컴패니언 팩: 검사 (Companion Pack: Inspect)"는 팩의 구조, 체크섬, 패키지 서명을 확인하고 결과를 출력 패널 "AutoJs6 Companion Pack"에 씀
+- 만들기: "컴패니언 팩: 만들기 (Companion Pack: Make)"는 공식 플러그인 색인에서 플러그인을 고르고, 설정 (기기에서 내보낸 설정 보관 파일 또는 컴패니언 팩), 권한, 폴더, AutoJs6 패키지와 이름을 추가할 수 있음; 기본으로 arm64-v8a 패키지를 포함하고 마지막에 저장 위치를 고름
+- 진행 상황은 알림에 표시되고 요약은 출력 패널에 기록됨; "취소"는 기다리기만 멈추며 배포나 만들기는 계속되고 끝나면 요약이 그대로 출력 패널에 기록됨
+- 배포에는 ADB 연결과 같은 adb를 사용 (`autojs6.adb.path`에서 지정 가능); 공식 플러그인 색인을 읽으려면 VS Code 1.82 이상이 필요하며, 그 이전 버전에서는 검사와 오프라인 배포만 가능
+- 같은 기능은 명령줄 도구이자 라이브러리인 `autojs6-companion` (inspect / deploy / build)에도 있어 스크립트와 CI에 적합
+
 ******
 
 ### 명령 (Commands)
@@ -237,6 +251,12 @@
     - 이 작업 영역에서 디버깅에 사용할 기기 변경 (여러 기기가 연결된 경우)
 - 휴대폰의 디버그 페어링 키 삭제 (Forget a Phone's Debug Pairing Key)
     - VSCode가 휴대폰별로 저장한 페어링 키를 삭제; 다음에 LAN을 통해 디버깅하면 휴대폰이 다시 물음
+- 컴패니언 팩: 기기에 배포 (Companion Pack: Deploy to Devices)
+    - ADB로 컴패니언 팩을 체크한 기기에 배포 (탐색기에서 `.aj6pack` 파일의 마우스 오른쪽 메뉴에도 있음)
+- 컴패니언 팩: 검사 (Companion Pack: Inspect)
+    - 컴패니언 팩의 구조, 체크섬과 서명을 검사하고 결과를 출력 패널에 씀
+- 컴패니언 팩: 만들기 (Companion Pack: Make)
+    - 공식 플러그인 색인에서 플러그인을 골라 컴패니언 팩을 만듦
 
 ******
 
@@ -334,6 +354,8 @@
     - 단일 `.ts` 파일은 컴파일되어 Rhino에서 실행됨; TypeScript를 Node.js에서 실행하려면 `.mts` / `.cts` 파일 또는 Node.js 프로젝트 사용
 - 다른 편집기 (예: Neovim, JetBrains IDE)로 디버깅할 수 있는지
     - 3-Probe Debugger는 표준 DAP 서버이므로 범용 DAP 클라이언트가 고정 주소로 연결할 수 있음 (예: `adb forward tcp:8347 tcp:8347` 후 `127.0.0.1:8347`에 연결); LAN 페어링 시 이런 클라이언트는 디버그 콘솔에서 페어링 키와 사용법을 확인할 수 있음
+- 배포할 때 기기의 AutoJs6에 무인 실행 진입점이 없다고 표시됨
+    - PC에서 배포하려면 AutoJs6 6.8.1 이상이 필요함: 메뉴의 "AutoJs6 패키지" 옵션에서 팩 안의 패키지를 쓰거나 6.8.1 이상의 공식 패키지를 고르면 배포할 때 먼저 설치됨
 
 ******
 
@@ -353,6 +375,14 @@
     - `Auto.js VSCode 개발 확장 기능 (파생 프로젝트)`
 
 ## 변경 기록
+
+### v1.3.0
+
+###### 2026/11/16
+
+* `기능` 컴패니언 팩 명령 "컴패니언 팩: 기기에 배포 (Companion Pack: Deploy to Devices)": ADB로 컴패니언 팩 (`.aj6pack`)을 한 대 또는 여러 대의 기기에 배포하며 진행 상황 표시와 시험 실행을 지원; 보통은 바로 배포하고, 배포할 부분, 플러그인 버전, 설정 범주, 플러그인 설정, 기존 파일, AutoJs6 패키지는 "옵션"에 모음; 암호화된 설정의 비밀번호는 보이지 않게 입력하고 사용 후 지움 (AutoJs6 6.8.1+ 필요)
+* `기능` "컴패니언 팩: 검사 (Companion Pack: Inspect)"로 컴패니언 팩의 구조, 체크섬과 서명을 확인; "컴패니언 팩: 만들기 (Companion Pack: Make)"로 공식 플러그인 색인에서 플러그인을 고르고 설정, 권한, 파일과 AutoJs6 패키지를 더해 컴패니언 팩을 만듦; 탐색기에서 `.aj6pack` 파일의 마우스 오른쪽 메뉴로 바로 검사하고 배포할 수 있음
+* `안내` 컴패니언 팩 명령은 명령줄 도구 `autojs6-companion`과 같은 코드를 쓰며 요약을 출력 패널 "AutoJs6 Companion Pack"에 기록; 공식 플러그인 색인을 읽으려면 VS Code 1.82 이상이 필요하며, 그 이전 버전에서는 검사와 오프라인 배포만 가능
 
 ### v1.2.0
 
@@ -404,15 +434,6 @@
 * `개선` esbuild로 패키징하여 vsix 크기를 9.6 MB에서 약 1 MB로 축소. `pinyin` / `systeminformation` 의존성을 `tiny-pinyin` 및 시스템 라우팅 테이블 탐지로 대체
 * `개선` README에 포트 설명 및 프로토콜 문서 `protocol.md` 추가 _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
-### v1.0.13
-
-###### 2026/03/14
-
-* `개선` 기기 측 Socket 프레이밍 프로토콜 재설계: 기존 텍스트 헤더 작성 방식을 고정 8바이트 바이너리 프레임 헤더 (int32BE 길이 + 타입)로 대체
-* `개선` TCP 스트림 분석에 누적 버퍼 기반의 반복 프레임 분리 모델을 적용하여, 분할 패킷과 결합 패킷 처리의 안정성 향상
-* `개선` 프레임 유효성 검사 (타입 검사 및 최대 프레임 길이 제한)를 추가하여 프로토콜 동기화 이탈을 조기에 감지하고 비정상적인 메모리 증가 방지
-* `개선` JSON 및 바이너리 데이터를 전송할 때 불필요한 중간 문자열 변환 제거
-
 [전체 변경 기록](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ko.md)
 
 ## 다국어 문서
@@ -424,3 +445,5 @@ python .python/generate_markdown.py
 python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
+
+컴패니언 팩 명령이 쓰는 라이브러리 `autojs6-companion`이 npm에 게시되기 전까지 `package.json`은 로컬 경로 `file:../AutoJs6-Companion-CLI`로 참조합니다. AutoJs6-Companion-CLI 저장소를 이 저장소와 같은 단계의 디렉터리에 두고 먼저 그곳에서 `npm install`과 `npm run build`를 실행하세요. `npm run bundle`이 이를 `dist/extension.js`에 포함하므로 패키징한 vsix는 이에 의존하지 않습니다.

@@ -71,6 +71,7 @@
 - Puente local de comandos HTTP para que las herramientas externas invoquen comandos de la extensión
 - El texto de la interfaz sigue el idioma de visualización de VSCode (chino simplificado / English) y también se puede establecer explícitamente mediante `autojs6.language`
 - Depura scripts del dispositivo en VSCode: puntos de interrupción, ejecución paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro, para JavaScript, TypeScript y Node.js (AutoJs6 6.8.1+, requiere el plugin 3-Probe Debugger)
+- Paquetes complementarios (`.aj6pack`): comprueba un paquete complementario en VSCode, despliégalo por ADB en uno o varios dispositivos, o crea uno con plugins del índice oficial (AutoJs6 6.8.1+)
 
 ******
 
@@ -173,6 +174,19 @@
 - Adjuntar a un script en ejecución: llama a `debugging.waitForAttach()` en el script para esperar a un depurador y luego inicia la configuración "AutoJs6: Attach to Script"
 - Se pueden usar puntos de interrupción condicionales, puntos de registro, cambio de valores de variables, inspección, evaluación al pasar el cursor y evaluación en la consola de depuración
 
+7. Paquetes complementarios (AutoJs6 6.8.1+)
+
+- Un paquete complementario (`.aj6pack`) reúne plugins oficiales, ajustes, una configuración de permisos y archivos para desplegarlos de una vez en un AutoJs6 recién instalado; se exporta desde AutoJs6 o se crea en VSCode
+- Desplegar: ejecuta "Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)" o haz clic derecho en un archivo `.aj6pack` del Explorador y elige ese comando, marca los dispositivos ADB (pueden ser varios) y pulsa Intro: se despliega el contenido del paquete
+    - Si hace falta, cambia antes en las "Opciones" del menú: qué partes desplegar, las versiones de los plugins (las del paquete, las últimas del índice oficial o sin conexión), las categorías de ajustes, los ajustes de plugins, los archivos existentes con el mismo nombre, el paquete de AutoJs6
+    - "Simulacro" solo lee los dispositivos y escribe el plan en el panel de salida, sin cambiar nada en ellos
+    - Si el paquete tiene ajustes cifrados, se pide la contraseña establecida al exportar: no se muestra al escribirla, se borra tras usarla y nunca se escribe en el panel de salida, los registros ni los ajustes; si se deja vacía se omite la parte cifrada
+- Comprobar: "Paquete complementario: comprobar (Companion Pack: Inspect)" revisa la estructura del paquete, las sumas de comprobación y las firmas de los paquetes, y escribe el resultado en el panel de salida "AutoJs6 Companion Pack"
+- Crear: "Paquete complementario: crear (Companion Pack: Make)" marca plugins del índice oficial y puede añadir ajustes (un archivo de ajustes exportado en el teléfono o un paquete complementario), permisos, una carpeta, un paquete de AutoJs6 y un nombre; por defecto incluye los paquetes arm64-v8a y al final eliges dónde guardarlo
+- El progreso aparece en una notificación y el resumen en el panel de salida; "Cancelar" solo deja de esperar: el despliegue o la creación sigue y su resumen llega igualmente al panel de salida
+- El despliegue usa el mismo adb que la conexión ADB (configurable en `autojs6.adb.path`); leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión
+- Las mismas funciones están en la herramienta de línea de comandos y biblioteca `autojs6-companion` (inspect / deploy / build), adecuada para scripts y CI
+
 ******
 
 ### Comandos (Commands)
@@ -237,6 +251,12 @@
     - Cambia el dispositivo en el que depura este espacio de trabajo (cuando hay varios dispositivos conectados)
 - Olvidar la clave de emparejamiento de un teléfono (Forget a Phone's Debug Pairing Key)
     - Elimina la clave de emparejamiento que VSCode guarda para un teléfono; el teléfono volverá a preguntar la próxima vez que depures por la red local
+- Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)
+    - Despliega un paquete complementario por ADB en los dispositivos marcados (también en el menú contextual de los archivos `.aj6pack` del Explorador)
+- Paquete complementario: comprobar (Companion Pack: Inspect)
+    - Comprueba la estructura, las sumas de comprobación y las firmas de un paquete complementario y escribe el resultado en el panel de salida
+- Paquete complementario: crear (Companion Pack: Make)
+    - Crea un paquete complementario con plugins del índice oficial
 
 ******
 
@@ -334,6 +354,8 @@ Ejemplo:
     - Un archivo `.ts` suelto se compila y se ejecuta en Rhino; para ejecutar TypeScript en Node.js, usa un archivo `.mts` / `.cts` o un proyecto Node.js
 - Pueden depurar otros editores (por ejemplo Neovim o los IDE de JetBrains)?
     - 3-Probe Debugger es un servidor DAP estándar, así que los clientes DAP genéricos pueden conectarse a una dirección fija (por ejemplo `127.0.0.1:8347` tras `adb forward tcp:8347 tcp:8347`); con el emparejamiento en la red local, esos clientes ven la clave de emparejamiento y cómo usarla en la consola de depuración
+- Al desplegar se indica que el AutoJs6 del dispositivo no tiene entrada desatendida
+    - Desplegar desde el ordenador requiere AutoJs6 6.8.1 o posterior: en la opción "Paquete de AutoJs6" del menú usa el del paquete o elige un paquete oficial 6.8.1 o posterior, que se instala primero al desplegar
 
 ******
 
@@ -353,6 +375,14 @@ Ejemplo:
     - `Extensión de desarrollo de Auto.js para VSCode (proyecto derivado)`
 
 ## Registro de cambios
+
+### v1.3.0
+
+###### 2026/11/16
+
+* `Función` Comando de paquetes complementarios "Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)": despliega un paquete complementario (`.aj6pack`) por ADB en uno o varios dispositivos, con progreso y simulacro; el caso habitual despliega directamente, y las partes a desplegar, las versiones de los plugins, las categorías de ajustes, los ajustes de plugins, los archivos existentes y el paquete de AutoJs6 están en "Opciones"; la contraseña de los ajustes cifrados se escribe oculta y se borra tras usarla (requiere AutoJs6 6.8.1+)
+* `Función` "Paquete complementario: comprobar (Companion Pack: Inspect)" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; "Paquete complementario: crear (Companion Pack: Make)" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente
+* `Nota` Los comandos de paquetes complementarios comparten código con la herramienta de línea de comandos `autojs6-companion` y escriben sus resúmenes en el panel de salida "AutoJs6 Companion Pack"; leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión
 
 ### v1.2.0
 
@@ -404,15 +434,6 @@ Ejemplo:
 * `Mejora` Empaquetado con esbuild, que reduce el tamaño de vsix de 9.6 MB a aproximadamente 1 MB; sustituidas las dependencias `pinyin` / `systeminformation` por `tiny-pinyin` y la detección mediante la tabla de rutas del sistema
 * `Mejora` Añadidas explicaciones de puertos y el documento de protocolo `protocol.md` a README _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
-### v1.0.13
-
-###### 2026/03/14
-
-* `Mejora` Reestructurado el protocolo de tramas Socket del dispositivo: se sustituye la escritura de cabeceras de texto por una cabecera binaria fija de 8 bytes (longitud int32BE + tipo)
-* `Mejora` El análisis de flujos TCP utiliza un bucle de extracción de tramas basado en un búfer acumulativo, que mejora la fiabilidad ante tramas parciales y concatenadas
-* `Mejora` Añadida la validación de tramas (comprobación de tipos y longitud máxima) para detectar pronto la desincronización del protocolo y evitar un crecimiento anormal de memoria
-* `Mejora` Eliminadas las conversiones intermedias innecesarias a cadenas al enviar JSON y datos binarios
-
 [Registro completo](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-es.md)
 
 ## Documentación multilingüe
@@ -424,3 +445,5 @@ python .python/generate_markdown.py
 python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
+
+Mientras la biblioteca `autojs6-companion` de los comandos de paquetes complementarios no esté publicada en npm, `package.json` la referencia por la ruta local `file:../AutoJs6-Companion-CLI`: coloque el repositorio AutoJs6-Companion-CLI junto a este y ejecute antes en él `npm install` y `npm run build`. `npm run bundle` la incluye en `dist/extension.js`, así que el vsix generado no depende de ella.

@@ -13,6 +13,14 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.3.0
+
+###### 2026/11/16
+
+* `新增` 伴生包命令 "伴生包: 部署到設備 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台設備, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 插件版本, 設定分類, 插件設定, 同名文件與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
+* `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 校驗值與簽名; "伴生包: 製作 (Companion Pack: Make)" 從官方插件索引挑選插件, 加入設定, 權限, 文件與 AutoJs6 安裝包後製作伴生包; 資源管理器中 `.aj6pack` 文件的右鍵菜單可直接檢查與部署
+* `提示` 伴生包命令與命令行工具 `autojs6-companion` 使用同一套代碼, 匯總寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
+
 # v1.2.0
 
 ###### 2026/11/16

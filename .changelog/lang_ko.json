@@ -18,6 +18,23 @@
     "adjustment": "조정"
   },
   "$data": {
+    "v1.3.0": {
+      "released_date": "2026/11/16",
+      "entries": [
+        {
+          "category": "feature",
+          "text": "컴패니언 팩 명령 \"컴패니언 팩: 기기에 배포 (Companion Pack: Deploy to Devices)\": ADB로 컴패니언 팩 (`.aj6pack`)을 한 대 또는 여러 대의 기기에 배포하며 진행 상황 표시와 시험 실행을 지원; 보통은 바로 배포하고, 배포할 부분, 플러그인 버전, 설정 범주, 플러그인 설정, 기존 파일, AutoJs6 패키지는 \"옵션\"에 모음; 암호화된 설정의 비밀번호는 보이지 않게 입력하고 사용 후 지움 (AutoJs6 6.8.1+ 필요)"
+        },
+        {
+          "category": "feature",
+          "text": "\"컴패니언 팩: 검사 (Companion Pack: Inspect)\"로 컴패니언 팩의 구조, 체크섬과 서명을 확인; \"컴패니언 팩: 만들기 (Companion Pack: Make)\"로 공식 플러그인 색인에서 플러그인을 고르고 설정, 권한, 파일과 AutoJs6 패키지를 더해 컴패니언 팩을 만듦; 탐색기에서 `.aj6pack` 파일의 마우스 오른쪽 메뉴로 바로 검사하고 배포할 수 있음"
+        },
+        {
+          "category": "hint",
+          "text": "컴패니언 팩 명령은 명령줄 도구 `autojs6-companion`과 같은 코드를 쓰며 요약을 출력 패널 \"AutoJs6 Companion Pack\"에 기록; 공식 플러그인 색인을 읽으려면 VS Code 1.82 이상이 필요하며, 그 이전 버전에서는 검사와 오프라인 배포만 가능"
+        }
+      ]
+    },
     "v1.2.0": {
       "released_date": "2026/11/16",
       "entries": [
