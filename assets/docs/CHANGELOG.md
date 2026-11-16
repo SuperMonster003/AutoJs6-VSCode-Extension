@@ -13,6 +13,19 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.2.0
+
+###### 2026/11/16
+
+* `新增` 调试器 "AutoJs6": 在 VSCode 中调试设备上的 JavaScript, TypeScript 与 Node.js 脚本, 支持断点, 单步, 调用栈, 变量, 监视, 条件断点与日志点 (需要 AutoJs6 6.8.1+ 与 3-Probe Debugger 插件)
+* `新增` "调试脚本 (Debug Script)" 命令与编辑器标题栏按钮, 没有 launch.json 时按 `F5` 直接调试当前文件; 可调试单个文件 (含未保存的修改), 项目与设备文件 (`autojs6fs://`)
+* `新增` 调试通道自动选择 ADB 转发, 局域网直连或经 AutoJs6 连接的隧道, 也可通过调试配置的 `transport` 指定
+* `新增` 局域网调试的配对密钥: 手机上选择 "允许并记住" 后由 VSCode 保存在机密存储中, 电脑换地址后也不再询问; 新增 "忘记手机的调试配对密钥 (Forget a Phone's Debug Pairing Key)" 命令
+* `新增` Node.js 脚本启动后自动附加 VSCode 自带的 JavaScript 调试器, TypeScript 源文件中的断点经源映射对应回源文件
+* `新增` 子脚本可并入同一调试会话或使用独立的调试会话 (`childSessions`), 也可附加到调用了 `debugging.waitForAttach()` 的脚本
+* `新增` "选择调试设备 (Select Device for Debugging)" 命令, 以及插件未安装, 未启用或版本不兼容等情况的提示与操作入口
+* `优化` 通信协议文档 (protocol.md) 增补远程调试的请求 (`debug.info`, `debug.start`) 与隧道帧说明
+
 # v1.1.0
 
 ###### 2026/09/16

@@ -13,6 +13,19 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.2.0
+
+###### 2026/11/16
+
+* `Fonctionnalité` Débogueur "AutoJs6" pour les scripts JavaScript, TypeScript et Node.js de l'appareil, avec points d'arrêt, pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation (nécessite AutoJs6 6.8.1+ et le plugin 3-Probe Debugger)
+* `Fonctionnalité` Commande et bouton de barre de titre de l'éditeur "Déboguer le script (Debug Script)"; sans launch.json, `F5` débogue le fichier courant. Les fichiers uniques (modifications non enregistrées comprises), les projets et les fichiers de l'appareil (`autojs6fs://`) peuvent être débogués
+* `Fonctionnalité` Canal de débogage choisi automatiquement entre la redirection ADB, la connexion directe en réseau local et le tunnel de la connexion AutoJs6, ou fixé par `transport` dans la configuration de débogage
+* `Fonctionnalité` Clés d'appairage pour le débogage en réseau local: après "Autoriser et mémoriser" sur le téléphone, VSCode conserve la clé dans son stockage secret et le téléphone ne demande plus, même si l'adresse de l'ordinateur change. Ajout de la commande "Oublier la clé d'appairage d'un téléphone (Forget a Phone's Debug Pairing Key)"
+* `Fonctionnalité` Les scripts Node.js reçoivent automatiquement le débogueur JavaScript intégré de VSCode; les points d'arrêt des sources TypeScript correspondent aux sources grâce aux source maps
+* `Fonctionnalité` Les scripts enfants peuvent rejoindre la même session de débogage ou avoir leurs propres sessions (`childSessions`), et l'on peut s'attacher aux scripts qui appellent `debugging.waitForAttach()`
+* `Fonctionnalité` Commande "Choisir l'appareil de débogage (Select Device for Debugging)", ainsi que des messages et actions lorsque le plugin est absent, désactivé ou incompatible
+* `Amélioration` Le document du protocole (protocol.md) décrit les requêtes de débogage à distance (`debug.info`, `debug.start`) et les trames du tunnel
+
 # v1.1.0
 
 ###### 2026/09/16

@@ -18,6 +18,43 @@
     "adjustment": "調整"
   },
   "$data": {
+    "v1.2.0": {
+      "released_date": "2026/11/16",
+      "entries": [
+        {
+          "category": "feature",
+          "text": "偵錯工具 \"AutoJs6\": 在 VSCode 中除錯裝置上的 JavaScript, TypeScript 與 Node.js 指令碼, 支援中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 外掛)"
+        },
+        {
+          "category": "feature",
+          "text": "\"除錯指令碼 (Debug Script)\" 命令與編輯器標題列按鈕, 沒有 launch.json 時按 `F5` 直接除錯目前檔案; 可除錯單一檔案 (含未儲存的修改), 專案與裝置檔案 (`autojs6fs://`)"
+        },
+        {
+          "category": "feature",
+          "text": "除錯通道自動選擇 ADB 轉送, 區域網路直連或經 AutoJs6 連線的通道, 也可透過除錯設定的 `transport` 指定"
+        },
+        {
+          "category": "feature",
+          "text": "區域網路除錯的配對金鑰: 手機上選擇 \"允許並記住\" 後由 VSCode 儲存在機密儲存空間中, 電腦換位址後也不再詢問; 新增 \"忘記手機的除錯配對金鑰 (Forget a Phone's Debug Pairing Key)\" 命令"
+        },
+        {
+          "category": "feature",
+          "text": "Node.js 指令碼啟動後自動附加 VSCode 內建的 JavaScript 偵錯工具, TypeScript 原始檔中的中斷點經來源對應回原始檔"
+        },
+        {
+          "category": "feature",
+          "text": "子指令碼可併入同一除錯工作階段或使用獨立的除錯工作階段 (`childSessions`), 也可附加到呼叫了 `debugging.waitForAttach()` 的指令碼"
+        },
+        {
+          "category": "feature",
+          "text": "\"選擇除錯裝置 (Select Device for Debugging)\" 命令, 以及外掛未安裝, 未啟用或版本不相容等情況的提示與操作入口"
+        },
+        {
+          "category": "improvement",
+          "text": "通訊協定文件 (protocol.md) 增補遠端除錯的請求 (`debug.info`, `debug.start`) 與通道訊框說明"
+        }
+      ]
+    },
     "v1.1.0": {
       "released_date": "2026/09/16",
       "entries": [

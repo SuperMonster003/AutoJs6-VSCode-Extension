@@ -13,6 +13,19 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.2.0
+
+###### 2026/11/16
+
+* `기능` "AutoJs6" 디버거: 기기의 JavaScript, TypeScript, Node.js 스크립트를 VSCode에서 디버깅. 중단점, 단계 실행, 호출 스택, 변수, 조사식, 조건부 중단점, 로그 지점 지원 (AutoJs6 6.8.1+ 및 3-Probe Debugger 플러그인 필요)
+* `기능` "스크립트 디버그 (Debug Script)" 명령 및 편집기 제목 표시줄 버튼, launch.json이 없으면 `F5`로 현재 파일을 바로 디버깅; 단일 파일 (저장하지 않은 변경 포함), 프로젝트, 기기 파일 (`autojs6fs://`) 디버깅 가능
+* `기능` 디버그 경로를 ADB 전달, LAN 직접 연결, AutoJs6 연결을 거치는 터널 중에서 자동 선택하며, 디버그 구성의 `transport`로도 지정 가능
+* `기능` LAN 디버깅용 페어링 키: 휴대폰에서 "허용 및 기억"을 선택하면 VSCode가 보안 저장소에 저장하며, 컴퓨터 주소가 바뀌어도 다시 묻지 않음; "휴대폰의 디버그 페어링 키 삭제 (Forget a Phone's Debug Pairing Key)" 명령 추가
+* `기능` Node.js 스크립트 실행 후 VSCode 내장 JavaScript 디버거를 자동 연결하며, TypeScript 소스의 중단점은 소스 맵으로 대응
+* `기능` 하위 스크립트를 같은 디버그 세션에 포함하거나 자체 디버그 세션 (`childSessions`)으로 분리 가능하며, `debugging.waitForAttach()`를 호출한 스크립트에도 연결 가능
+* `기능` "디버그 기기 선택 (Select Device for Debugging)" 명령, 그리고 플러그인 미설치, 비활성화, 호환되지 않음 등의 경우 안내와 조치 버튼
+* `개선` 통신 프로토콜 문서 (protocol.md)에 원격 디버깅 요청 (`debug.info`, `debug.start`)과 터널 프레임 설명 추가
+
 # v1.1.0
 
 ###### 2026/09/16

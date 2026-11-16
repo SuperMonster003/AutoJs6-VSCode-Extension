@@ -70,6 +70,7 @@
 - Heartbeats, automatic reconnection and a status-bar device indicator
 - A local HTTP command bridge lets external tools invoke extension commands
 - Interface text follows the VSCode display language (Simplified Chinese / English), or can be pinned through `autojs6.language`
+- Debug scripts on the device in VSCode: breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints, for JavaScript, TypeScript and Node.js (AutoJs6 6.8.1+, needs the 3-Probe Debugger plugin)
 
 ******
 
@@ -143,6 +144,35 @@
     - Disconnect the USB connection of AutoJs6 (only for ADB (USB) connections)
     - Exit the AutoJs6 app or close VSCode
 
+6. Debug scripts (AutoJs6 6.8.1+)
+
+- Install and enable the 3-Probe Debugger plugin in the Plugin Center of AutoJs6; TypeScript scripts also need the TypeScript plugin, Node.js scripts need the Node.js runtime plugin 2.2.0 or later
+- Connect to the device as described above (any connection method works); by default AutoJs6 starts the debug service with the development connection, and VSCode starts it when it is off
+- Start debugging (any of these)
+    - Click the "Debug Script" button in the editor title bar, or right-click a script file in the Explorer and choose that command
+    - Without a launch.json, press `F5` to debug the current file; when VSCode asks which debugger to use, choose "AutoJs6"
+    - Add an "AutoJs6: Debug Current File", "AutoJs6: Debug Project" or "AutoJs6: Attach to Script" configuration to launch.json (see "Debug configuration" below)
+- Script sources
+    - Single file: the text in the editor goes to the device with the launch (unsaved changes included); the file does not need to exist on the device
+    - Project (a folder with `project.json`): saved to the device first, like "Save Project", then the copy on the device is debugged; breakpoints (also in modules loaded with `require`) map back to the local files
+    - Device file: an `autojs6fs://` file opened from the "Device Files" view can take breakpoints and be debugged directly
+- Debug channels (setting `transport` of the configuration, chosen automatically by default)
+    - ADB: for a device connected over USB (ADB), the debug port is forwarded automatically (`adb forward`, device port `8347`)
+    - LAN, direct: a device connected over the LAN is reached at `<phone address>:8347`; set "Listens on" in the settings of 3-Probe Debugger to "Local network (all interfaces)"
+    - Development connection tunnel: debug messages travel over the existing connection of AutoJs6, no extra port needed; used automatically when the direct connection is not available
+- LAN pairing
+    - The first time a computer debugs over the LAN, 3-Probe Debugger asks on the phone whether to allow it, and VSCode shows "confirm this computer on <phone>"
+    - After "Allow and remember", the pairing key the phone hands out is kept in the secret storage of VSCode (never in launch.json), and the phone does not ask again, even after the computer's address changes; "Only this time" lets this session in only, "Deny" ends it
+    - The command "Forget a Phone's Debug Pairing Key" removes a saved key; when this computer is revoked under "Paired computers" in 3-Probe Debugger, VSCode removes the key as well
+    - With "Token mode" on in 3-Probe Debugger the phone does not ask; put the token into `token` of the debug configuration (for unattended test devices)
+- Node.js scripts (`.node.js`, `.mjs`, `.cjs`, `.mts`, `.cts` and Node.js projects)
+    - After the launch VSCode attaches its built-in JavaScript debugger as a child of the AutoJs6 debug session; breakpoints, stepping, call stack and variables work as for a Node.js program on the computer
+    - Breakpoints in TypeScript sources (`.mts`, `.cts` and `.ts` in Node.js projects) map back to the sources through source maps
+    - Without ADB (LAN direct or tunnel) the computer reaches the Node.js relay port of the phone (`8348`) over the LAN, so "Listens on" has to be the local network
+- Child scripts: scripts started by `engines.execScript` / `execScriptFile` are debugged in the same session by default (their threads show as "script / thread"); with `childSessions` set to `true` each child script gets a session of its own (not over the tunnel)
+- Attach to a running script: call `debugging.waitForAttach()` in the script to wait for a debugger, then start the "AutoJs6: Attach to Script" configuration
+- Conditional breakpoints, logpoints, changing variable values, watch, hover evaluation and evaluation in the Debug Console all work
+
 ******
 
 ### Commands (Commands)
@@ -201,6 +231,12 @@
     - Send every project file to the device and overwrite matching files
 - Browse device files (Browse Device Files)
     - Add a device directory to Explorer as a workspace folder (AutoJs6 6.8.0+)
+- Debug script (Debug Script)
+    - Debug the current file on the device (editor title bar button, Explorer context menu; `F5` without a launch.json does the same)
+- Select device for debugging (Select Device for Debugging)
+    - Change the device this workspace debugs on (when several devices are connected)
+- Forget a phone's debug pairing key (Forget a Phone's Debug Pairing Key)
+    - Remove the pairing key VSCode keeps for a phone; the phone asks again the next time you debug over the LAN
 
 ******
 
@@ -231,6 +267,70 @@ See [protocol.md](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/bl
 
 ******
 
+### Debug configuration (launch.json)
+
+******
+
+The debugger type is `autojs6`: `launch` starts a script, `attach` attaches to a running script. Common properties are listed below; the rest are offered by the completion in launch.json.
+
+| Property | Request | Default | Description |
+|---|---|---|---|
+| `program` | launch | `${file}` | The script to debug: a local file, a device file (`autojs6fs://`) or an absolute path on the device |
+| `project` | launch | - | A local AutoJs6 project folder (with `project.json`), saved to the device before debugging |
+| `engine` | launch | `auto` | `auto` picks the engine by file name; `rhino` or `node` chooses one |
+| `stopOnEntry` | launch | `false` | Pause on the first line of the script |
+| `targetId` / `targetName` | attach | - | The running script to attach to; without both, choose from the list AutoJs6 gives |
+| `waitForTarget` / `waitTimeoutMs` | attach | `false` / - | Without a matching script, wait for the next script that starts (for example one that calls `debugging.waitForAttach()`), for at most `waitTimeoutMs` milliseconds (up to 600000) |
+| `localRoot` / `remoteRoot` | both | - | A local folder and the device folder it stands for (only together); set automatically for projects |
+| `pathMappings` | both | - | A single local file and its source name in AutoJs6 |
+| `justMyCode` | both | `true` | Skip the internal modules of AutoJs6 when stepping and in the call stack |
+| `stopAllThreads` | both | `true` | When one thread pauses, pause the other threads of the script too |
+| `uiThreadPauseTimeoutMs` | both | `60000` | A pause on the UI thread continues by itself after this many milliseconds (`0` never continues) |
+| `debugChildScripts` / `childSessions` | both | `true` / `false` | Child scripts join this session / each child script gets its own session (not over the tunnel) |
+| `device` | both | - | Device id or name; without it, the device chosen before in this workspace (or the only device) |
+| `transport` | both | `auto` | `auto`, `tcp` (ADB forward or LAN direct only) or `tunnel` (development connection tunnel only) |
+| `host` / `port` | both | - | A fixed address of 3-Probe Debugger; skips the device guidance (for example an `adb forward` you made yourself) |
+| `token` | both | - | The token when 3-Probe Debugger is in token mode |
+| `terminateOnDisconnect` | both | launch `true`, attach `false` | Whether disconnecting the debugger ends the script |
+
+Example:
+
+```jsonc
+{
+    "version": "0.2.0",
+    "configurations": [
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Current File", "program": "${file}" },
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Project", "project": "${workspaceFolder}" },
+        { "type": "autojs6", "request": "attach", "name": "AutoJs6: Attach to Script", "waitForTarget": true }
+    ]
+}
+```
+
+******
+
+### FAQ and known limitations
+
+******
+
+- 3-Probe Debugger is reported as not installed, turned off, not activated or incompatible
+    - Follow the message: install or enable the plugin in the Plugin Center of AutoJs6, open it once, or update AutoJs6 and the plugin to compatible versions, then click "Retry"
+- VSCode asks which debugger to use when pressing `F5`
+    - Choose "AutoJs6"; or use the "Debug Script" button in the editor title bar, or add an AutoJs6 configuration to launch.json
+- The phone asks every time whether to allow this computer
+    - Choose "Allow and remember"; the phone asks again after "Only this time", after the saved key was removed, or after this computer was revoked on the phone
+- The app does not respond while a breakpoint holds the UI thread
+    - A pause on the UI thread blocks the interface; after `uiThreadPauseTimeoutMs` (60 seconds by default) the script continues by itself and the Debug Console says so; `0` turns this off
+- When debugging over the tunnel, starting a second debug session ended the first one
+    - One development connection carries one tunnel debug session at a time; to debug several scripts at once, use ADB or LAN direct
+- A Node.js `.mts` file or Node.js project stops once more when stepping over the first line
+    - This comes from where Node.js (V8) pauses on entry: the first pause is before the first statement, so step once more; breakpoints are not affected
+- A single `.ts` file does not run on Node.js
+    - A single `.ts` file is compiled and runs on Rhino; to run TypeScript on Node.js, use a `.mts` / `.cts` file or a Node.js project
+- Can other editors (for example Neovim or JetBrains IDEs) debug
+    - 3-Probe Debugger is a standard DAP server, so generic DAP clients can connect to a fixed address (for example `127.0.0.1:8347` after `adb forward tcp:8347 tcp:8347`); with LAN pairing such clients see the pairing key and how to use it in the Debug Console
+
+******
+
 ### Related projects
 
 ******
@@ -247,6 +347,19 @@ See [protocol.md](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/bl
     - `Auto.js development extension for VSCode (derived project)`
 
 ## Changelog
+
+### v1.2.0
+
+###### 2026/11/16
+
+* `Feature` "AutoJs6" debugger for JavaScript, TypeScript and Node.js scripts on the device, with breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints (requires AutoJs6 6.8.1+ and the 3-Probe Debugger plugin)
+* `Feature` "Debug script (Debug Script)" command and editor title bar button; without a launch.json, `F5` debugs the current file. Single files (unsaved changes included), projects and device files (`autojs6fs://`) can be debugged
+* `Feature` Debug channels chosen automatically among ADB forwarding, a direct LAN connection and the tunnel of the AutoJs6 connection, or set with `transport` in the debug configuration
+* `Feature` Pairing keys for debugging over the LAN: after "Allow and remember" on the phone, VSCode keeps the key in its secret storage and the phone no longer asks, even after the computer's address changes. Add "Forget a phone's debug pairing key (Forget a Phone's Debug Pairing Key)" command
+* `Feature` Node.js scripts get the built-in JavaScript debugger of VSCode attached automatically; breakpoints in TypeScript sources map back through source maps
+* `Feature` Child scripts can join the same debug session or get sessions of their own (`childSessions`), and scripts that call `debugging.waitForAttach()` can be attached to
+* `Feature` "Select device for debugging (Select Device for Debugging)" command, plus messages and actions when the plugin is missing, turned off or incompatible
+* `Improvement` The protocol document (protocol.md) describes the remote debugging requests (`debug.info`, `debug.start`) and the tunnel frames
 
 ### v1.1.0
 
@@ -293,13 +406,6 @@ See [protocol.md](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/bl
 * `Improvement` Parse TCP streams with a cumulative-buffer frame loop for reliable partial and concatenated frames
 * `Improvement` Validate frame types and maximum lengths to detect protocol desynchronization early and prevent abnormal memory growth
 * `Improvement` Remove unnecessary string intermediates when sending JSON and binary data
-
-### v1.0.12
-
-###### 2025/04/14
-
-* `Fix` Fix server-mode connection failures caused by incorrect version checks _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `Improvement` New projects can use the `dts-link` script task to create a symlink to [AutoJs6 declarations](http://dts-project.autojs6.com/) automatically _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
 
 [Full changelog](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-en.md)
 

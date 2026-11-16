@@ -13,6 +13,19 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.2.0
+
+###### 2026/11/16
+
+* `Función` Depurador "AutoJs6" para scripts JavaScript, TypeScript y Node.js del dispositivo, con puntos de interrupción, paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro (requiere AutoJs6 6.8.1+ y el plugin 3-Probe Debugger)
+* `Función` Comando y botón de la barra de título del editor "Depurar script (Debug Script)"; sin launch.json, `F5` depura el archivo actual. Se pueden depurar archivos sueltos (incluidos los cambios sin guardar), proyectos y archivos del dispositivo (`autojs6fs://`)
+* `Función` Canal de depuración elegido automáticamente entre el reenvío ADB, la conexión directa por red local y el túnel de la conexión de AutoJs6, o fijado con `transport` en la configuración de depuración
+* `Función` Claves de emparejamiento para depurar por la red local: tras "Permitir y recordar" en el teléfono, VSCode guarda la clave en su almacenamiento secreto y el teléfono deja de preguntar aunque cambie la dirección del ordenador. Se añade el comando "Olvidar la clave de emparejamiento de un teléfono (Forget a Phone's Debug Pairing Key)"
+* `Función` Los scripts Node.js reciben automáticamente el depurador JavaScript integrado de VSCode; los puntos de interrupción en fuentes TypeScript se corresponden mediante mapas de origen
+* `Función` Los scripts hijos pueden unirse a la misma sesión de depuración o tener sesiones propias (`childSessions`), y es posible adjuntarse a scripts que llaman a `debugging.waitForAttach()`
+* `Función` Comando "Seleccionar dispositivo de depuración (Select Device for Debugging)", además de mensajes y acciones cuando el plugin no está instalado, está desactivado o es incompatible
+* `Mejora` El documento del protocolo (protocol.md) describe las solicitudes de depuración remota (`debug.info`, `debug.start`) y las tramas del túnel
+
 # v1.1.0
 
 ###### 2026/09/16

@@ -13,6 +13,19 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.2.0
+
+###### 2026/11/16
+
+* `機能` デバッガー "AutoJs6": デバイス上の JavaScript, TypeScript, Node.js スクリプトを VSCode でデバッグ. ブレークポイント, ステップ実行, コールスタック, 変数, ウォッチ, 条件付きブレークポイント, ログポイントに対応 (AutoJs6 6.8.1+ と 3-Probe Debugger プラグインが必要)
+* `機能` "スクリプトをデバッグ (Debug Script)" コマンドとエディターのタイトルバーのボタン. launch.json がない場合は `F5` で現在のファイルをデバッグ. 単一ファイル (未保存の変更を含む), プロジェクト, デバイスファイル (`autojs6fs://`) をデバッグ可能
+* `機能` デバッグ経路を ADB 転送, LAN 直接接続, AutoJs6 の接続を通るトンネルから自動選択. デバッグ構成の `transport` でも指定可能
+* `機能` LAN でのデバッグ用ペアリングキー: スマートフォンで "許可して記憶" を選ぶと VSCode が機密ストレージに保存し, コンピューターのアドレスが変わっても再び尋ねられない. "スマートフォンのデバッグ用ペアリングキーを削除 (Forget a Phone's Debug Pairing Key)" コマンドを追加
+* `機能` Node.js スクリプトの起動後に VSCode 内蔵の JavaScript デバッガーを自動的にアタッチ. TypeScript ソースのブレークポイントはソースマップで対応付け
+* `機能` 子スクリプトを同じデバッグセッションに含めるか, 独自のデバッグセッション (`childSessions`) にするかを選択可能. `debugging.waitForAttach()` を呼ぶスクリプトへのアタッチにも対応
+* `機能` "デバッグ用デバイスを選択 (Select Device for Debugging)" コマンド, およびプラグインの未インストール, 無効, 互換性なしなどの場合の案内と操作
+* `改善` 通信プロトコル文書 (protocol.md) にリモートデバッグのリクエスト (`debug.info`, `debug.start`) とトンネルフレームの説明を追加
+
 # v1.1.0
 
 ###### 2026/09/16

@@ -70,6 +70,7 @@
 - 하트비트 감지 및 자동 재연결, 상태 표시줄 기기 표시기
 - 외부 도구에서 확장 기능 명령을 실행할 수 있는 로컬 HTTP 명령 브리지
 - 화면 문구는 VSCode 표시 언어를 따르며 (간체 중국어 / English), `autojs6.language`로 직접 지정 가능
+- VSCode에서 기기의 스크립트 디버깅: 중단점, 단계 실행, 호출 스택, 변수, 조사식, 조건부 중단점과 로그 지점, JavaScript, TypeScript, Node.js 지원 (AutoJs6 6.8.1+, 3-Probe Debugger 플러그인 필요)
 
 ******
 
@@ -143,6 +144,35 @@
     - AutoJs6의 USB 연결 해제 (ADB (USB) 연결 방식에만 적용)
     - AutoJs6 앱 종료 / VSCode 종료
 
+6. 스크립트 디버깅 (AutoJs6 6.8.1+)
+
+- AutoJs6 플러그인 센터에서 3-Probe Debugger 플러그인을 설치하고 활성화; TypeScript 스크립트는 TypeScript 플러그인, Node.js 스크립트는 Node.js 런타임 플러그인 2.2.0 이상도 필요
+- 위의 방법으로 기기에 연결 (어떤 연결 방식이든 가능); AutoJs6는 기본적으로 개발 연결과 함께 디버그 서비스를 시작하며, 꺼져 있으면 VSCode가 시작
+- 디버깅 시작 (다음 중 하나)
+    - 편집기 제목 표시줄의 "스크립트 디버그 (Debug Script)" 버튼을 클릭하거나, 탐색기에서 스크립트 파일을 마우스 오른쪽 버튼으로 클릭하고 이 명령 선택
+    - launch.json이 없으면 `F5`를 눌러 현재 파일을 디버깅; VSCode가 사용할 디버거를 물으면 "AutoJs6" 선택
+    - launch.json에 "AutoJs6: Debug Current File", "AutoJs6: Debug Project" 또는 "AutoJs6: Attach to Script" 구성 추가 (아래 "디버그 구성" 참고)
+- 스크립트 출처
+    - 단일 파일: 편집기의 텍스트가 실행 시 기기로 전송됨 (저장하지 않은 변경 포함), 기기에 해당 파일이 없어도 됨
+    - 프로젝트 (`project.json`이 있는 폴더): "프로젝트를 기기에 저장"처럼 먼저 기기에 저장한 뒤 기기의 사본을 디버깅; 중단점 (`require`로 불러온 모듈 안의 중단점 포함)은 로컬 파일로 대응됨
+    - 기기 파일: "기기 파일" 보기에서 연 `autojs6fs://` 파일에 바로 중단점을 설정하고 디버깅 가능
+- 디버그 경로 (구성의 `transport`, 기본값은 자동 선택)
+    - ADB: USB (ADB)로 연결된 기기는 디버그 포트를 자동 전달 (`adb forward`, 기기 포트 `8347`)
+    - LAN 직접 연결: LAN으로 연결된 기기는 `<휴대폰 주소>:8347`에 직접 연결; 3-Probe Debugger 설정에서 "수신 대기 범위"를 "LAN (모든 인터페이스)"로 설정해야 함
+    - 개발 연결 터널: AutoJs6의 기존 연결로 디버그 메시지를 전달하며 추가 포트가 필요 없음; 직접 연결을 쓸 수 없으면 자동으로 터널 사용
+- LAN 페어링
+    - 컴퓨터가 처음으로 LAN을 통해 디버깅하면 휴대폰의 3-Probe Debugger가 허용할지 묻고, VSCode는 "<휴대폰>에서 이 컴퓨터를 확인하세요"를 표시
+    - "허용 및 기억"을 선택하면 휴대폰이 발급한 페어링 키가 VSCode의 보안 저장소에 저장되며 (launch.json에는 기록되지 않음), 이후 컴퓨터 주소가 바뀌어도 다시 묻지 않음; "이번만"은 이번 한 번만 허용하고, "거부"는 디버깅을 종료
+    - "휴대폰의 디버그 페어링 키 삭제 (Forget a Phone's Debug Pairing Key)" 명령으로 저장된 키를 삭제; 3-Probe Debugger의 "페어링된 컴퓨터"에서 이 컴퓨터를 취소해도 VSCode가 키를 삭제
+    - 3-Probe Debugger에서 "토큰 모드"를 켜면 휴대폰이 묻지 않으며, 디버그 구성의 `token`에 토큰을 넣으면 연결됨 (무인 테스트 기기용)
+- Node.js 스크립트 (`.node.js`, `.mjs`, `.cjs`, `.mts`, `.cts` 및 Node.js 프로젝트)
+    - 실행 후 VSCode가 내장 JavaScript 디버거를 AutoJs6 디버그 세션의 하위 세션으로 자동 연결; 중단점, 단계 실행, 호출 스택, 변수는 컴퓨터의 Node.js 프로그램을 디버깅할 때와 같음
+    - TypeScript 소스 (`.mts`, `.cts` 및 Node.js 프로젝트의 `.ts`)의 중단점은 소스 맵을 통해 소스 파일로 대응됨
+    - ADB가 없으면 (LAN 직접 연결 또는 터널) 컴퓨터가 LAN을 통해 휴대폰의 Node.js 중계 포트 (`8348`)에 연결하므로 "수신 대기 범위"를 LAN으로 설정해야 함
+- 하위 스크립트: `engines.execScript` / `execScriptFile`로 시작한 스크립트는 기본적으로 같은 디버그 세션에서 디버깅됨 (스레드는 "스크립트 / 스레드"로 표시); `childSessions`를 `true`로 설정하면 하위 스크립트마다 자체 디버그 세션을 가짐 (터널에서는 불가)
+- 실행 중인 스크립트에 연결: 스크립트에서 `debugging.waitForAttach()`를 호출해 디버거를 기다린 뒤 "AutoJs6: Attach to Script" 구성을 시작
+- 조건부 중단점, 로그 지점, 변수 값 변경, 조사식, 마우스 오버 평가, 디버그 콘솔에서의 평가를 모두 사용할 수 있음
+
 ******
 
 ### 명령 (Commands)
@@ -201,6 +231,12 @@
     - 프로젝트의 모든 파일을 기기에 전송하고 같은 이름의 파일 덮어쓰기
 - 기기 파일 탐색 (Browse Device Files)
     - 기기 디렉터리를 작업 영역 폴더로 탐색기에 추가 (AutoJs6 6.8.0+)
+- 스크립트 디버그 (Debug Script)
+    - 기기에서 현재 파일 디버깅 (편집기 제목 표시줄 버튼, 탐색기 마우스 오른쪽 메뉴; launch.json이 없을 때의 `F5`도 동일)
+- 디버그 기기 선택 (Select Device for Debugging)
+    - 이 작업 영역에서 디버깅에 사용할 기기 변경 (여러 기기가 연결된 경우)
+- 휴대폰의 디버그 페어링 키 삭제 (Forget a Phone's Debug Pairing Key)
+    - VSCode가 휴대폰별로 저장한 페어링 키를 삭제; 다음에 LAN을 통해 디버깅하면 휴대폰이 다시 물음
 
 ******
 
@@ -231,6 +267,70 @@
 
 ******
 
+### 디버그 구성 (launch.json)
+
+******
+
+디버거 유형은 `autojs6`: `launch`는 스크립트를 시작하고, `attach`는 실행 중인 스크립트에 연결함. 자주 쓰는 속성은 아래와 같으며, 나머지는 launch.json의 자동 완성에서 확인할 수 있음.
+
+| 속성 | 요청 | 기본값 | 설명 |
+|---|---|---|---|
+| `program` | launch | `${file}` | 디버깅할 스크립트: 로컬 파일, 기기 파일 (`autojs6fs://`) 또는 기기의 절대 경로 |
+| `project` | launch | - | 로컬 AutoJs6 프로젝트 폴더 (`project.json` 포함), 기기에 저장한 뒤 디버깅 |
+| `engine` | launch | `auto` | `auto`는 파일 이름으로 엔진을 선택, `rhino` 또는 `node`로 지정 |
+| `stopOnEntry` | launch | `false` | 스크립트 첫 줄에서 일시 중지 |
+| `targetId` / `targetName` | attach | - | 연결할 실행 중인 스크립트; 둘 다 생략하면 AutoJs6가 보여 주는 목록에서 선택 |
+| `waitForTarget` / `waitTimeoutMs` | attach | `false` / - | 일치하는 스크립트가 없으면 다음에 시작되는 스크립트 (예: `debugging.waitForAttach()`를 호출하는 스크립트)를 최대 `waitTimeoutMs`밀리초 (600000까지) 기다림 |
+| `localRoot` / `remoteRoot` | 둘 다 | - | 로컬 폴더와 그에 대응하는 기기 폴더 (둘 다 지정해야 적용); 프로젝트는 자동 설정 |
+| `pathMappings` | 둘 다 | - | 단일 로컬 파일과 AutoJs6에서의 소스 이름 |
+| `justMyCode` | 둘 다 | `true` | 단계 실행과 호출 스택에서 AutoJs6 내부 모듈을 건너뜀 |
+| `stopAllThreads` | 둘 다 | `true` | 한 스레드가 일시 중지되면 스크립트의 다른 스레드도 일시 중지 |
+| `uiThreadPauseTimeoutMs` | 둘 다 | `60000` | UI 스레드에서 이 밀리초를 넘게 일시 중지하면 스크립트가 자동으로 계속됨 (`0`은 자동으로 계속하지 않음) |
+| `debugChildScripts` / `childSessions` | 둘 다 | `true` / `false` | 하위 스크립트를 이 세션에 포함 / 하위 스크립트마다 별도 세션 (터널에서는 불가) |
+| `device` | 둘 다 | - | 기기 ID 또는 이름; 생략하면 이 작업 영역에서 이전에 선택한 기기 (또는 유일한 기기) |
+| `transport` | 둘 다 | `auto` | `auto`, `tcp` (ADB 전달 또는 LAN 직접 연결만) 또는 `tunnel` (개발 연결 터널만) |
+| `host` / `port` | 둘 다 | - | 3-Probe Debugger의 고정 주소; 지정하면 기기 안내를 건너뜀 (예: 직접 만든 `adb forward`) |
+| `token` | 둘 다 | - | 3-Probe Debugger가 토큰 모드일 때의 토큰 |
+| `terminateOnDisconnect` | 둘 다 | launch `true`, attach `false` | 디버거 연결을 끊을 때 스크립트를 종료할지 여부 |
+
+예:
+
+```jsonc
+{
+    "version": "0.2.0",
+    "configurations": [
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Current File", "program": "${file}" },
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Project", "project": "${workspaceFolder}" },
+        { "type": "autojs6", "request": "attach", "name": "AutoJs6: Attach to Script", "waitForTarget": true }
+    ]
+}
+```
+
+******
+
+### 자주 묻는 질문과 알려진 제한
+
+******
+
+- 3-Probe Debugger가 설치되지 않음, 꺼짐, 활성화 필요 또는 호환되지 않음으로 표시됨
+    - 안내에 따라 AutoJs6 플러그인 센터에서 플러그인을 설치 또는 활성화하거나 한 번 열거나, AutoJs6와 플러그인을 호환되는 버전으로 업데이트한 뒤 "다시 시도" 클릭
+- `F5`를 누르면 VSCode가 사용할 디버거를 물음
+    - "AutoJs6"를 선택; 편집기 제목 표시줄의 "스크립트 디버그 (Debug Script)" 버튼을 쓰거나 launch.json에 AutoJs6 구성을 추가해도 됨
+- 휴대폰이 매번 이 컴퓨터를 허용할지 물음
+    - "허용 및 기억"을 선택; "이번만"을 고른 뒤, 저장된 키를 삭제한 뒤, 휴대폰에서 이 컴퓨터를 취소한 뒤에는 다시 물음
+- 중단점이 UI 스레드를 멈추면 앱이 응답하지 않음
+    - UI 스레드의 일시 중지는 화면을 막음; `uiThreadPauseTimeoutMs` (기본 60초)가 지나면 스크립트가 자동으로 계속되고 디버그 콘솔에 알림; `0`으로 설정하면 자동으로 계속하지 않음
+- 터널로 디버깅할 때 두 번째 디버그 세션을 시작하자 첫 번째 세션이 끝남
+    - 개발 연결 하나는 한 번에 터널 디버그 세션 하나만 가질 수 있음; 여러 스크립트를 동시에 디버깅하려면 ADB 또는 LAN 직접 연결 사용
+- Node.js `.mts` 파일이나 Node.js 프로젝트에서 첫 줄을 단계 실행하면 한 번 더 멈춤
+    - Node.js (V8)의 진입 일시 중지 위치 때문: 첫 일시 중지가 첫 문장 앞에 있으므로 한 번 더 단계 실행하면 됨; 중단점에는 영향 없음
+- 단일 `.ts` 파일이 Node.js에서 실행되지 않음
+    - 단일 `.ts` 파일은 컴파일되어 Rhino에서 실행됨; TypeScript를 Node.js에서 실행하려면 `.mts` / `.cts` 파일 또는 Node.js 프로젝트 사용
+- 다른 편집기 (예: Neovim, JetBrains IDE)로 디버깅할 수 있는지
+    - 3-Probe Debugger는 표준 DAP 서버이므로 범용 DAP 클라이언트가 고정 주소로 연결할 수 있음 (예: `adb forward tcp:8347 tcp:8347` 후 `127.0.0.1:8347`에 연결); LAN 페어링 시 이런 클라이언트는 디버그 콘솔에서 페어링 키와 사용법을 확인할 수 있음
+
+******
+
 ### 관련 프로젝트
 
 ******
@@ -247,6 +347,19 @@
     - `Auto.js VSCode 개발 확장 기능 (파생 프로젝트)`
 
 ## 변경 기록
+
+### v1.2.0
+
+###### 2026/11/16
+
+* `기능` "AutoJs6" 디버거: 기기의 JavaScript, TypeScript, Node.js 스크립트를 VSCode에서 디버깅. 중단점, 단계 실행, 호출 스택, 변수, 조사식, 조건부 중단점, 로그 지점 지원 (AutoJs6 6.8.1+ 및 3-Probe Debugger 플러그인 필요)
+* `기능` "스크립트 디버그 (Debug Script)" 명령 및 편집기 제목 표시줄 버튼, launch.json이 없으면 `F5`로 현재 파일을 바로 디버깅; 단일 파일 (저장하지 않은 변경 포함), 프로젝트, 기기 파일 (`autojs6fs://`) 디버깅 가능
+* `기능` 디버그 경로를 ADB 전달, LAN 직접 연결, AutoJs6 연결을 거치는 터널 중에서 자동 선택하며, 디버그 구성의 `transport`로도 지정 가능
+* `기능` LAN 디버깅용 페어링 키: 휴대폰에서 "허용 및 기억"을 선택하면 VSCode가 보안 저장소에 저장하며, 컴퓨터 주소가 바뀌어도 다시 묻지 않음; "휴대폰의 디버그 페어링 키 삭제 (Forget a Phone's Debug Pairing Key)" 명령 추가
+* `기능` Node.js 스크립트 실행 후 VSCode 내장 JavaScript 디버거를 자동 연결하며, TypeScript 소스의 중단점은 소스 맵으로 대응
+* `기능` 하위 스크립트를 같은 디버그 세션에 포함하거나 자체 디버그 세션 (`childSessions`)으로 분리 가능하며, `debugging.waitForAttach()`를 호출한 스크립트에도 연결 가능
+* `기능` "디버그 기기 선택 (Select Device for Debugging)" 명령, 그리고 플러그인 미설치, 비활성화, 호환되지 않음 등의 경우 안내와 조치 버튼
+* `개선` 통신 프로토콜 문서 (protocol.md)에 원격 디버깅 요청 (`debug.info`, `debug.start`)과 터널 프레임 설명 추가
 
 ### v1.1.0
 
@@ -293,13 +406,6 @@
 * `개선` TCP 스트림 분석에 누적 버퍼 기반의 반복 프레임 분리 모델을 적용하여, 분할 패킷과 결합 패킷 처리의 안정성 향상
 * `개선` 프레임 유효성 검사 (타입 검사 및 최대 프레임 길이 제한)를 추가하여 프로토콜 동기화 이탈을 조기에 감지하고 비정상적인 메모리 증가 방지
 * `개선` JSON 및 바이너리 데이터를 전송할 때 불필요한 중간 문자열 변환 제거
-
-### v1.0.12
-
-###### 2025/04/14
-
-* `수정` 버전 판단 오류로 서버 모드에서 연결하지 못하던 문제 수정 _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `개선` 새 프로젝트에서 `dts-link` 스크립트 작업으로 [AutoJs6 타입 선언 파일](http://dts-project.autojs6.com/)의 심볼릭 링크 자동 생성 지원 _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
 
 [전체 변경 기록](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ko.md)
 

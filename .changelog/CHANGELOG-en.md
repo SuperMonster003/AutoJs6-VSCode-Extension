@@ -13,6 +13,19 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.2.0
+
+###### 2026/11/16
+
+* `Feature` "AutoJs6" debugger for JavaScript, TypeScript and Node.js scripts on the device, with breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints (requires AutoJs6 6.8.1+ and the 3-Probe Debugger plugin)
+* `Feature` "Debug script (Debug Script)" command and editor title bar button; without a launch.json, `F5` debugs the current file. Single files (unsaved changes included), projects and device files (`autojs6fs://`) can be debugged
+* `Feature` Debug channels chosen automatically among ADB forwarding, a direct LAN connection and the tunnel of the AutoJs6 connection, or set with `transport` in the debug configuration
+* `Feature` Pairing keys for debugging over the LAN: after "Allow and remember" on the phone, VSCode keeps the key in its secret storage and the phone no longer asks, even after the computer's address changes. Add "Forget a phone's debug pairing key (Forget a Phone's Debug Pairing Key)" command
+* `Feature` Node.js scripts get the built-in JavaScript debugger of VSCode attached automatically; breakpoints in TypeScript sources map back through source maps
+* `Feature` Child scripts can join the same debug session or get sessions of their own (`childSessions`), and scripts that call `debugging.waitForAttach()` can be attached to
+* `Feature` "Select device for debugging (Select Device for Debugging)" command, plus messages and actions when the plugin is missing, turned off or incompatible
+* `Improvement` The protocol document (protocol.md) describes the remote debugging requests (`debug.info`, `debug.start`) and the tunnel frames
+
 # v1.1.0
 
 ###### 2026/09/16

@@ -70,6 +70,7 @@
 - 心跳檢測與自動重連, 狀態欄設備指示器
 - 本地 HTTP 命令橋, 供外部工具觸發插件命令
 - 界面文案跟隨 VSCode 顯示語言 (簡體中文 / English), 也可通過 `autojs6.language` 顯式指定
+- 在 VSCode 中調試設備上的腳本: 斷點, 單步, 調用棧, 變量, 監視, 條件斷點與日誌點, 支持 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 插件)
 
 ******
 
@@ -143,6 +144,35 @@
     - 斷開 AutoJs6 的 USB 連接 (僅適用於 ADB (USB) 連接方式)
     - 退出 AutoJs6 應用 / 關閉 VSCode 軟件
 
+6. 調試腳本 (AutoJs6 6.8.1+)
+
+- 在 AutoJs6 插件中心安裝並啓用 3-Probe Debugger 插件; TypeScript 腳本還需要 TypeScript 插件, Node.js 腳本需要 Node.js 運行時插件 2.2.0 或更高版本
+- 按上文與設備建立連接 (任一種方式均可); AutoJs6 默認隨開發連接開啓調試服務, 未開啓時 VSCode 會自動開啓
+- 開始調試 (任選其一)
+    - 點擊編輯器標題欄的 "調試腳本 (Debug Script)" 按鈕, 或在資源管理器中右鍵腳本文件選擇該命令
+    - 沒有 launch.json 時按 `F5` 直接調試當前文件; VSCode 詢問使用哪個調試器時選擇 "AutoJs6"
+    - 在 launch.json 中添加 "AutoJs6: Debug Current File", "AutoJs6: Debug Project" 或 "AutoJs6: Attach to Script" 配置 (見下文 "調試配置")
+- 腳本來源
+    - 單個文件: 編輯器中的文本隨啓動發送到設備 (包括未保存的修改), 設備上不需要有該文件
+    - 項目 (含 `project.json` 的目錄): 先像 "保存項目到設備" 那樣保存到設備, 再調試設備上的副本; 斷點 (包括 `require` 的模塊中的斷點) 對應回本地文件
+    - 設備文件: 在 "設備文件" 視圖中打開的 `autojs6fs://` 文件可以直接設置斷點並調試
+- 調試通道 (配置項 `transport`, 默認自動選擇)
+    - ADB: 經 USB (ADB) 連接的設備自動轉發調試端口 (`adb forward`, 設備端口 `8347`)
+    - 區域網絡直連: 經區域網絡連接的設備直接連接 `<手機地址>:8347`, 需要在 3-Probe Debugger 設定中把 "監聽範圍" 設為 "區域網絡 (所有網絡介面)"
+    - 開發連接隧道: 經 AutoJs6 已有的連接傳遞調試消息, 不需要額外端口; 直連不可用時自動改用隧道
+- 區域網絡配對
+    - 電腦第一次經區域網絡調試時, 手機上的 3-Probe Debugger 會詢問是否允許, VSCode 同時提示 "請在 <手機> 上確認這部電腦"
+    - 選擇 "允許並記住" 後, 手機下發的配對密鑰保存在 VSCode 的機密存儲中 (不寫入 launch.json), 之後即使電腦換了地址也不再詢問; "僅限今次" 只放行這一次, "拒絕" 結束本次調試
+    - 命令 "忘記手機的調試配對密鑰 (Forget a Phone's Debug Pairing Key)" 刪除保存的密鑰; 在 3-Probe Debugger 的 "已配對的電腦" 中撤銷這部電腦時, VSCode 也會刪除密鑰
+    - 3-Probe Debugger 開啓 "令牌模式" 時手機不再詢問, 在調試配置中填寫 `token` 即可連接 (適合無人值守的測試設備)
+- Node.js 腳本 (`.node.js`, `.mjs`, `.cjs`, `.mts`, `.cts` 與 Node.js 項目)
+    - 啓動後 VSCode 自動附加其自帶的 JavaScript 調試器, 作為 AutoJs6 調試會話的子會話; 斷點, 單步, 調用棧與變量的用法與調試本機的 Node.js 程序相同
+    - TypeScript 源文件 (`.mts`, `.cts` 與 Node.js 項目中的 `.ts`) 中的斷點經源映射對應回源文件
+    - 沒有 ADB 時 (區域網絡直連或隧道), 電腦經區域網絡連接手機的 Node.js 中繼端口 (`8348`), 因此 "監聽範圍" 要設為區域網絡
+- 子腳本: `engines.execScript` / `execScriptFile` 啓動的腳本默認在同一調試會話中調試 (線程顯示為 "腳本 / 線程"); 把 `childSessions` 設為 `true` 時每個子腳本有自己的調試會話 (經隧道時不可用)
+- 附加到運行中的腳本: 在腳本中調用 `debugging.waitForAttach()` 等待調試器, 然後啓動 "AutoJs6: Attach to Script" 配置
+- 條件斷點, 日誌點, 修改變量值, 監視, 懸停求值與調試控制台中的求值均可使用
+
 ******
 
 ### 命令 (Commands)
@@ -201,6 +231,12 @@
     - 向設備發送項目全部文件並覆蓋同名文件
 - 瀏覽設備文件 (Browse Device Files)
     - 將設備目錄作為工作區文件夾加入資源管理器 (AutoJs6 6.8.0+)
+- 調試腳本 (Debug Script)
+    - 在設備上調試當前文件 (編輯器標題欄按鈕, 資源管理器右鍵菜單; 沒有 launch.json 時 `F5` 等同此命令)
+- 選擇調試設備 (Select Device for Debugging)
+    - 更改本工作區調試時使用的設備 (連接了多部設備時)
+- 忘記手機的調試配對密鑰 (Forget a Phone's Debug Pairing Key)
+    - 刪除 VSCode 為某部手機保存的配對密鑰, 下次經區域網絡調試時手機會重新詢問
 
 ******
 
@@ -231,6 +267,70 @@
 
 ******
 
+### 調試配置 (launch.json)
+
+******
+
+調試器類型為 `autojs6`: `launch` 啓動腳本, `attach` 附加到運行中的腳本. 常用屬性如下, 其餘屬性見 launch.json 中的自動補全.
+
+| 屬性 | 請求 | 默認值 | 説明 |
+|---|---|---|---|
+| `program` | launch | `${file}` | 要調試的腳本: 本機文件, 設備文件 (`autojs6fs://`) 或設備上的絕對路徑 |
+| `project` | launch | - | 本地 AutoJs6 項目目錄 (含 `project.json`), 先保存到設備再調試 |
+| `engine` | launch | `auto` | `auto` 按文件名選擇引擎, `rhino` 或 `node` 指定引擎 |
+| `stopOnEntry` | launch | `false` | 在腳本第一行暫停 |
+| `targetId` / `targetName` | attach | - | 要附加的運行中的腳本; 都省略時可從 AutoJs6 給出的列表中選擇 |
+| `waitForTarget` / `waitTimeoutMs` | attach | `false` / - | 沒有匹配的腳本時等待下一個啓動的腳本 (例如調用了 `debugging.waitForAttach()` 的腳本), 最多等待 `waitTimeoutMs` 毫秒 (不超過 600000) |
+| `localRoot` / `remoteRoot` | 兩者 | - | 本機目錄與它對應的設備目錄 (同時給出才生效); 調試項目時自動設置 |
+| `pathMappings` | 兩者 | - | 單個本機文件與它在 AutoJs6 中的源名 |
+| `justMyCode` | 兩者 | `true` | 單步與調用棧中略過 AutoJs6 的內部模塊 |
+| `stopAllThreads` | 兩者 | `true` | 一個線程暫停時同時暫停腳本的其他線程 |
+| `uiThreadPauseTimeoutMs` | 兩者 | `60000` | 在 UI 線程上暫停超過這麼多毫秒後腳本自動繼續 (`0` 為不自動繼續) |
+| `debugChildScripts` / `childSessions` | 兩者 | `true` / `false` | 子腳本併入本會話 / 每個子腳本單獨一個會話 (經隧道時不可用) |
+| `device` | 兩者 | - | 設備 id 或名稱; 省略時使用本工作區選過的設備 (或唯一的設備) |
+| `transport` | 兩者 | `auto` | `auto`, `tcp` (只用 ADB 轉發或區域網絡直連) 或 `tunnel` (只用開發連接隧道) |
+| `host` / `port` | 兩者 | - | 3-Probe Debugger 的固定地址, 給出時跳過設備引導 (例如自己建立的 `adb forward`) |
+| `token` | 兩者 | - | 3-Probe Debugger 令牌模式下的令牌 |
+| `terminateOnDisconnect` | 兩者 | launch `true`, attach `false` | 斷開調試器時是否結束腳本 |
+
+示例:
+
+```jsonc
+{
+    "version": "0.2.0",
+    "configurations": [
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Current File", "program": "${file}" },
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Project", "project": "${workspaceFolder}" },
+        { "type": "autojs6", "request": "attach", "name": "AutoJs6: Attach to Script", "waitForTarget": true }
+    ]
+}
+```
+
+******
+
+### 常見問題與已知限制
+
+******
+
+- 提示 3-Probe Debugger 未安裝, 已關閉, 需要激活或版本不兼容
+    - 按提示在 AutoJs6 插件中心安裝, 啓用或打開一次插件, 或把 AutoJs6 與插件更新到兼容的版本, 然後點擊 "重試"
+- 按 `F5` 時 VSCode 詢問使用哪個調試器
+    - 選擇 "AutoJs6"; 也可以使用編輯器標題欄的 "調試腳本 (Debug Script)" 按鈕, 或在 launch.json 中添加 AutoJs6 配置
+- 手機每次都詢問是否允許這部電腦
+    - 選擇 "允許並記住"; 選過 "僅限今次", 刪除過保存的密鑰, 或在手機上撤銷過這部電腦時會再次詢問
+- 斷點停在 UI 線程上時應用無響應
+    - 在 UI 線程上暫停會阻塞界面, 超過 `uiThreadPauseTimeoutMs` (默認 60 秒) 後腳本自動繼續並在調試控制台説明; 設為 `0` 時不自動繼續
+- 經隧道調試時, 開始第二個調試會話後第一個會話結束了
+    - 一條開發連接同時只能承載一個隧道調試會話; 需要同時調試多個腳本時請使用 ADB 或區域網絡直連
+- Node.js 的 `.mts` 文件或 Node.js 項目在第一行單步時多停了一次
+    - 這是 Node.js (V8) 入口暫停的位置所致: 首次暫停在第一條語句之前, 再單步一次即可; 斷點不受影響
+- 單個 `.ts` 文件沒有在 Node.js 上運行
+    - 單個 `.ts` 文件編譯後在 Rhino 上運行; 要在 Node.js 上運行 TypeScript, 請使用 `.mts` / `.cts` 文件或 Node.js 項目
+- 其他編輯器 (例如 Neovim, JetBrains IDE) 能否調試
+    - 3-Probe Debugger 是標準的 DAP 服務端, 通用 DAP 客戶端可以經固定地址連接 (例如 `adb forward tcp:8347 tcp:8347` 後連接 `127.0.0.1:8347`); 區域網絡配對時這類客戶端會在調試控制台看到配對密鑰及其寫法
+
+******
+
 ### 相關項目
 
 ******
@@ -247,6 +347,19 @@
     - `Auto.js VSCode 開發插件 (二次開發項目)`
 
 ## 更新日誌
+
+### v1.2.0
+
+###### 2026/11/16
+
+* `新增` 調試器 "AutoJs6": 在 VSCode 中調試設備上的 JavaScript, TypeScript 與 Node.js 腳本, 支持斷點, 單步, 調用棧, 變量, 監視, 條件斷點與日誌點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 插件)
+* `新增` "調試腳本 (Debug Script)" 命令與編輯器標題欄按鈕, 沒有 launch.json 時按 `F5` 直接調試當前文件; 可調試單個文件 (含未保存的修改), 項目與設備文件 (`autojs6fs://`)
+* `新增` 調試通道自動選擇 ADB 轉發, 區域網絡直連或經 AutoJs6 連接的隧道, 也可通過調試配置的 `transport` 指定
+* `新增` 區域網絡調試的配對密鑰: 手機上選擇 "允許並記住" 後由 VSCode 保存在機密存儲中, 電腦換地址後也不再詢問; 新增 "忘記手機的調試配對密鑰 (Forget a Phone's Debug Pairing Key)" 命令
+* `新增` Node.js 腳本啓動後自動附加 VSCode 自帶的 JavaScript 調試器, TypeScript 源文件中的斷點經源映射對應回源文件
+* `新增` 子腳本可併入同一調試會話或使用獨立的調試會話 (`childSessions`), 也可附加到調用了 `debugging.waitForAttach()` 的腳本
+* `新增` "選擇調試設備 (Select Device for Debugging)" 命令, 以及插件未安裝, 未啓用或版本不兼容等情況的提示與操作入口
+* `優化` 通信協議文檔 (protocol.md) 增補遠程調試的請求 (`debug.info`, `debug.start`) 與隧道幀説明
 
 ### v1.1.0
 
@@ -293,13 +406,6 @@
 * `優化` TCP 流解析邏輯使用基於累積緩衝區的循環拆幀模型, 提升對半包與粘包場景的處理可靠性
 * `優化` 增加幀合法性校驗 (類型檢查與最大幀長度限制), 用於儘早發現協議失步並防止異常內存膨脹
 * `優化` 發送 JSON 及二進制數據時移除不必要的字符串中轉流程
-
-### v1.0.12
-
-###### 2025/04/14
-
-* `修復` 服務端模式因版本判斷失誤導致無法連接的問題 _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `優化` 新建項目支持使用 `dts-link` 腳本任務自動創建 [AutoJs6 聲明文件](http://dts-project.autojs6.com/) 軟鏈接 _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
 
 [完整更新日誌](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-zh-Hant-HK.md)
 

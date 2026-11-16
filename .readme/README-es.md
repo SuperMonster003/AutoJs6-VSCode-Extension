@@ -70,6 +70,7 @@
 - Comprobación de actividad, reconexión automática e indicador de dispositivos en la barra de estado
 - Puente local de comandos HTTP para que las herramientas externas invoquen comandos de la extensión
 - El texto de la interfaz sigue el idioma de visualización de VSCode (chino simplificado / English) y también se puede establecer explícitamente mediante `autojs6.language`
+- Depura scripts del dispositivo en VSCode: puntos de interrupción, ejecución paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro, para JavaScript, TypeScript y Node.js (AutoJs6 6.8.1+, requiere el plugin 3-Probe Debugger)
 
 ******
 
@@ -143,6 +144,35 @@
     - Desconecta la conexión USB de AutoJs6 (solo para conexiones ADB (USB))
     - Sal de la aplicación AutoJs6 o cierra VSCode
 
+6. Depurar scripts (AutoJs6 6.8.1+)
+
+- Instala y habilita el plugin 3-Probe Debugger en el Centro de plugins de AutoJs6; los scripts TypeScript también necesitan el plugin TypeScript, y los scripts Node.js el plugin de entorno de ejecución Node.js 2.2.0 o posterior
+- Conecta el dispositivo como se describe arriba (sirve cualquier modo de conexión); de forma predeterminada AutoJs6 inicia el servicio de depuración con la conexión de desarrollo, y VSCode lo inicia si está detenido
+- Iniciar la depuración (cualquiera de estas opciones)
+    - Haz clic en el botón "Debug Script" de la barra de título del editor, o haz clic derecho en un archivo de script en el Explorador y elige ese comando
+    - Sin launch.json, pulsa `F5` para depurar el archivo actual; si VSCode pregunta qué depurador usar, elige "AutoJs6"
+    - Añade a launch.json una configuración "AutoJs6: Debug Current File", "AutoJs6: Debug Project" o "AutoJs6: Attach to Script" (consulta "Configuración de depuración" más abajo)
+- Origen de los scripts
+    - Archivo único: el texto del editor se envía al dispositivo al iniciar (incluidos los cambios sin guardar); el archivo no necesita existir en el dispositivo
+    - Proyecto (carpeta con `project.json`): primero se guarda en el dispositivo, como con "Save Project", y luego se depura la copia del dispositivo; los puntos de interrupción (también en módulos cargados con `require`) se corresponden con los archivos locales
+    - Archivo del dispositivo: un archivo `autojs6fs://` abierto desde la vista "Archivos del dispositivo" admite puntos de interrupción y se depura directamente
+- Canales de depuración (propiedad `transport` de la configuración, elegido automáticamente de forma predeterminada)
+    - ADB: en un dispositivo conectado por USB (ADB), el puerto de depuración se reenvía automáticamente (`adb forward`, puerto del dispositivo `8347`)
+    - Red local directa: a un dispositivo conectado por la red local se accede en `<dirección del teléfono>:8347`; en los ajustes de 3-Probe Debugger, pon "Escucha en" en "Red local (todas las interfaces)"
+    - Túnel de la conexión de desarrollo: los mensajes de depuración viajan por la conexión existente de AutoJs6, sin puertos adicionales; se usa automáticamente cuando la conexión directa no está disponible
+- Emparejamiento en la red local
+    - La primera vez que un ordenador depura por la red local, 3-Probe Debugger pregunta en el teléfono si permitirlo, y VSCode muestra "confirma este ordenador en <teléfono>"
+    - Tras "Permitir y recordar", la clave de emparejamiento que entrega el teléfono se guarda en el almacenamiento secreto de VSCode (nunca en launch.json), y el teléfono no vuelve a preguntar aunque cambie la dirección del ordenador; "Solo esta vez" permite solo esta sesión y "Denegar" la termina
+    - El comando "Forget a Phone's Debug Pairing Key" elimina una clave guardada; si este ordenador se revoca en "Ordenadores emparejados" de 3-Probe Debugger, VSCode también elimina la clave
+    - Con el "Modo token" activado en 3-Probe Debugger el teléfono no pregunta; indica el token en `token` de la configuración de depuración (para dispositivos de prueba desatendidos)
+- Scripts Node.js (`.node.js`, `.mjs`, `.cjs`, `.mts`, `.cts` y proyectos Node.js)
+    - Tras iniciar, VSCode adjunta automáticamente su depurador JavaScript integrado como sesión hija de la sesión de depuración de AutoJs6; los puntos de interrupción, el paso a paso, la pila de llamadas y las variables funcionan como con un programa Node.js en el ordenador
+    - Los puntos de interrupción en fuentes TypeScript (`.mts`, `.cts` y `.ts` de proyectos Node.js) se corresponden con las fuentes mediante mapas de origen
+    - Sin ADB (red local directa o túnel), el ordenador accede al puerto de retransmisión Node.js del teléfono (`8348`) por la red local, por lo que "Escucha en" debe ser la red local
+- Scripts hijos: los scripts iniciados con `engines.execScript` / `execScriptFile` se depuran de forma predeterminada en la misma sesión (sus hilos aparecen como "script / hilo"); con `childSessions` en `true`, cada script hijo tiene su propia sesión (no por el túnel)
+- Adjuntar a un script en ejecución: llama a `debugging.waitForAttach()` en el script para esperar a un depurador y luego inicia la configuración "AutoJs6: Attach to Script"
+- Se pueden usar puntos de interrupción condicionales, puntos de registro, cambio de valores de variables, inspección, evaluación al pasar el cursor y evaluación en la consola de depuración
+
 ******
 
 ### Comandos (Commands)
@@ -201,6 +231,12 @@
     - Envía todos los archivos del proyecto al dispositivo y sobrescribe los archivos homónimos
 - Explorar archivos del dispositivo (Browse Device Files)
     - Añade un directorio del dispositivo al Explorador como carpeta del área de trabajo (AutoJs6 6.8.0+)
+- Depurar script (Debug Script)
+    - Depura el archivo actual en el dispositivo (botón de la barra de título del editor, menú contextual del Explorador; `F5` sin launch.json hace lo mismo)
+- Seleccionar dispositivo de depuración (Select Device for Debugging)
+    - Cambia el dispositivo en el que depura este espacio de trabajo (cuando hay varios dispositivos conectados)
+- Olvidar la clave de emparejamiento de un teléfono (Forget a Phone's Debug Pairing Key)
+    - Elimina la clave de emparejamiento que VSCode guarda para un teléfono; el teléfono volverá a preguntar la próxima vez que depures por la red local
 
 ******
 
@@ -231,6 +267,70 @@ Consulta [protocol.md](https://github.com/SuperMonster003/AutoJs6-VSCode-Extensi
 
 ******
 
+### Configuración de depuración (launch.json)
+
+******
+
+El tipo de depurador es `autojs6`: `launch` inicia un script y `attach` se adjunta a un script en ejecución. Las propiedades habituales se muestran abajo; el resto las ofrece el autocompletado de launch.json.
+
+| Propiedad | Solicitud | Valor predeterminado | Descripción |
+|---|---|---|---|
+| `program` | launch | `${file}` | El script que se depura: un archivo local, un archivo del dispositivo (`autojs6fs://`) o una ruta absoluta en el dispositivo |
+| `project` | launch | - | Una carpeta de proyecto AutoJs6 local (con `project.json`), que se guarda en el dispositivo antes de depurar |
+| `engine` | launch | `auto` | `auto` elige el motor según el nombre del archivo; `rhino` o `node` lo fija |
+| `stopOnEntry` | launch | `false` | Pausar en la primera línea del script |
+| `targetId` / `targetName` | attach | - | El script en ejecución al que adjuntarse; sin ambos, elige de la lista que ofrece AutoJs6 |
+| `waitForTarget` / `waitTimeoutMs` | attach | `false` / - | Sin un script coincidente, espera al siguiente script que se inicie (por ejemplo uno que llame a `debugging.waitForAttach()`), como máximo `waitTimeoutMs` milisegundos (hasta 600000) |
+| `localRoot` / `remoteRoot` | ambas | - | Una carpeta local y la carpeta del dispositivo que representa (solo juntas); se establecen automáticamente en los proyectos |
+| `pathMappings` | ambas | - | Un archivo local y su nombre de origen en AutoJs6 |
+| `justMyCode` | ambas | `true` | Omitir los módulos internos de AutoJs6 en el paso a paso y en la pila de llamadas |
+| `stopAllThreads` | ambas | `true` | Cuando un hilo se pausa, pausar también los demás hilos del script |
+| `uiThreadPauseTimeoutMs` | ambas | `60000` | Una pausa en el hilo de la interfaz continúa sola tras estos milisegundos (`0` nunca continúa) |
+| `debugChildScripts` / `childSessions` | ambas | `true` / `false` | Los scripts hijos se unen a esta sesión / cada script hijo tiene su propia sesión (no por el túnel) |
+| `device` | ambas | - | ID o nombre del dispositivo; sin él, el dispositivo elegido antes en este espacio de trabajo (o el único dispositivo) |
+| `transport` | ambas | `auto` | `auto`, `tcp` (solo reenvío ADB o red local directa) o `tunnel` (solo túnel de la conexión de desarrollo) |
+| `host` / `port` | ambas | - | Una dirección fija de 3-Probe Debugger; omite la guía del dispositivo (por ejemplo un `adb forward` creado por ti) |
+| `token` | ambas | - | El token cuando 3-Probe Debugger está en modo token |
+| `terminateOnDisconnect` | ambas | launch `true`, attach `false` | Si desconectar el depurador termina el script |
+
+Ejemplo:
+
+```jsonc
+{
+    "version": "0.2.0",
+    "configurations": [
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Current File", "program": "${file}" },
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Project", "project": "${workspaceFolder}" },
+        { "type": "autojs6", "request": "attach", "name": "AutoJs6: Attach to Script", "waitForTarget": true }
+    ]
+}
+```
+
+******
+
+### Preguntas frecuentes y limitaciones conocidas
+
+******
+
+- 3-Probe Debugger aparece como no instalado, desactivado, sin activar o incompatible
+    - Sigue el mensaje: instala o habilita el plugin en el Centro de plugins de AutoJs6, ábrelo una vez, o actualiza AutoJs6 y el plugin a versiones compatibles, y luego haz clic en "Retry"
+- VSCode pregunta qué depurador usar al pulsar `F5`
+    - Elige "AutoJs6"; o usa el botón "Debug Script" de la barra de título del editor, o añade una configuración de AutoJs6 a launch.json
+- El teléfono pregunta cada vez si permitir este ordenador
+    - Elige "Permitir y recordar"; el teléfono vuelve a preguntar tras "Solo esta vez", tras eliminar la clave guardada o tras revocar este ordenador en el teléfono
+- La aplicación no responde mientras un punto de interrupción detiene el hilo de la interfaz
+    - Una pausa en el hilo de la interfaz bloquea la pantalla; tras `uiThreadPauseTimeoutMs` (60 segundos de forma predeterminada) el script continúa solo y la consola de depuración lo indica; con `0` no continúa solo
+- Al depurar por el túnel, iniciar una segunda sesión de depuración terminó la primera
+    - Una conexión de desarrollo admite una sola sesión de depuración por túnel a la vez; para depurar varios scripts a la vez, usa ADB o la red local directa
+- Un archivo `.mts` o un proyecto Node.js se detiene una vez más al pasar por la primera línea
+    - Se debe a dónde se pausa Node.js (V8) al entrar: la primera pausa está antes de la primera sentencia, así que basta con dar un paso más; los puntos de interrupción no se ven afectados
+- Un archivo `.ts` suelto no se ejecuta en Node.js
+    - Un archivo `.ts` suelto se compila y se ejecuta en Rhino; para ejecutar TypeScript en Node.js, usa un archivo `.mts` / `.cts` o un proyecto Node.js
+- Pueden depurar otros editores (por ejemplo Neovim o los IDE de JetBrains)?
+    - 3-Probe Debugger es un servidor DAP estándar, así que los clientes DAP genéricos pueden conectarse a una dirección fija (por ejemplo `127.0.0.1:8347` tras `adb forward tcp:8347 tcp:8347`); con el emparejamiento en la red local, esos clientes ven la clave de emparejamiento y cómo usarla en la consola de depuración
+
+******
+
 ### Proyectos relacionados
 
 ******
@@ -247,6 +347,19 @@ Consulta [protocol.md](https://github.com/SuperMonster003/AutoJs6-VSCode-Extensi
     - `Extensión de desarrollo de Auto.js para VSCode (proyecto derivado)`
 
 ## Registro de cambios
+
+### v1.2.0
+
+###### 2026/11/16
+
+* `Función` Depurador "AutoJs6" para scripts JavaScript, TypeScript y Node.js del dispositivo, con puntos de interrupción, paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro (requiere AutoJs6 6.8.1+ y el plugin 3-Probe Debugger)
+* `Función` Comando y botón de la barra de título del editor "Depurar script (Debug Script)"; sin launch.json, `F5` depura el archivo actual. Se pueden depurar archivos sueltos (incluidos los cambios sin guardar), proyectos y archivos del dispositivo (`autojs6fs://`)
+* `Función` Canal de depuración elegido automáticamente entre el reenvío ADB, la conexión directa por red local y el túnel de la conexión de AutoJs6, o fijado con `transport` en la configuración de depuración
+* `Función` Claves de emparejamiento para depurar por la red local: tras "Permitir y recordar" en el teléfono, VSCode guarda la clave en su almacenamiento secreto y el teléfono deja de preguntar aunque cambie la dirección del ordenador. Se añade el comando "Olvidar la clave de emparejamiento de un teléfono (Forget a Phone's Debug Pairing Key)"
+* `Función` Los scripts Node.js reciben automáticamente el depurador JavaScript integrado de VSCode; los puntos de interrupción en fuentes TypeScript se corresponden mediante mapas de origen
+* `Función` Los scripts hijos pueden unirse a la misma sesión de depuración o tener sesiones propias (`childSessions`), y es posible adjuntarse a scripts que llaman a `debugging.waitForAttach()`
+* `Función` Comando "Seleccionar dispositivo de depuración (Select Device for Debugging)", además de mensajes y acciones cuando el plugin no está instalado, está desactivado o es incompatible
+* `Mejora` El documento del protocolo (protocol.md) describe las solicitudes de depuración remota (`debug.info`, `debug.start`) y las tramas del túnel
 
 ### v1.1.0
 
@@ -293,13 +406,6 @@ Consulta [protocol.md](https://github.com/SuperMonster003/AutoJs6-VSCode-Extensi
 * `Mejora` El análisis de flujos TCP utiliza un bucle de extracción de tramas basado en un búfer acumulativo, que mejora la fiabilidad ante tramas parciales y concatenadas
 * `Mejora` Añadida la validación de tramas (comprobación de tipos y longitud máxima) para detectar pronto la desincronización del protocolo y evitar un crecimiento anormal de memoria
 * `Mejora` Eliminadas las conversiones intermedias innecesarias a cadenas al enviar JSON y datos binarios
-
-### v1.0.12
-
-###### 2025/04/14
-
-* `Corrección` Corregidos los fallos de conexión en modo servidor causados por comprobaciones incorrectas de versión _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `Mejora` Los proyectos nuevos pueden usar la tarea de script `dts-link` para crear automáticamente un enlace simbólico a los [archivos de declaración de AutoJs6](http://dts-project.autojs6.com/) _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
 
 [Registro completo](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-es.md)
 

@@ -70,6 +70,7 @@
 - Détection par battements de coeur, reconnexion automatique et indicateur d'appareils dans la barre d'état
 - Passerelle de commandes HTTP locale, permettant aux outils externes de déclencher les commandes de l'extension
 - Les textes de l'interface suivent la langue d'affichage de VSCode (chinois simplifié / English); elle peut aussi être définie explicitement avec `autojs6.language`
+- Déboguer les scripts de l'appareil dans VSCode: points d'arrêt, exécution pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation, pour JavaScript, TypeScript et Node.js (AutoJs6 6.8.1+, nécessite le plugin 3-Probe Debugger)
 
 ******
 
@@ -143,6 +144,35 @@
     - Déconnectez la liaison USB de AutoJs6 (uniquement pour les connexions ADB (USB))
     - Quittez l'application AutoJs6 / fermez le logiciel VSCode
 
+6. Déboguer des scripts (AutoJs6 6.8.1+)
+
+- Installez et activez le plugin 3-Probe Debugger dans le Centre des plugins de AutoJs6; les scripts TypeScript nécessitent aussi le plugin TypeScript, les scripts Node.js le plugin d'exécution Node.js 2.2.0 ou ultérieur
+- Connectez l'appareil comme décrit ci-dessus (n'importe quel mode de connexion); par défaut, AutoJs6 démarre le service de débogage avec la connexion de développement, et VSCode le démarre s'il est arrêté
+- Démarrer le débogage (au choix)
+    - Cliquez sur le bouton "Debug Script" de la barre de titre de l'éditeur, ou faites un clic droit sur un fichier de script dans l'Explorateur et choisissez cette commande
+    - Sans launch.json, appuyez sur `F5` pour déboguer le fichier courant; si VSCode demande quel débogueur utiliser, choisissez "AutoJs6"
+    - Ajoutez une configuration "AutoJs6: Debug Current File", "AutoJs6: Debug Project" ou "AutoJs6: Attach to Script" à launch.json (voir "Configuration de débogage" ci-dessous)
+- Sources des scripts
+    - Fichier unique: le texte de l'éditeur est envoyé à l'appareil au lancement (modifications non enregistrées comprises); le fichier n'a pas besoin d'exister sur l'appareil
+    - Projet (dossier contenant `project.json`): il est d'abord enregistré sur l'appareil, comme avec "Save Project", puis la copie sur l'appareil est déboguée; les points d'arrêt (y compris dans les modules chargés par `require`) correspondent aux fichiers locaux
+    - Fichier de l'appareil: un fichier `autojs6fs://` ouvert depuis la vue "Fichiers de l'appareil" peut recevoir des points d'arrêt et être débogué directement
+- Canaux de débogage (propriété `transport` de la configuration, choisi automatiquement par défaut)
+    - ADB: pour un appareil connecté en USB (ADB), le port de débogage est redirigé automatiquement (`adb forward`, port de l'appareil `8347`)
+    - Réseau local direct: un appareil connecté par le réseau local est joint à `<adresse du téléphone>:8347`; réglez "Écoute sur" dans les paramètres de 3-Probe Debugger sur "Réseau local (toutes les interfaces)"
+    - Tunnel de la connexion de développement: les messages de débogage passent par la connexion existante de AutoJs6, sans port supplémentaire; utilisé automatiquement quand la connexion directe n'est pas disponible
+- Appairage en réseau local
+    - La première fois qu'un ordinateur débogue par le réseau local, 3-Probe Debugger demande sur le téléphone s'il faut l'autoriser, et VSCode affiche "confirmez cet ordinateur sur <téléphone>"
+    - Après "Autoriser et mémoriser", la clé d'appairage remise par le téléphone est conservée dans le stockage secret de VSCode (jamais dans launch.json), et le téléphone ne demande plus, même si l'adresse de l'ordinateur change; "Cette fois seulement" n'autorise que cette session, "Refuser" y met fin
+    - La commande "Forget a Phone's Debug Pairing Key" supprime une clé enregistrée; quand cet ordinateur est révoqué dans "Ordinateurs appairés" de 3-Probe Debugger, VSCode supprime aussi la clé
+    - Avec le "Mode jeton" activé dans 3-Probe Debugger, le téléphone ne demande rien; indiquez le jeton dans `token` de la configuration de débogage (pour les appareils de test sans surveillance)
+- Scripts Node.js (`.node.js`, `.mjs`, `.cjs`, `.mts`, `.cts` et projets Node.js)
+    - Après le lancement, VSCode attache automatiquement son débogueur JavaScript intégré comme session enfant de la session de débogage AutoJs6; points d'arrêt, pas à pas, pile d'appels et variables fonctionnent comme pour un programme Node.js sur l'ordinateur
+    - Les points d'arrêt dans les sources TypeScript (`.mts`, `.cts` et `.ts` des projets Node.js) correspondent aux sources grâce aux source maps
+    - Sans ADB (réseau local direct ou tunnel), l'ordinateur joint le port relais Node.js du téléphone (`8348`) par le réseau local; "Écoute sur" doit donc être le réseau local
+- Scripts enfants: les scripts lancés par `engines.execScript` / `execScriptFile` sont débogués par défaut dans la même session (leurs threads s'affichent comme "script / thread"); avec `childSessions` à `true`, chaque script enfant a sa propre session (pas par le tunnel)
+- S'attacher à un script en cours: appelez `debugging.waitForAttach()` dans le script pour attendre un débogueur, puis lancez la configuration "AutoJs6: Attach to Script"
+- Points d'arrêt conditionnels, points de journalisation, modification des valeurs, espions, évaluation au survol et évaluation dans la console de débogage sont tous disponibles
+
 ******
 
 ### Commandes (Commands)
@@ -201,6 +231,12 @@
     - Envoyer tous les fichiers du projet à l'appareil et écraser les fichiers homonymes
 - Parcourir les fichiers de l'appareil (Browse Device Files)
     - Ajouter un répertoire de l'appareil à l'explorateur comme dossier de l'espace de travail (AutoJs6 6.8.0+)
+- Déboguer le script (Debug Script)
+    - Déboguer le fichier courant sur l'appareil (bouton de la barre de titre de l'éditeur, menu contextuel de l'Explorateur; `F5` sans launch.json fait de même)
+- Choisir l'appareil de débogage (Select Device for Debugging)
+    - Changer l'appareil sur lequel cet espace de travail débogue (lorsque plusieurs appareils sont connectés)
+- Oublier la clé d'appairage d'un téléphone (Forget a Phone's Debug Pairing Key)
+    - Supprimer la clé d'appairage que VSCode conserve pour un téléphone; le téléphone redemandera au prochain débogage par le réseau local
 
 ******
 
@@ -231,6 +267,70 @@ Le protocole de communication est décrit dans [protocol.md](https://github.com/
 
 ******
 
+### Configuration de débogage (launch.json)
+
+******
+
+Le type de débogueur est `autojs6`: `launch` démarre un script, `attach` s'attache à un script en cours. Les propriétés courantes sont listées ci-dessous; les autres sont proposées par la complétion dans launch.json.
+
+| Propriété | Requête | Valeur par défaut | Description |
+|---|---|---|---|
+| `program` | launch | `${file}` | Le script à déboguer: un fichier local, un fichier de l'appareil (`autojs6fs://`) ou un chemin absolu sur l'appareil |
+| `project` | launch | - | Un dossier de projet AutoJs6 local (avec `project.json`), enregistré sur l'appareil avant le débogage |
+| `engine` | launch | `auto` | `auto` choisit le moteur d'après le nom du fichier; `rhino` ou `node` l'impose |
+| `stopOnEntry` | launch | `false` | S'arrêter sur la première ligne du script |
+| `targetId` / `targetName` | attach | - | Le script en cours auquel s'attacher; sans les deux, choisir dans la liste fournie par AutoJs6 |
+| `waitForTarget` / `waitTimeoutMs` | attach | `false` / - | Sans script correspondant, attendre le prochain script qui démarre (par exemple un script qui appelle `debugging.waitForAttach()`), au plus `waitTimeoutMs` millisecondes (600000 au maximum) |
+| `localRoot` / `remoteRoot` | les deux | - | Un dossier local et le dossier de l'appareil qu'il représente (uniquement ensemble); réglés automatiquement pour les projets |
+| `pathMappings` | les deux | - | Un fichier local et son nom de source dans AutoJs6 |
+| `justMyCode` | les deux | `true` | Ignorer les modules internes de AutoJs6 lors du pas à pas et dans la pile d'appels |
+| `stopAllThreads` | les deux | `true` | Quand un thread s'arrête, arrêter aussi les autres threads du script |
+| `uiThreadPauseTimeoutMs` | les deux | `60000` | Une pause sur le thread UI reprend d'elle-même après ce nombre de millisecondes (`0` ne reprend jamais) |
+| `debugChildScripts` / `childSessions` | les deux | `true` / `false` | Les scripts enfants rejoignent cette session / chaque script enfant a sa propre session (pas par le tunnel) |
+| `device` | les deux | - | Identifiant ou nom de l'appareil; sinon l'appareil choisi auparavant dans cet espace de travail (ou le seul appareil) |
+| `transport` | les deux | `auto` | `auto`, `tcp` (redirection ADB ou réseau local direct uniquement) ou `tunnel` (tunnel de la connexion de développement uniquement) |
+| `host` / `port` | les deux | - | Une adresse fixe de 3-Probe Debugger; évite l'assistance de l'appareil (par exemple un `adb forward` créé vous-même) |
+| `token` | les deux | - | Le jeton lorsque 3-Probe Debugger est en mode jeton |
+| `terminateOnDisconnect` | les deux | launch `true`, attach `false` | Si la déconnexion du débogueur termine le script |
+
+Exemple:
+
+```jsonc
+{
+    "version": "0.2.0",
+    "configurations": [
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Current File", "program": "${file}" },
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Project", "project": "${workspaceFolder}" },
+        { "type": "autojs6", "request": "attach", "name": "AutoJs6: Attach to Script", "waitForTarget": true }
+    ]
+}
+```
+
+******
+
+### FAQ et limitations connues
+
+******
+
+- 3-Probe Debugger est signalé comme non installé, désactivé, non activé ou incompatible
+    - Suivez le message: installez ou activez le plugin dans le Centre des plugins de AutoJs6, ouvrez-le une fois, ou mettez à jour AutoJs6 et le plugin vers des versions compatibles, puis cliquez sur "Retry"
+- VSCode demande quel débogueur utiliser quand on appuie sur `F5`
+    - Choisissez "AutoJs6"; ou utilisez le bouton "Debug Script" de la barre de titre de l'éditeur, ou ajoutez une configuration AutoJs6 à launch.json
+- Le téléphone demande à chaque fois s'il faut autoriser cet ordinateur
+    - Choisissez "Autoriser et mémoriser"; le téléphone redemande après "Cette fois seulement", après la suppression de la clé enregistrée, ou après la révocation de cet ordinateur sur le téléphone
+- L'application ne répond plus pendant qu'un point d'arrêt bloque le thread UI
+    - Une pause sur le thread UI bloque l'interface; après `uiThreadPauseTimeoutMs` (60 secondes par défaut), le script reprend de lui-même et la console de débogage l'indique; `0` désactive ce comportement
+- En déboguant par le tunnel, démarrer une deuxième session de débogage a mis fin à la première
+    - Une connexion de développement ne porte qu'une session de débogage par tunnel à la fois; pour déboguer plusieurs scripts en même temps, utilisez ADB ou le réseau local direct
+- Un fichier `.mts` ou un projet Node.js s'arrête une fois de plus en passant la première ligne
+    - Cela vient de l'endroit où Node.js (V8) s'arrête à l'entrée: la première pause précède la première instruction, il suffit de faire un pas de plus; les points d'arrêt ne sont pas concernés
+- Un fichier `.ts` seul ne s'exécute pas sur Node.js
+    - Un fichier `.ts` seul est compilé et s'exécute sur Rhino; pour exécuter du TypeScript sur Node.js, utilisez un fichier `.mts` / `.cts` ou un projet Node.js
+- D'autres éditeurs (par exemple Neovim ou les IDE JetBrains) peuvent-ils déboguer
+    - 3-Probe Debugger est un serveur DAP standard, les clients DAP génériques peuvent donc se connecter à une adresse fixe (par exemple `127.0.0.1:8347` après `adb forward tcp:8347 tcp:8347`); avec l'appairage en réseau local, ces clients voient la clé d'appairage et son utilisation dans la console de débogage
+
+******
+
 ### Projets associés
 
 ******
@@ -247,6 +347,19 @@ Le protocole de communication est décrit dans [protocol.md](https://github.com/
     - `Extension de développement Auto.js pour VSCode (projet dérivé)`
 
 ## Journal des modifications
+
+### v1.2.0
+
+###### 2026/11/16
+
+* `Fonctionnalité` Débogueur "AutoJs6" pour les scripts JavaScript, TypeScript et Node.js de l'appareil, avec points d'arrêt, pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation (nécessite AutoJs6 6.8.1+ et le plugin 3-Probe Debugger)
+* `Fonctionnalité` Commande et bouton de barre de titre de l'éditeur "Déboguer le script (Debug Script)"; sans launch.json, `F5` débogue le fichier courant. Les fichiers uniques (modifications non enregistrées comprises), les projets et les fichiers de l'appareil (`autojs6fs://`) peuvent être débogués
+* `Fonctionnalité` Canal de débogage choisi automatiquement entre la redirection ADB, la connexion directe en réseau local et le tunnel de la connexion AutoJs6, ou fixé par `transport` dans la configuration de débogage
+* `Fonctionnalité` Clés d'appairage pour le débogage en réseau local: après "Autoriser et mémoriser" sur le téléphone, VSCode conserve la clé dans son stockage secret et le téléphone ne demande plus, même si l'adresse de l'ordinateur change. Ajout de la commande "Oublier la clé d'appairage d'un téléphone (Forget a Phone's Debug Pairing Key)"
+* `Fonctionnalité` Les scripts Node.js reçoivent automatiquement le débogueur JavaScript intégré de VSCode; les points d'arrêt des sources TypeScript correspondent aux sources grâce aux source maps
+* `Fonctionnalité` Les scripts enfants peuvent rejoindre la même session de débogage ou avoir leurs propres sessions (`childSessions`), et l'on peut s'attacher aux scripts qui appellent `debugging.waitForAttach()`
+* `Fonctionnalité` Commande "Choisir l'appareil de débogage (Select Device for Debugging)", ainsi que des messages et actions lorsque le plugin est absent, désactivé ou incompatible
+* `Amélioration` Le document du protocole (protocol.md) décrit les requêtes de débogage à distance (`debug.info`, `debug.start`) et les trames du tunnel
 
 ### v1.1.0
 
@@ -293,13 +406,6 @@ Le protocole de communication est décrit dans [protocol.md](https://github.com/
 * `Amélioration` L'analyse du flux TCP utilise une boucle de découpage des trames fondée sur un tampon cumulatif, pour traiter plus fiablement les paquets partiels ou concaténés
 * `Amélioration` Ajout de contrôles de validité des trames (type et longueur maximale) pour détecter rapidement une désynchronisation du protocole et éviter une croissance anormale de la mémoire
 * `Amélioration` Suppression de la conversion intermédiaire inutile en chaîne lors de l'envoi de JSON et de données binaires
-
-### v1.0.12
-
-###### 2025/04/14
-
-* `Correction` Correction de l'impossibilité de se connecter en mode serveur due à une vérification erronée de la version _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `Amélioration` Les nouveaux projets peuvent utiliser une tâche de script `dts-link` pour créer automatiquement un lien symbolique vers les [fichiers de déclaration AutoJs6](http://dts-project.autojs6.com/) _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
 
 [Journal complet](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-fr.md)
 

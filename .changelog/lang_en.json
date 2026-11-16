@@ -18,6 +18,43 @@
     "adjustment": "Adjustment"
   },
   "$data": {
+    "v1.2.0": {
+      "released_date": "2026/11/16",
+      "entries": [
+        {
+          "category": "feature",
+          "text": "\"AutoJs6\" debugger for JavaScript, TypeScript and Node.js scripts on the device, with breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints (requires AutoJs6 6.8.1+ and the 3-Probe Debugger plugin)"
+        },
+        {
+          "category": "feature",
+          "text": "\"Debug script (Debug Script)\" command and editor title bar button; without a launch.json, `F5` debugs the current file. Single files (unsaved changes included), projects and device files (`autojs6fs://`) can be debugged"
+        },
+        {
+          "category": "feature",
+          "text": "Debug channels chosen automatically among ADB forwarding, a direct LAN connection and the tunnel of the AutoJs6 connection, or set with `transport` in the debug configuration"
+        },
+        {
+          "category": "feature",
+          "text": "Pairing keys for debugging over the LAN: after \"Allow and remember\" on the phone, VSCode keeps the key in its secret storage and the phone no longer asks, even after the computer's address changes. Add \"Forget a phone's debug pairing key (Forget a Phone's Debug Pairing Key)\" command"
+        },
+        {
+          "category": "feature",
+          "text": "Node.js scripts get the built-in JavaScript debugger of VSCode attached automatically; breakpoints in TypeScript sources map back through source maps"
+        },
+        {
+          "category": "feature",
+          "text": "Child scripts can join the same debug session or get sessions of their own (`childSessions`), and scripts that call `debugging.waitForAttach()` can be attached to"
+        },
+        {
+          "category": "feature",
+          "text": "\"Select device for debugging (Select Device for Debugging)\" command, plus messages and actions when the plugin is missing, turned off or incompatible"
+        },
+        {
+          "category": "improvement",
+          "text": "The protocol document (protocol.md) describes the remote debugging requests (`debug.info`, `debug.start`) and the tunnel frames"
+        }
+      ]
+    },
     "v1.1.0": {
       "released_date": "2026/09/16",
       "entries": [

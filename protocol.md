@@ -1,6 +1,6 @@
 # AutoJs6 VSCode Extension - 通信协议 (Protocol)
 
-> 适用范围: AutoJs6 VSCode Extension 1.1.0+ 与 AutoJs6 6.8.0+ (协议 v2); v1 部分同样适用于旧版本.
+> 适用范围: AutoJs6 VSCode Extension 1.1.0+ 与 AutoJs6 6.8.0+ (协议 v2); v1 部分同样适用于旧版本; 第 11 节 (调试) 适用于扩展 1.2.0+ 与 AutoJs6 6.8.1+.
 > 任何第三方工具 (如 WebStorm 插件, 命令行脚本) 均可按本文实现与 AutoJs6 的直接通信 (AutoJs6 issue #116, #482).
 
 ## 1. 连接方式与端口
@@ -61,7 +61,7 @@
 * 插件侧 `handshakeTimeout` (默认 6 s) 内未收到 `hello` 则断开; AutoJs6 侧握手超时 6.4 s.
 * 版本检查: 插件要求 `app_version_code >= requiredClientVersionCode`; AutoJs6 (客户端模式) 要求 `extensionVersion >= VSCODE_EXT_REQUIRED_VERSION`.
 * 协议版本协商: 双方取各自声明版本, 新特性 (心跳, 请求/响应) 仅在对端 `>= 2` 时启用, 以保持向下兼容.
-* 能力声明: `features` 列出对端可用的扩展能力 (`fs.chunked` 分块读写, `pairing` 配对确认); 缺省视为仅具备 v1/v2 基础能力.
+* 能力声明: `features` 列出对端可用的扩展能力 (`fs.chunked` 分块读写, `pairing` 配对确认, `dap` 远程调试 (只由 AutoJs6 6.8.1+ 声明, 见第 11 节)); 缺省视为仅具备 v1/v2 基础能力.
 
 ### 3.1 配对 (Pairing, 插件 1.1.0+ / AutoJs6 6.8.0+)
 
@@ -176,6 +176,8 @@ AutoJs6 -> 插件:
 | `fs.delete` | `{ path, recursive? }` | `{ path }` |
 | `fs.rename` | `{ path, newPath, overwrite? }` | `{ path }` |
 | `script.run` | `{ path }` | `{ path }` 运行设备上的脚本文件 |
+| `debug.info` | - | 3-Probe Debugger 与调试服务的状态, 见 11.1 (对端声明 `dap` 时可用) |
+| `debug.start` | - | 启动调试服务并应答 `debug.info` 的结果, 见 11.1 |
 
 错误信息以英文短语开头, 插件据此映射为 VSCode 文件系统错误: `Not found`, `Already exists`, `Is a directory`, `Not a directory`, `Access denied`.
 
@@ -261,3 +263,79 @@ TXT:  v=<应用版本>  p=<协议版本>  n=<设备名>  id=<设备 ID>
 
 插件 "客户端模式 | 局域网" 的连接列表使用 `bonjour-service` 浏览该类型, 发现的设备以 `[ 发现 ] - <设备名>` 列出 (地址为 A 记录 + SRV 端口).
 Windows 下通配 socket 的组播可能只经某一 (虚拟) 网卡发出, 因此插件会为每个 IPv4 接口分别打开一个浏览 socket. `autojs6.discovery.enabled` 可关闭发现.
+
+## 11. 调试 (`dap`, 扩展 1.2.0+ / AutoJs6 6.8.1+)
+
+设备上的调试由 AutoJs6 官方插件 **3-Probe Debugger** 提供: 它在手机上运行 DAP (Debug Adapter Protocol) 服务端 (默认端口 `8347`) 与 Node.js Inspector 中继 (默认端口 `8348`), AutoJs6 负责发现插件, 在开发连接上应答调试请求并转发隧道帧. 本节写编辑器一侧的用法; AutoJs6 一侧的权威说明见 AutoJs6 仓库 `docs/dev/debug-adapter-protocol-v1.md` 的 "Development Connection Tunnel" 一节, 两者互相引用. 用户层面的用法见 README 的 "调试脚本".
+
+### 11.1 能力与请求
+
+* AutoJs6 能连到 3-Probe Debugger 时在 `hello` 的 `features` 中加入 `dap` (打包应用从不声明). 扩展自身不声明 `dap`; 对端没有 `dap` (或不支持请求 / 响应) 时, 扩展提示 AutoJs6 版本过旧.
+* `debug.info` / `debug.start` 沿用第 6 节的 `request` / `response`. 失败的请求应答 `{ "ok": false, "error": "<code>: <message>" }`, `<code>` 为下表的 `reason`, `timeout` 或插件的错误码.
+
+| method | params | result |
+|---|---|---|
+| `debug.info` | - | `{ supported, autoStart, available, reason?, pluginVersion?, pluginVersionCode?, state, dapPort?, relayPort?, lastErrorCode?, lastError?, tunnel }` |
+| `debug.start` | - | 启动调试服务 (等同用户自己打开, 会被记住, 抽屉开关随之打开), 监听运行后应答与 `debug.info` 相同的结果; 最多等 15 s, 之后以 `timeout` 失败 |
+
+| 字段 | 含义 |
+|---|---|
+| `supported` | 打包应用为 `false`, 此时 `available` 为 `false`, `reason` 为 `not_supported` |
+| `autoStart` | AutoJs6 设置 "连接时启动调试服务" (默认开启) |
+| `available` | 3-Probe Debugger 已安装, 已启用, 已激活, 已授权且与 AutoJs6 兼容 |
+| `reason` | 不可用的原因: `not_installed`, `application_disabled`, `activation_required`, `plugin_disabled`, `authorization_required`, `incompatible`, `unavailable` |
+| `pluginVersion`, `pluginVersionCode` | 已安装插件的版本 |
+| `state` | 调试服务的状态: `stopped`, `starting`, `running`, `stopping`, `failed` |
+| `dapPort`, `relayPort` | 监听中的端口, 只在 `state` 为 `running` 时给出 |
+| `lastErrorCode`, `lastError` | 插件最近一次错误 |
+| `tunnel` | 本连接是否有打开的隧道 |
+
+扩展的处理: `available` 且 `running` 时直接使用 `dapPort`; `available` 但未运行时发 `debug.start`, 并轮询 `debug.info` 至多 15 s; 不可用时按 `reason` 给出提示与按钮 ("重试", "了解更多", 版本不兼容时另有 "查看 AutoJs6 发行版"), 不启动调试.
+
+### 11.2 隧道帧 (`type: "dap"`)
+
+经开发连接隧道调试时, 编辑器与 AutoJs6 之间以 JSON 帧 `{ "type": "dap", "data": { "kind": ..., ... } }` 传递 DAP 消息, 不需要额外的端口:
+
+```jsonc
+// 编辑器 -> AutoJs6: 打开本连接的隧道, 即 3-Probe Debugger 中的一个 DAP 会话
+{ "type": "dap", "data": { "kind": "open", "clientName": "Visual Studio Code" } }
+// 双向: 一条完整的 DAP 消息, payload 为不带 Content-Length 头的 JSON 文本
+{ "type": "dap", "data": { "kind": "message", "payload": "<一条 DAP 消息>" } }
+// 双向: 关闭隧道; AutoJs6 发出的 close 在出错时带 errorCode / errorMessage
+{ "type": "dap", "data": { "kind": "close", "errorCode": "not_running", "errorMessage": "<说明>" } }
+```
+
+* `open`: `clientName` 可选 (缺省为连接 `hello` 中的名称), 超过 256 字节 (UTF-8) 时截断. 一条连接至多一条隧道: 第二个 `open` 关闭前一个会话并开始新会话. 因此经隧道时一台设备同一时间只有一个调试会话, 子脚本没有独立会话 (扩展把 `childSessions` 视为 `false` 并提示).
+* `message`: 一帧一条完整的 DAP 消息, 不切分. 任一方向超过 16 MiB (UTF-8) 时双方以 `message_too_large` 结束隧道; 扩展不发这样的消息, 该请求在本地答失败. AutoJs6 与插件之间另有 64 KiB 的切分, 编辑器看不到.
+* `close`: 编辑器发出的 `close` 不应答; AutoJs6 对每条隧道至多发一次 `close`. 插件自己的错误码 (例如 `too_many_sessions`, `internal`) 原样转达.
+
+| errorCode | 含义 |
+|---|---|
+| `not_running` | 调试服务未运行 (`open` 时), 或隧道打开期间服务停止 |
+| `not_open` | 没有隧道时收到 `message` |
+| `message_too_large` | DAP 消息超过 16 MiB |
+| `invalid_frame` | 未知的 `kind`, 或 `message` 没有 `payload` |
+| `not_supported` | 该构建没有远程调试 (打包应用) |
+| `handshake_required` | 握手完成前收到 `dap` 帧 |
+| `internal` | 帧无法交给插件 |
+
+生命周期: 连接断开即关闭其隧道; 握手完成, "连接时启动调试服务" 开启, 插件可用且用户没有用抽屉开关停止服务时, AutoJs6 在连接期间保持调试服务运行, 连接全部结束后关闭; `debug.start` 启动的服务不随连接结束, 直到用户关闭抽屉开关.
+
+### 11.3 通道选择 (扩展)
+
+扩展按调试配置的 `transport` (缺省 `auto`) 选择到达 DAP 服务端的通道:
+
+| 开发连接 | `auto` 的通道 |
+|---|---|
+| ADB (服务端模式经 `adb forward`, 或设备经 USB 连接) | `adb forward tcp:0 tcp:<dapPort>` 后连接 `127.0.0.1:<本地端口>`; 会话结束时移除该转发 |
+| 局域网 (服务端模式的设备地址, 或客户端模式中非回环的对端) | 先以 1.5 s 探测 `<设备地址>:<dapPort>`, 通则直连; 不通且对端声明 `dap` 时回落到隧道 |
+| 其他 (例如客户端模式经 `adb reverse` 的回环连接) | 隧道 |
+
+`transport: "tcp"` 只用直连 (不回落), `"tunnel"` 只用隧道; 配置自带 `host` 与 `port` 时跳过以上引导, 直接连接该地址 (通用 DAP 客户端, 子会话).
+
+### 11.4 扩展在 DAP 之上的约定
+
+* 启动来源: 本机单个文件以 `content` 下发编辑器中的文本 (含未保存的修改), `program` 保持本机绝对路径, 插件据此登记 本机路径 <-> 源名; 项目先按 `save_project` 保存到设备 (等设备副本的大小与 `md5` 与本机一致, 至多 30 s), 再以设备目录启动并设置 `localRoot` / `remoteRoot`; 设备文件 (`autojs6fs://<设备>/<路径>`) 以设备路径启动. 请求中的本设备 `autojs6fs` URI 换算成设备路径, 应答与事件里的设备路径换回 `autojs6fs` URI.
+* 配对密钥 (局域网, 3-Probe Debugger 不在令牌模式时): 扩展在每个 `launch` / `attach` 中带 `savesPairingKey: true`; 已保存这台手机的密钥且配置中没有 `pairingKey` 与 `token` 时一并带上 `pairingKey`. 手机上选 "允许并记住" 后, 插件发自定义事件 `autojs6.pairingKey` `{ "action": "store", "key": "<密钥>", "deviceName"?: "<手机名>" }`, 扩展把密钥按手机存进 VS Code 的机密存储; 手机撤销这台电脑时发 `{ "action": "forget" }`, 扩展删除密钥. 该事件在扩展内部消化, 不转给 VS Code 与其他扩展, 密钥不进 launch.json, 设置, 会话配置与日志.
+* Node.js 脚本: 插件在 `launch` 应答后发自定义事件 `autojs6.nodeInspector` (`protocol: "cdp"`, `host`, `port` (中继端口), `targetId`, `name`, `executionId`, `entryUrl`, `remoteRoot`, `waitForFrontendTimeoutMs`, `waitTimeoutAction`); 扩展随即以 VS Code 自带的 JavaScript 调试器发起 `node` 附加子会话: ADB 通道先 `adb forward` 中继端口, 局域网通道连 `<设备地址>:<port>`, 隧道通道有 adb 时同 ADB, 否则连设备地址; 由本机入口与 `entryUrl` / `remoteRoot` 对齐 `localRoot` / `remoteRoot`, 父会话结束时一并结束. 中继放行回环连接 (3-Probe Debugger 不在令牌模式时), 以及与已放行的 DAP 会话同一地址的连接.
+* 继续事件: 扩展照 DAP 原样转发 `continued` (DAP 的该事件没有原因字段); 脚本因 UI 线程暂停过久等原因自行继续时, 3-Probe Debugger 另发一条 `important` 输出说明原因.

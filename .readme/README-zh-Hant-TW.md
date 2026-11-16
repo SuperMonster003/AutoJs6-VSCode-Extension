@@ -70,6 +70,7 @@
 - 心跳檢測與自動重連, 狀態列裝置指示器
 - 本地 HTTP 命令橋, 供外部工具觸發外掛命令
 - 介面文案跟隨 VSCode 顯示語言 (簡體中文 / English), 也可透過 `autojs6.language` 顯式指定
+- 在 VSCode 中除錯裝置上的指令碼: 中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點, 支援 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 外掛)
 
 ******
 
@@ -143,6 +144,35 @@
     - 斷開 AutoJs6 的 USB 連線 (僅適用於 ADB (USB) 連線方式)
     - 退出 AutoJs6 應用 / 關閉 VSCode 軟體
 
+6. 除錯指令碼 (AutoJs6 6.8.1+)
+
+- 在 AutoJs6 外掛中心安裝並啟用 3-Probe Debugger 外掛; TypeScript 指令碼還需要 TypeScript 外掛, Node.js 指令碼需要 Node.js 執行環境外掛 2.2.0 或更高版本
+- 按上文與裝置建立連線 (任一種方式均可); AutoJs6 預設隨開發連線開啟除錯服務, 未開啟時 VSCode 會自動開啟
+- 開始除錯 (任選其一)
+    - 點選編輯器標題列的 "除錯指令碼 (Debug Script)" 按鈕, 或在檔案總管中右鍵指令碼檔案選擇該命令
+    - 沒有 launch.json 時按 `F5` 直接除錯目前檔案; VSCode 詢問使用哪個偵錯工具時選擇 "AutoJs6"
+    - 在 launch.json 中新增 "AutoJs6: Debug Current File", "AutoJs6: Debug Project" 或 "AutoJs6: Attach to Script" 設定 (見下文 "除錯設定")
+- 指令碼來源
+    - 單一檔案: 編輯器中的文字隨啟動傳送到裝置 (包括未儲存的修改), 裝置上不需要有該檔案
+    - 專案 (含 `project.json` 的目錄): 先像 "儲存專案到裝置" 那樣儲存到裝置, 再除錯裝置上的副本; 中斷點 (包括 `require` 的模組中的中斷點) 對應回本機檔案
+    - 裝置檔案: 在 "裝置檔案" 檢視中開啟的 `autojs6fs://` 檔案可以直接設定中斷點並除錯
+- 除錯通道 (設定項 `transport`, 預設自動選擇)
+    - ADB: 經 USB (ADB) 連線的裝置自動轉送除錯連接埠 (`adb forward`, 裝置連接埠 `8347`)
+    - 區域網路直連: 經區域網路連線的裝置直接連線 `<手機位址>:8347`, 需要在 3-Probe Debugger 設定中把 "監聽範圍" 設為 "區域網路 (所有網路介面)"
+    - 開發連線通道: 經 AutoJs6 現有的連線傳遞除錯訊息, 不需要額外連接埠; 直連無法使用時自動改用通道
+- 區域網路配對
+    - 電腦第一次經區域網路除錯時, 手機上的 3-Probe Debugger 會詢問是否允許, VSCode 同時提示 "請在 <手機> 上確認這台電腦"
+    - 選擇 "允許並記住" 後, 手機發送的配對金鑰儲存在 VSCode 的機密儲存空間中 (不寫入 launch.json), 之後即使電腦換了位址也不再詢問; "僅限這次" 只放行這一次, "拒絕" 結束本次除錯
+    - 命令 "忘記手機的除錯配對金鑰 (Forget a Phone's Debug Pairing Key)" 刪除儲存的金鑰; 在 3-Probe Debugger 的 "已配對的電腦" 中撤銷這台電腦時, VSCode 也會刪除金鑰
+    - 3-Probe Debugger 開啟 "權杖模式" 時手機不再詢問, 在除錯設定中填寫 `token` 即可連線 (適合無人值守的測試裝置)
+- Node.js 指令碼 (`.node.js`, `.mjs`, `.cjs`, `.mts`, `.cts` 與 Node.js 專案)
+    - 啟動後 VSCode 自動附加其內建的 JavaScript 偵錯工具, 作為 AutoJs6 除錯工作階段的子工作階段; 中斷點, 逐步執行, 呼叫堆疊與變數的用法與除錯本機的 Node.js 程式相同
+    - TypeScript 原始檔 (`.mts`, `.cts` 與 Node.js 專案中的 `.ts`) 中的中斷點經來源對應回原始檔
+    - 沒有 ADB 時 (區域網路直連或通道), 電腦經區域網路連線手機的 Node.js 中繼連接埠 (`8348`), 因此 "監聽範圍" 要設為區域網路
+- 子指令碼: `engines.execScript` / `execScriptFile` 啟動的指令碼預設在同一除錯工作階段中除錯 (執行緒顯示為 "指令碼 / 執行緒"); 把 `childSessions` 設為 `true` 時每個子指令碼有自己的除錯工作階段 (經通道時無法使用)
+- 附加到執行中的指令碼: 在指令碼中呼叫 `debugging.waitForAttach()` 等待偵錯工具, 然後啟動 "AutoJs6: Attach to Script" 設定
+- 條件中斷點, 記錄點, 修改變數值, 監看, 暫留求值與偵錯主控台中的求值均可使用
+
 ******
 
 ### 命令 (Commands)
@@ -201,6 +231,12 @@
     - 向裝置傳送專案全部檔案並覆蓋同名檔案
 - 瀏覽裝置檔案 (Browse Device Files)
     - 將裝置目錄作為工作區資料夾加入資源管理器 (AutoJs6 6.8.0+)
+- 除錯指令碼 (Debug Script)
+    - 在裝置上除錯目前檔案 (編輯器標題列按鈕, 檔案總管右鍵選單; 沒有 launch.json 時 `F5` 等同此命令)
+- 選擇除錯裝置 (Select Device for Debugging)
+    - 變更本工作區除錯時使用的裝置 (連線了多台裝置時)
+- 忘記手機的除錯配對金鑰 (Forget a Phone's Debug Pairing Key)
+    - 刪除 VSCode 為某台手機儲存的配對金鑰, 下次經區域網路除錯時手機會重新詢問
 
 ******
 
@@ -231,6 +267,70 @@
 
 ******
 
+### 除錯設定 (launch.json)
+
+******
+
+偵錯工具類型為 `autojs6`: `launch` 啟動指令碼, `attach` 附加到執行中的指令碼. 常用屬性如下, 其餘屬性見 launch.json 中的自動完成.
+
+| 屬性 | 請求 | 預設值 | 說明 |
+|---|---|---|---|
+| `program` | launch | `${file}` | 要除錯的指令碼: 本機檔案, 裝置檔案 (`autojs6fs://`) 或裝置上的絕對路徑 |
+| `project` | launch | - | 本機 AutoJs6 專案目錄 (含 `project.json`), 先儲存到裝置再除錯 |
+| `engine` | launch | `auto` | `auto` 按檔名選擇引擎, `rhino` 或 `node` 指定引擎 |
+| `stopOnEntry` | launch | `false` | 在指令碼第一行暫停 |
+| `targetId` / `targetName` | attach | - | 要附加的執行中的指令碼; 都省略時可從 AutoJs6 給出的清單中選擇 |
+| `waitForTarget` / `waitTimeoutMs` | attach | `false` / - | 沒有相符的指令碼時等待下一個啟動的指令碼 (例如呼叫了 `debugging.waitForAttach()` 的指令碼), 最多等待 `waitTimeoutMs` 毫秒 (不超過 600000) |
+| `localRoot` / `remoteRoot` | 兩者 | - | 本機目錄與它對應的裝置目錄 (同時給出才生效); 除錯專案時自動設定 |
+| `pathMappings` | 兩者 | - | 單一本機檔案與它在 AutoJs6 中的來源名稱 |
+| `justMyCode` | 兩者 | `true` | 逐步執行與呼叫堆疊中略過 AutoJs6 的內部模組 |
+| `stopAllThreads` | 兩者 | `true` | 一個執行緒暫停時同時暫停指令碼的其他執行緒 |
+| `uiThreadPauseTimeoutMs` | 兩者 | `60000` | 在 UI 執行緒上暫停超過這麼多毫秒後指令碼自動繼續 (`0` 為不自動繼續) |
+| `debugChildScripts` / `childSessions` | 兩者 | `true` / `false` | 子指令碼併入本工作階段 / 每個子指令碼單獨一個工作階段 (經通道時無法使用) |
+| `device` | 兩者 | - | 裝置 id 或名稱; 省略時使用本工作區選過的裝置 (或唯一的裝置) |
+| `transport` | 兩者 | `auto` | `auto`, `tcp` (只用 ADB 轉送或區域網路直連) 或 `tunnel` (只用開發連線通道) |
+| `host` / `port` | 兩者 | - | 3-Probe Debugger 的固定位址, 給出時略過裝置引導 (例如自己建立的 `adb forward`) |
+| `token` | 兩者 | - | 3-Probe Debugger 權杖模式下的權杖 |
+| `terminateOnDisconnect` | 兩者 | launch `true`, attach `false` | 中斷偵錯工具連線時是否結束指令碼 |
+
+範例:
+
+```jsonc
+{
+    "version": "0.2.0",
+    "configurations": [
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Current File", "program": "${file}" },
+        { "type": "autojs6", "request": "launch", "name": "AutoJs6: Debug Project", "project": "${workspaceFolder}" },
+        { "type": "autojs6", "request": "attach", "name": "AutoJs6: Attach to Script", "waitForTarget": true }
+    ]
+}
+```
+
+******
+
+### 常見問題與已知限制
+
+******
+
+- 提示 3-Probe Debugger 未安裝, 已關閉, 需要啟用或版本不相容
+    - 按提示在 AutoJs6 外掛中心安裝, 啟用或開啟一次外掛, 或把 AutoJs6 與外掛更新到相容的版本, 然後點選 "重試"
+- 按 `F5` 時 VSCode 詢問使用哪個偵錯工具
+    - 選擇 "AutoJs6"; 也可以使用編輯器標題列的 "除錯指令碼 (Debug Script)" 按鈕, 或在 launch.json 中新增 AutoJs6 設定
+- 手機每次都詢問是否允許這台電腦
+    - 選擇 "允許並記住"; 選過 "僅限這次", 刪除過儲存的金鑰, 或在手機上撤銷過這台電腦時會再次詢問
+- 中斷點停在 UI 執行緒上時應用程式沒有回應
+    - 在 UI 執行緒上暫停會阻塞介面, 超過 `uiThreadPauseTimeoutMs` (預設 60 秒) 後指令碼自動繼續並在偵錯主控台說明; 設為 `0` 時不自動繼續
+- 經通道除錯時, 開始第二個除錯工作階段後第一個工作階段結束了
+    - 一條開發連線同時只能承載一個通道除錯工作階段; 需要同時除錯多個指令碼時請使用 ADB 或區域網路直連
+- Node.js 的 `.mts` 檔案或 Node.js 專案在第一行逐步執行時多停了一次
+    - 這是 Node.js (V8) 進入點暫停的位置所致: 首次暫停在第一條陳述式之前, 再逐步執行一次即可; 中斷點不受影響
+- 單一 `.ts` 檔案沒有在 Node.js 上執行
+    - 單一 `.ts` 檔案編譯後在 Rhino 上執行; 要在 Node.js 上執行 TypeScript, 請使用 `.mts` / `.cts` 檔案或 Node.js 專案
+- 其他編輯器 (例如 Neovim, JetBrains IDE) 能否除錯
+    - 3-Probe Debugger 是標準的 DAP 伺服器, 通用 DAP 用戶端可以經固定位址連線 (例如 `adb forward tcp:8347 tcp:8347` 後連線 `127.0.0.1:8347`); 區域網路配對時這類用戶端會在偵錯主控台看到配對金鑰及其寫法
+
+******
+
 ### 相關專案
 
 ******
@@ -247,6 +347,19 @@
     - `Auto.js VSCode 開發外掛 (二次開發專案)`
 
 ## 更新日誌
+
+### v1.2.0
+
+###### 2026/11/16
+
+* `新增` 偵錯工具 "AutoJs6": 在 VSCode 中除錯裝置上的 JavaScript, TypeScript 與 Node.js 指令碼, 支援中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 外掛)
+* `新增` "除錯指令碼 (Debug Script)" 命令與編輯器標題列按鈕, 沒有 launch.json 時按 `F5` 直接除錯目前檔案; 可除錯單一檔案 (含未儲存的修改), 專案與裝置檔案 (`autojs6fs://`)
+* `新增` 除錯通道自動選擇 ADB 轉送, 區域網路直連或經 AutoJs6 連線的通道, 也可透過除錯設定的 `transport` 指定
+* `新增` 區域網路除錯的配對金鑰: 手機上選擇 "允許並記住" 後由 VSCode 儲存在機密儲存空間中, 電腦換位址後也不再詢問; 新增 "忘記手機的除錯配對金鑰 (Forget a Phone's Debug Pairing Key)" 命令
+* `新增` Node.js 指令碼啟動後自動附加 VSCode 內建的 JavaScript 偵錯工具, TypeScript 原始檔中的中斷點經來源對應回原始檔
+* `新增` 子指令碼可併入同一除錯工作階段或使用獨立的除錯工作階段 (`childSessions`), 也可附加到呼叫了 `debugging.waitForAttach()` 的指令碼
+* `新增` "選擇除錯裝置 (Select Device for Debugging)" 命令, 以及外掛未安裝, 未啟用或版本不相容等情況的提示與操作入口
+* `最佳化` 通訊協定文件 (protocol.md) 增補遠端除錯的請求 (`debug.info`, `debug.start`) 與通道訊框說明
 
 ### v1.1.0
 
@@ -293,13 +406,6 @@
 * `最佳化` TCP 流解析邏輯使用基於累積緩衝區的迴圈拆幀模型, 提升對半包與粘包場景的處理可靠性
 * `最佳化` 增加幀合法性校驗 (型別檢查與最大幀長度限制), 用於儘早發現協議失步並防止異常記憶體膨脹
 * `最佳化` 傳送 JSON 及二進位制資料時移除不必要的字串中轉流程
-
-### v1.0.12
-
-###### 2025/04/14
-
-* `修復` 服務端模式因版本判斷失誤導致無法連線的問題 _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `最佳化` 新建專案支援使用 `dts-link` 指令碼任務自動建立 [AutoJs6 宣告檔案](http://dts-project.autojs6.com/) 軟連結 _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
 
 [完整更新日誌](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-zh-Hant-TW.md)
 

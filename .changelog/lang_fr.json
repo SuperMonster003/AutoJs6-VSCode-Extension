@@ -18,6 +18,43 @@
     "adjustment": "Ajustement"
   },
   "$data": {
+    "v1.2.0": {
+      "released_date": "2026/11/16",
+      "entries": [
+        {
+          "category": "feature",
+          "text": "Débogueur \"AutoJs6\" pour les scripts JavaScript, TypeScript et Node.js de l'appareil, avec points d'arrêt, pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation (nécessite AutoJs6 6.8.1+ et le plugin 3-Probe Debugger)"
+        },
+        {
+          "category": "feature",
+          "text": "Commande et bouton de barre de titre de l'éditeur \"Déboguer le script (Debug Script)\"; sans launch.json, `F5` débogue le fichier courant. Les fichiers uniques (modifications non enregistrées comprises), les projets et les fichiers de l'appareil (`autojs6fs://`) peuvent être débogués"
+        },
+        {
+          "category": "feature",
+          "text": "Canal de débogage choisi automatiquement entre la redirection ADB, la connexion directe en réseau local et le tunnel de la connexion AutoJs6, ou fixé par `transport` dans la configuration de débogage"
+        },
+        {
+          "category": "feature",
+          "text": "Clés d'appairage pour le débogage en réseau local: après \"Autoriser et mémoriser\" sur le téléphone, VSCode conserve la clé dans son stockage secret et le téléphone ne demande plus, même si l'adresse de l'ordinateur change. Ajout de la commande \"Oublier la clé d'appairage d'un téléphone (Forget a Phone's Debug Pairing Key)\""
+        },
+        {
+          "category": "feature",
+          "text": "Les scripts Node.js reçoivent automatiquement le débogueur JavaScript intégré de VSCode; les points d'arrêt des sources TypeScript correspondent aux sources grâce aux source maps"
+        },
+        {
+          "category": "feature",
+          "text": "Les scripts enfants peuvent rejoindre la même session de débogage ou avoir leurs propres sessions (`childSessions`), et l'on peut s'attacher aux scripts qui appellent `debugging.waitForAttach()`"
+        },
+        {
+          "category": "feature",
+          "text": "Commande \"Choisir l'appareil de débogage (Select Device for Debugging)\", ainsi que des messages et actions lorsque le plugin est absent, désactivé ou incompatible"
+        },
+        {
+          "category": "improvement",
+          "text": "Le document du protocole (protocol.md) décrit les requêtes de débogage à distance (`debug.info`, `debug.start`) et les trames du tunnel"
+        }
+      ]
+    },
     "v1.1.0": {
       "released_date": "2026/09/16",
       "entries": [
