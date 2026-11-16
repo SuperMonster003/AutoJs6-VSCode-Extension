@@ -22,13 +22,13 @@ import {
     currentFileConfiguration,
     DEBUG_TYPE,
     DEVICE_FILE_SCHEME,
-    fileUrlToPath,
     launchSourceOf,
-    nodeAttachRoots,
+    nodeAttachMapping,
     parseDeviceFileUri,
     scriptKindOf,
     validateConfiguration,
 } from './debugConfig';
+import { addPairingArguments, PAIRING_KEY_EVENT, pairingIdentity, PairingKeyEntry, pairingSecretName, readPairingKeyEvent, removePairingEntry, upsertPairingEntry } from './debugPairing';
 import { devicePathRewriter } from './debugPaths';
 import { syncProjectForDebug } from './debugProject';
 import { resolveProjectDir } from './project';
@@ -47,6 +47,12 @@ interface SessionPlan {
     resourceKey?: string;
     /** The local file of the launched script (or project entry), for the `node` attach. zh-CN: 被启动脚本 (或项目入口) 的本地文件. */
     localEntry?: string;
+    /**
+     * A Node.js launch without `stopOnEntry` still asks for the first-line pause, and js-debug resumes from it on its own
+     * once it has placed the breakpoints (decision T157).
+     * zh-CN: 没有 `stopOnEntry` 的 Node.js 启动仍请求首行暂停, 由 js-debug 放好断点后自行继续 (决策 T157).
+     */
+    resumeEntryPause?: boolean;
 }
 
 /** The custom event 3-Probe Debugger sends for a Node.js launch (P3.7, decision T115). zh-CN: 3-Probe Debugger 为 Node.js 启动发送的自定义事件. */
@@ -55,6 +61,8 @@ export const NODE_INSPECTOR_EVENT = 'autojs6.nodeInspector';
 const DEBUG_DOCS_URL = 'https://docs.autojs6.com/';
 const AUTOJS6_RELEASES_URL = 'https://github.com/SuperMonster003/AutoJs6/releases/';
 const REMEMBERED_DEVICE_KEY = 'autojs6.debug.deviceId';
+/** The list of phones with a saved pairing key (names and dates only; the keys are in the secret storage). zh-CN: 保存了配对密钥的手机列表 (只有名称与日期; 密钥在机密存储里). */
+const PAIRING_INDEX_KEY = 'autojs6.debug.pairingKeys';
 const IP_LOOP_BACK = '127.0.0.1';
 const LAN_PROBE_TIMEOUT_MS = 1_500;
 const TCP_CONNECT_TIMEOUT_MS = 8_000;
@@ -97,6 +105,42 @@ function routeOf(device: Device): DeviceRoute {
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+/**
+ * Pairing keys handed out by phones (Q122 B, decision T144), one per phone, in VS Code's secret storage.
+ * zh-CN: 手机下发的配对密钥 (Q122 B, 决策 T144), 每台手机一个, 存在 VS Code 的机密存储里.
+ */
+class PairingKeys {
+    constructor(private readonly context: vscode.ExtensionContext) {
+    }
+
+    entries(): PairingKeyEntry[] {
+        return this.context.globalState.get<PairingKeyEntry[]>(PAIRING_INDEX_KEY, []);
+    }
+
+    async get(identity: string): Promise<string | undefined> {
+        try {
+            return await this.context.secrets.get(pairingSecretName(identity));
+        } catch (e) {
+            logError('Reading a pairing key failed:', (e as Error).message);
+            return undefined;
+        }
+    }
+
+    async store(identity: string, key: string, deviceName: string) {
+        await this.context.secrets.store(pairingSecretName(identity), key);
+        await this.context.globalState.update(PAIRING_INDEX_KEY, upsertPairingEntry(this.entries(), { identity, deviceName, savedAt: Date.now() }));
+    }
+
+    async forget(identity: string) {
+        await this.context.secrets.delete(pairingSecretName(identity));
+        await this.context.globalState.update(PAIRING_INDEX_KEY, removePairingEntry(this.entries(), identity));
+    }
+
+    nameOf(identity: string): string | undefined {
+        return this.entries().find(e => e.identity === identity)?.deviceName;
+    }
+}
+
 /** A failure the person can act on; shown with buttons instead of a plain error. zh-CN: 用户可以处理的失败, 带按钮显示. */
 class GuidedError extends Error {
     constructor(readonly guidance: Guidance) {
@@ -110,8 +154,10 @@ export class DebugSupport implements vscode.Disposable {
     private readonly resources = new Map<string, { release: (() => void)[]; claimTimer?: NodeJS.Timeout }>();
     private readonly nodeChildren = new Map<string, vscode.DebugSession[]>();
     private nextResource = 1;
+    private readonly pairingKeys: PairingKeys;
 
     constructor(private readonly context: vscode.ExtensionContext, private readonly host: DebugHost) {
+        this.pairingKeys = new PairingKeys(context);
         const provider: vscode.DebugConfigurationProvider = {
             provideDebugConfigurations: folder => this.initialConfigurations(folder),
             resolveDebugConfiguration: (folder, config) => this.resolveDebugConfiguration(folder, config as AutoJs6DebugConfiguration),
@@ -129,6 +175,7 @@ export class DebugSupport implements vscode.Disposable {
             vscode.debug.onDidTerminateDebugSession(session => this.onSessionTerminated(session)),
             vscode.commands.registerCommand('extension.debugCurrentFile', (uri?: vscode.Uri) => this.debugCurrentFile(uri)),
             vscode.commands.registerCommand('extension.selectDebugDevice', () => this.selectDebugDevice()),
+            vscode.commands.registerCommand('extension.forgetDebugPairingKey', () => this.forgetPairingKey()),
         );
     }
 
@@ -240,6 +287,7 @@ export class DebugSupport implements vscode.Disposable {
             config.transport = 'tcp';
             if (source) {
                 await this.applySource(config, source, device, plan);
+                this.planNodeEntryPause(config, plan);
             }
             config[INTERNAL_KEY] = plan;
             return config;
@@ -253,6 +301,7 @@ export class DebugSupport implements vscode.Disposable {
         const plan = await this.openChannel(config, device, info.dapPort);
         if (source) {
             await this.applySource(config, source, device, plan);
+            this.planNodeEntryPause(config, plan);
         }
         if (config.childSessions && !childSessionsAllowed(plan.channel)) {
             // Decision T158: one tunnel per development connection, a child would end its parent.
@@ -508,6 +557,36 @@ export class DebugSupport implements vscode.Disposable {
         }
     }
 
+    /**
+     * Decision T157: js-debug places breakpoints of compiled or source-mapped Node.js scripts (TypeScript) only once a
+     * script has been parsed, and the compiled files exist only on the device, so without a pause the script can run
+     * past them. A Node.js launch therefore always asks for the first-line pause; when the person did not ask for
+     * `stopOnEntry`, js-debug resumes from it by itself (`continueOnAttach`) after placing the breakpoints.
+     * zh-CN: 决策 T157: js-debug 要等脚本解析后才能放置编译产物或带源映射的 Node.js 脚本 (TypeScript) 的断点, 而编译产物只在设备上, 不暂停的话脚本可能
+     * 先跑过断点. 因此 Node.js 启动总是请求首行暂停; 用户没有要求 `stopOnEntry` 时, 由 js-debug 放好断点后自行继续 (`continueOnAttach`).
+     */
+    private planNodeEntryPause(config: AutoJs6DebugConfiguration, plan: SessionPlan) {
+        if (config.request !== 'launch' || config.stopOnEntry || !this.isNodeLaunch(config)) {
+            return;
+        }
+        config.stopOnEntry = true;
+        plan.resumeEntryPause = true;
+    }
+
+    private isNodeLaunch(config: AutoJs6DebugConfiguration): boolean {
+        if (config.engine === 'node' || config.engine === 'rhino') {
+            return config.engine === 'node';
+        }
+        if (config.project) {
+            try {
+                return JSON.parse(fs.readFileSync(path.join(config.project, 'project.json'), 'utf8'))?.type === 'node';
+            } catch {
+                return false;
+            }
+        }
+        return typeof config.program === 'string' && scriptKindOf(config.program) === 'node';
+    }
+
     private projectEntry(localDir: string): string | undefined {
         try {
             const main = JSON.parse(fs.readFileSync(path.join(localDir, 'project.json'), 'utf8'))?.main;
@@ -591,31 +670,113 @@ export class DebugSupport implements vscode.Disposable {
             transport = new TcpTransport(socket, `${config.host}:${config.port}`);
         }
         const deviceId = plan.deviceId;
-        let answered = false;
+        // A LAN connection without a token is let in at its `launch` / `attach`: by the pairing key the phone handed out
+        // earlier, or by the person on the phone (P3.5, D12, Q122 B, T144).
+        // zh-CN: 不用令牌的局域网连接在其 `launch` / `attach` 时放行: 凭手机此前下发的配对密钥, 或由用户在手机上确认 (P3.5, D12, Q122 B, T144).
+        const pairable = !config.token && config.transport !== 'tunnel'
+            && (plan.channel === 'lan' || (plan.channel === 'manual' && !!config.host && !isLoopback(config.host)));
+        const identity = pairingIdentity(deviceId, config.host);
+        const pairingKey = pairable && identity ? await this.pairingKeys.get(identity) : undefined;
+        const phoneName = plan.deviceName || (identity && this.pairingKeys.nameOf(identity)) || config.host || '?';
+        const waiting = new Set<number>();
         let hint: vscode.Disposable | undefined;
+        let hintTimer: NodeJS.Timeout | undefined;
+        const settle = () => {
+            if (hintTimer) {
+                clearTimeout(hintTimer);
+                hintTimer = undefined;
+            }
+            hint?.dispose();
+            hint = undefined;
+        };
         const adapter = new ForwardingDebugAdapter(transport, {
             rewriter: deviceId ? devicePathRewriter(deviceId, p => this.isLocalPath(p, config)) : undefined,
             log: text => logDebug(text),
+            beforeSend: (message) => {
+                if (message.type !== 'request') {
+                    return;
+                }
+                if (addPairingArguments(message, pairingKey)) {
+                    logDebug(`[dap] the saved pairing key of ${phoneName} goes with ${message.command}`);
+                }
+                const gated = message.command === 'initialize' || message.command === 'launch' || (message.command === 'attach' && !config.waitForTarget);
+                if (pairable && gated && !pairingKey) {
+                    waiting.add(message.seq);
+                    hintTimer ??= setTimeout(() => {
+                        hintTimer = undefined;
+                        if (waiting.size > 0 && !transport.isClosed) {
+                            hint = this.showPairingHint(phoneName);
+                        }
+                    }, PAIRING_HINT_DELAY_MS);
+                }
+            },
+            consume: (message) => {
+                if (message.type !== 'event' || message.event !== PAIRING_KEY_EVENT) {
+                    return false;
+                }
+                // Never forwarded: other extensions see the custom events of a session. zh-CN: 从不转发: 其他扩展能看到会话的自定义事件.
+                this.onPairingKeyEvent(identity, phoneName, message.body).then(undefined, (e: Error) => logError('Saving the pairing key failed:', e.message));
+                return true;
+            },
             observe: (message) => {
-                if (message.type === 'response' && message.command === 'initialize') {
-                    answered = true;
-                    hint?.dispose();
+                if (message.type === 'response' && waiting.delete(message.request_seq) && waiting.size === 0) {
+                    settle();
                 }
             },
-            onEnd: () => {
-                hint?.dispose();
-            },
+            onEnd: settle,
         });
-        if (plan.channel === 'lan') {
-            // A computer the phone does not know yet waits for the person there (P3.5, D12).
-            // zh-CN: 手机还不认识的电脑要等用户在手机上确认 (P3.5, D12).
-            setTimeout(() => {
-                if (!answered && !transport.isClosed) {
-                    hint = this.showPairingHint(plan.deviceName || config.host || '?');
-                }
-            }, PAIRING_HINT_DELAY_MS).unref?.();
-        }
         return new vscode.DebugAdapterInlineImplementation(adapter as unknown as vscode.DebugAdapter);
+    }
+
+    /** Q122 B, decision T144. zh-CN: Q122 B, 决策 T144. */
+    private async onPairingKeyEvent(identity: string | undefined, phoneName: string, body: any) {
+        const action = readPairingKeyEvent(body);
+        if (!action || !identity) {
+            logDebug(`[dap] ignored a ${PAIRING_KEY_EVENT} event (${action ? 'no identity' : 'malformed'})`);
+            return;
+        }
+        if (action.action === 'store') {
+            const name = action.deviceName || phoneName;
+            await this.pairingKeys.store(identity, action.key, name);
+            logDebug(`[dap] saved the pairing key of ${name}`);
+            vscode.window.showInformationMessage(t('AutoJs6: {0} remembered this computer; VS Code keeps the pairing key, so the phone will not ask again', name));
+            return;
+        }
+        const name = this.pairingKeys.nameOf(identity) || phoneName;
+        const had = this.pairingKeys.entries().some(e => e.identity === identity);
+        await this.pairingKeys.forget(identity);
+        logDebug(`[dap] removed the pairing key of ${name} at the phone's request`);
+        if (had) {
+            vscode.window.showWarningMessage(t('AutoJs6: {0} no longer knows this computer; the saved pairing key was removed and the phone will ask again', name));
+        }
+    }
+
+    /** For the device integration tests only (`src/itest`). zh-CN: 仅供设备集成测试使用. */
+    async storePairingKeyForTests(deviceId: string, key: string, deviceName: string) {
+        await this.pairingKeys.store(pairingIdentity(deviceId, undefined)!, key, deviceName);
+    }
+
+    /** For the device integration tests only (`src/itest`). zh-CN: 仅供设备集成测试使用. */
+    async hasPairingKeyForTests(deviceId: string): Promise<boolean> {
+        return !!(await this.pairingKeys.get(pairingIdentity(deviceId, undefined)!));
+    }
+
+    private async forgetPairingKey() {
+        const entries = this.pairingKeys.entries();
+        if (entries.length === 0) {
+            vscode.window.showInformationMessage(t('AutoJs6: no debug pairing key is saved'));
+            return;
+        }
+        const picked = await showPick({
+            title: t('Forget the debug pairing key of which phone?'),
+            placeholder: t('That phone will ask on its screen the next time this computer debugs on it over the LAN'),
+            items: entries.map(e => ({ label: e.deviceName, description: t('saved {0}', new Date(e.savedAt).toLocaleString()), entry: e })),
+        });
+        if (!picked || typeof picked !== 'object') {
+            return;
+        }
+        await this.pairingKeys.forget(picked.entry.identity);
+        vscode.window.showInformationMessage(t('AutoJs6: forgot the pairing key of {0}; to remove this computer from the phone as well, revoke it in 3-Probe Debugger', picked.entry.deviceName));
     }
 
     private showPairingHint(deviceName: string): vscode.Disposable {
@@ -686,17 +847,20 @@ export class DebugSupport implements vscode.Disposable {
             address: address.host,
             port: address.port,
             sourceMaps: true,
-            continueOnAttach: false,
+            // The compiled files (TypeScript) exist only on the device, so js-debug cannot learn the breakpoint
+            // locations ahead from local files: it pauses before each script with a source map to place them.
+            // zh-CN: 编译产物 (TypeScript) 只在设备上, js-debug 无法预先从本地文件得知断点位置: 让它在每个带源映射的脚本执行前暂停并放置断点.
+            pauseForSourceMap: true,
+            continueOnAttach: plan.resumeEntryPause === true,
             attachExistingChildren: false,
             restart: false,
         };
-        const entryPath = typeof body.entryUrl === 'string' ? fileUrlToPath(body.entryUrl) : undefined;
-        if (plan.localEntry && entryPath) {
-            const roots = nodeAttachRoots(plan.localEntry, entryPath, typeof body.remoteRoot === 'string' ? body.remoteRoot : undefined);
-            attach.localRoot = roots.localRoot;
-            attach.remoteRoot = roots.remoteRoot;
+        const entryUrl = typeof body.entryUrl === 'string' && body.entryUrl ? body.entryUrl : undefined;
+        if (plan.localEntry && entryUrl) {
+            Object.assign(attach, nodeAttachMapping(plan.localEntry, entryUrl, typeof body.remoteRoot === 'string' ? body.remoteRoot : undefined));
         }
-        logDebug(`attaching js-debug to ${address.host}:${address.port} for ${session.name}`);
+        logDebug(`attaching js-debug to ${address.host}:${address.port} for ${session.name}: entry ${entryUrl ?? '?'}, `
+            + (attach.remoteRoot ? `remoteRoot ${attach.remoteRoot} (event ${body.remoteRoot ?? '-'})` : `the entry name is mapped to ${plan.localEntry ?? '-'}`));
         const started = await vscode.debug.startDebugging(session.workspaceFolder, attach, {
             parentSession: session,
             lifecycleManagedByParent: true,

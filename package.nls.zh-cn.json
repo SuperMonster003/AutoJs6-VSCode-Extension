@@ -69,6 +69,7 @@
     "config.autojs6.save.keepRelativePath.description": "保存/运行文件时携带相对工作区的路径, AutoJs6 6.8.0+ 将按目录结构保存到工作目录 (issue #37).",
     "command.extension.debugCurrentFile.title": "调试脚本",
     "command.extension.selectDebugDevice.title": "选择调试设备",
+    "command.extension.forgetDebugPairingKey.title": "忘记手机的调试配对密钥",
     "debugger.autojs6.label": "AutoJs6",
     "debugger.autojs6.program": "要调试的脚本: 本机文件 (启动时一并下发其文本, 无论是否已保存), 从 AutoJs6 设备文件打开的设备文件 (autojs6fs://), 或设备上的绝对路径.",
     "debugger.autojs6.content": "代替文件运行的脚本文本. 本机文件由扩展自动填写, 一般不必手写.",

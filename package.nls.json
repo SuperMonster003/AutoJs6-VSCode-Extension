@@ -69,6 +69,7 @@
     "config.autojs6.save.keepRelativePath.description": "Keep the workspace-relative path when saving to device.",
     "command.extension.debugCurrentFile.title": "Debug Script",
     "command.extension.selectDebugDevice.title": "Select Device for Debugging",
+    "command.extension.forgetDebugPairingKey.title": "Forget a Phone's Debug Pairing Key",
     "debugger.autojs6.label": "AutoJs6",
     "debugger.autojs6.program": "The script to debug: a file of this computer (its text goes with the launch, saved or not), a device file opened from AutoJs6 Device Files (autojs6fs://), or an absolute path on the device.",
     "debugger.autojs6.content": "Script text to run instead of a file. The extension fills it in for files of this computer; you rarely write it yourself.",

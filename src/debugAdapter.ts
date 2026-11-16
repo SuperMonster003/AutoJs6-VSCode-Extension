@@ -243,6 +243,18 @@ export interface ForwardingOptions {
     log?: (text: string) => void;
     /** Sees every message from 3-Probe Debugger after the rewrite, before VS Code. zh-CN: 在 VS Code 之前看到 3-Probe Debugger 的每条消息 (已换算). */
     observe?: (message: DapMessage) => void;
+    /**
+     * Takes a message from 3-Probe Debugger out of the stream (it never reaches VS Code or other extensions), e.g. one
+     * carrying a pairing key; called before [observe].
+     * zh-CN: 把 3-Probe Debugger 的某条消息从流中取走 (不到达 VS Code 与其他扩展), 例如携带配对密钥的消息; 在 [observe] 之前调用.
+     */
+    consume?: (message: DapMessage) => boolean;
+    /**
+     * Sees every message from VS Code before it is sent and may add arguments, which then never show in the session's
+     * configuration (e.g. a pairing key).
+     * zh-CN: 在发送前看到 VS Code 的每条消息, 可以补充参数, 这些参数不会出现在会话配置里 (例如配对密钥).
+     */
+    beforeSend?: (message: DapMessage) => void;
     /** Called once when the connection is gone. zh-CN: 连接结束时调用一次. */
     onEnd?: (reason: string) => void;
 }
@@ -300,6 +312,13 @@ export class ForwardingDebugAdapter {
         if (message.type === 'event' && message.event === 'terminated') {
             this.terminatedSent = true;
         }
+        try {
+            if (this.options.consume?.(message)) {
+                return;
+            }
+        } catch (e) {
+            this.log(`consume failed: ${(e as Error).message}`);
+        }
         this.options.observe?.(message);
         this.emit(message);
     }
@@ -314,6 +333,11 @@ export class ForwardingDebugAdapter {
             this.options.rewriter?.toAdapter(message);
         } catch (e) {
             this.log(`path rewrite failed: ${(e as Error).message}`);
+        }
+        try {
+            this.options.beforeSend?.(message);
+        } catch (e) {
+            this.log(`beforeSend failed: ${(e as Error).message}`);
         }
         this.log(`>> ${describeDapMessage(message)}`);
         try {

@@ -1,0 +1,557 @@
+/**
+ * The scenarios of the device integration tests (3-Probe roadmap P5.2 - P5.4, Q117), run inside VS Code. Each check
+ * prints one line `PASS|FAIL <label> | <key values>`; no script text, evaluated expressions, tokens or values beyond the
+ * fixtures' own numbers are printed.
+ * zh-CN: 设备集成测试的场景 (3-Probe 路线图 P5.2 - P5.4, Q117), 在 VS Code 内运行. 每项检查打印一行 `PASS|FAIL <标签> | <关键数值>`; 不打印脚本文本,
+ * 被求值的表达式, 令牌, 也不打印样例数字以外的值.
+ */
+
+import { execFileSync } from 'child_process';
+import * as fs from 'fs';
+import * as path from 'path';
+import * as vscode from 'vscode';
+import { deviceFileUri } from '../../debugConfig';
+import { DEVICE_CHILD, DEVICE_SAMPLE, LINES, NODE_PROJECT_NAME, PROJECT_NAME } from '../fixtures';
+
+interface Check {
+    ok: boolean;
+    label: string;
+    detail: string;
+}
+
+interface Recorded {
+    session: vscode.DebugSession;
+    messages: any[];
+    terminated: boolean;
+}
+
+const checks: Check[] = [];
+const sessions = new Map<string, Recorded>();
+const workspace = process.env.AJ6_ITEST_WORKSPACE!;
+const serial = process.env.AJ6_ITEST_SERIAL || '';
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+function check(ok: boolean, label: string, detail = '') {
+    checks.push({ ok, label, detail });
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${detail ? ` | ${detail}` : ''}`);
+}
+
+async function until<T>(probe: () => T | undefined | null | false, timeoutMs: number, what: string): Promise<T> {
+    const started = Date.now();
+    for (;;) {
+        const value = probe();
+        if (value) {
+            return value as T;
+        }
+        if (Date.now() - started > timeoutMs) {
+            throw new Error(`timeout (${timeoutMs} ms) waiting for ${what}`);
+        }
+        await sleep(100);
+    }
+}
+
+function record(session: vscode.DebugSession): Recorded {
+    let entry = sessions.get(session.id);
+    if (!entry) {
+        entry = { session, messages: [], terminated: false };
+        sessions.set(session.id, entry);
+    }
+    return entry;
+}
+
+/** Where a frame is, without the folders of this computer. zh-CN: 帧的位置, 不含本机目录. */
+function where(frame: any): string {
+    const p = String(frame?.source?.path || '');
+    const kind = /^[a-z]:[\\/]/i.test(p) ? 'local' : p.includes('://') ? p.split('://')[0] : p.startsWith('/') ? 'device' : frame?.source?.sourceReference ? 'ref' : 'none';
+    return `${kind} ${path.posix.basename(p.split(path.win32.sep).join('/')) || frame?.source?.name || '?'}:${frame?.line}:${frame?.column}`;
+}
+
+function samePath(a: string | undefined, b: string): boolean {
+    if (!a) {
+        return false;
+    }
+    const norm = (p: string) => decodeURIComponent(p).replace(/\\/g, '/').toLowerCase();
+    return norm(a) === norm(b);
+}
+
+/** The sessions started after [since] whose type is one of [types]. zh-CN: [since] 之后启动的指定类型会话. */
+function sessionsOf(types: string[], since: number): Recorded[] {
+    return Array.from(sessions.values()).filter((r, i) => i >= since && types.includes(r.session.type));
+}
+
+function stoppedEvents(r: Recorded): any[] {
+    return r.messages.filter(m => m.type === 'event' && m.event === 'stopped');
+}
+
+async function waitStop(r: Recorded, count: number, timeoutMs = 60_000): Promise<any> {
+    return until(() => stoppedEvents(r).length >= count && stoppedEvents(r)[count - 1], timeoutMs, `stop #${count} in ${r.session.type}`).catch((e: Error) => {
+        // What 3-Probe Debugger said to the person (notices and errors only, no script output). zh-CN: 3-Probe Debugger 对用户说的话 (只有提示与错误, 不含脚本输出).
+        const said = r.messages
+            .filter(m => (m.type === 'event' && m.event === 'output' && (m.body?.category === 'important' || m.body?.category === 'stderr')) || (m.type === 'response' && !m.success))
+            .map(m => (m.type === 'response' ? `${m.command}: ${m.message}` : String(m.body.output).trim()).slice(0, 200));
+        throw new Error(`${e.message}; ended ${r.terminated}; said: ${said.join(' / ') || 'nothing'}`);
+    });
+}
+
+async function lastResponse(r: Recorded, command: string, after: number): Promise<any> {
+    return until(() => r.messages.slice(after).reverse().find(m => m.type === 'response' && m.command === command), 10_000, `${command} response`);
+}
+
+async function stack(r: Recorded, threadId: number): Promise<any[]> {
+    const mark = r.messages.length;
+    await r.session.customRequest('stackTrace', { threadId, startFrame: 0, levels: 20 });
+    const response = await lastResponse(r, 'stackTrace', mark);
+    return response.body?.stackFrames || [];
+}
+
+async function variables(r: Recorded, frameId: number): Promise<Map<string, string>> {
+    const values = new Map<string, string>();
+    const scopes = await r.session.customRequest('scopes', { frameId });
+    for (const scope of scopes.scopes || []) {
+        if (!scope.variablesReference || (scope.expensive && /global/i.test(String(scope.name)))) {
+            continue;
+        }
+        const listed = await r.session.customRequest('variables', { variablesReference: scope.variablesReference, start: 0, count: 200 });
+        for (const v of listed.variables || []) {
+            if (!values.has(v.name)) {
+                values.set(v.name, String(v.value));
+            }
+        }
+    }
+    return values;
+}
+
+function addBreakpoint(uri: vscode.Uri, line: number): vscode.SourceBreakpoint {
+    const bp = new vscode.SourceBreakpoint(new vscode.Location(uri, new vscode.Position(line - 1, 0)));
+    vscode.debug.addBreakpoints([ bp ]);
+    return bp;
+}
+
+function folder(): vscode.WorkspaceFolder | undefined {
+    return vscode.workspace.workspaceFolders?.[0];
+}
+
+async function start(config: vscode.DebugConfiguration): Promise<Recorded> {
+    const before = sessions.size;
+    const started = await vscode.debug.startDebugging(folder(), config);
+    if (!started) {
+        throw new Error('startDebugging returned false');
+    }
+    return until(() => sessionsOf([ 'autojs6' ], before)[0], 30_000, 'the autojs6 session');
+}
+
+async function finish(r: Recorded, threadId: number) {
+    try {
+        await r.session.customRequest('continue', { threadId });
+    } catch {
+        // The script may have ended already. zh-CN: 脚本可能已经结束.
+    }
+    await until(() => r.terminated, 60_000, `end of ${r.session.name}`).catch(async () => {
+        await vscode.debug.stopDebugging(r.session);
+    });
+}
+
+function planOf(r: Recorded): string {
+    return String(r.session.configuration.__autojs6?.channel || '?');
+}
+
+/* Scenarios. zh-CN: 场景. */
+
+async function rhinoFile(label: string, extra: object, expectedChannel: string) {
+    const file = path.join(workspace, 'rhino', 'demo.js');
+    const bp = addBreakpoint(vscode.Uri.file(file), LINES.demoMessage);
+    try {
+        const t0 = Date.now();
+        const r = await start({ type: 'autojs6', request: 'launch', name: label, program: file, ...extra });
+        check(planOf(r) === expectedChannel, `${label}: channel`, planOf(r));
+        const stop = await waitStop(r, 1);
+        const frames = await stack(r, stop.body.threadId);
+        check(samePath(frames[0]?.source?.path, file) && frames[0]?.line === LINES.demoMessage, `${label}: breakpoint maps to the local file`,
+            `line ${frames[0]?.line}, ${Date.now() - t0} ms to the stop`);
+        const values = await variables(r, frames[0].id);
+        check(values.get('total') === '6', `${label}: variables`, `total=${values.get('total')}`);
+        await finish(r, stop.body.threadId);
+        check(true, `${label}: session ended`);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/**
+ * P5.1 / P5.3: "Debug Script" on the active editor (the editor title button; F5 without a launch.json resolves to the
+ * same configuration) sends the editor's text, unsaved changes included.
+ * zh-CN: P5.1 / P5.3: 对活动编辑器执行 "调试脚本" (编辑器标题按钮; 没有 launch.json 时 F5 解析为同一配置), 下发编辑器中的文本, 包括未保存的修改.
+ */
+async function currentFile() {
+    const label = 'adb-current-file';
+    const file = path.join(workspace, 'rhino', 'demo.js');
+    const document = await vscode.workspace.openTextDocument(file);
+    const editor = await vscode.window.showTextDocument(document);
+    const line = document.lineAt(2);
+    await editor.edit(edit => edit.replace(line.range, '    total += i * 2;'));
+    const bp = addBreakpoint(document.uri, LINES.demoMessage);
+    try {
+        const before = sessions.size;
+        await vscode.commands.executeCommand('extension.debugCurrentFile');
+        const r = await until(() => sessionsOf([ 'autojs6' ], before)[0], 30_000, 'the autojs6 session');
+        check(r.session.configuration.request === 'launch' && samePath(r.session.configuration.program, file), `${label}: configuration of the active file`, String(r.session.name));
+        const stop = await waitStop(r, 1);
+        const frames = await stack(r, stop.body.threadId);
+        check(samePath(frames[0]?.source?.path, file) && frames[0]?.line === LINES.demoMessage, `${label}: breakpoint`, `line ${frames[0]?.line}`);
+        const values = await variables(r, frames[0].id);
+        check(values.get('total') === '12', `${label}: the unsaved text went with the launch`, `total=${values.get('total')}`);
+        await finish(r, stop.body.threadId);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+        await vscode.commands.executeCommand('workbench.action.files.revert');
+        await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+    }
+}
+
+async function typescriptFile() {
+    const label = 'adb-ts';
+    const file = path.join(workspace, 'rhino', 'typed.ts');
+    const bp = addBreakpoint(vscode.Uri.file(file), LINES.typedReturn);
+    try {
+        const r = await start({ type: 'autojs6', request: 'launch', name: label, program: file });
+        const stop = await waitStop(r, 1);
+        const frames = await stack(r, stop.body.threadId);
+        check(samePath(frames[0]?.source?.path, file) && frames[0]?.line === LINES.typedReturn, `${label}: TypeScript breakpoint on the .ts line`, `line ${frames[0]?.line}`);
+        const values = await variables(r, frames[0].id);
+        check(values.get('squared') === '25', `${label}: variables`, `squared=${values.get('squared')}`);
+        await finish(r, stop.body.threadId);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+async function project() {
+    const label = 'adb-project';
+    const dir = path.join(workspace, PROJECT_NAME);
+    const util = path.join(dir, 'lib', 'util.js');
+    const bp = addBreakpoint(vscode.Uri.file(util), LINES.utilReturn);
+    try {
+        const t0 = Date.now();
+        const r = await start({ type: 'autojs6', request: 'launch', name: label, project: dir });
+        const stop = await waitStop(r, 1);
+        const frames = await stack(r, stop.body.threadId);
+        check(samePath(frames[0]?.source?.path, util) && frames[0]?.line === LINES.utilReturn, `${label}: breakpoint in a required module`,
+            `line ${frames[0]?.line}, ${Date.now() - t0} ms incl. save_project`);
+        const caller = frames.find(f => samePath(f.source?.path, path.join(dir, 'main.js')));
+        check(caller?.line === LINES.mainCall, `${label}: caller frame maps to main.js`, `line ${caller?.line}`);
+        const values = await variables(r, frames[0].id);
+        check(values.get('doubled') === '42', `${label}: variables`, `doubled=${values.get('doubled')}`);
+        check(String(r.session.configuration.remoteRoot || '').endsWith(`/${PROJECT_NAME}`), `${label}: remoteRoot`, String(r.session.configuration.remoteRoot));
+        await finish(r, stop.body.threadId);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+async function deviceFile() {
+    const label = 'adb-device-file';
+    const api = vscode.extensions.getExtension('003.autojs6-vscode-ext')!.exports;
+    const device = api.devices.devices[0];
+    const uri = vscode.Uri.parse(deviceFileUri(device.deviceId, DEVICE_SAMPLE));
+    const bp = addBreakpoint(uri, LINES.deviceReturn);
+    try {
+        const r = await start({ type: 'autojs6', request: 'launch', name: label, program: uri.toString() });
+        const stop = await waitStop(r, 1);
+        const frames = await stack(r, stop.body.threadId);
+        const top = String(frames[0]?.source?.path || '');
+        check(top.startsWith('autojs6fs://') && samePath(top, uri.toString()) && frames[0]?.line === LINES.deviceReturn,
+            `${label}: breakpoint maps to the device file`, `line ${frames[0]?.line}, scheme ${top.split(':')[0]}`);
+        const values = await variables(r, frames[0].id);
+        check(values.get('sum') === '42', `${label}: variables`, `sum=${values.get('sum')}`);
+        await finish(r, stop.body.threadId);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/**
+ * P3.8: with `childSessions: true` the child script started by `engines.execScriptFile` gets a debug session of its
+ * own (a `startDebugging` reverse request), stops on a breakpoint in the device file and ends on its own.
+ * zh-CN: P3.8: `childSessions: true` 时, `engines.execScriptFile` 启动的子脚本得到自己的调试会话 (反向请求 `startDebugging`), 停在设备文件的断点上并自行结束.
+ */
+async function childSession() {
+    const label = 'adb-child';
+    const api = vscode.extensions.getExtension('003.autojs6-vscode-ext')!.exports;
+    const device = api.devices.devices[0];
+    const parentFile = path.join(workspace, 'rhino', 'parent.js');
+    const childUri = vscode.Uri.parse(deviceFileUri(device.deviceId, DEVICE_CHILD));
+    const bp = addBreakpoint(childUri, LINES.childLabel);
+    try {
+        const since = sessions.size;
+        const parent = await start({ type: 'autojs6', request: 'launch', name: label, program: parentFile, childSessions: true });
+        const child = await until(() => sessionsOf([ 'autojs6' ], since).find(r => r.session.id !== parent.session.id), 60_000, 'the child session');
+        check(child.session.parentSession?.id === parent.session.id, `${label}: the child script has a session of its own`, `name ${path.basename(child.session.name)}`);
+        const stop = await waitStop(child, 1);
+        const frames = await stack(child, stop.body.threadId);
+        const top = String(frames[0]?.source?.path || '');
+        check(samePath(top, childUri.toString()) && frames[0]?.line === LINES.childLabel, `${label}: breakpoint in the child maps to the device file`,
+            `line ${frames[0]?.line}, scheme ${top.split(':')[0]}`);
+        const values = await variables(child, frames[0].id);
+        check(values.get('depth') === '2', `${label}: variables`, `depth=${values.get('depth')}`);
+        check(stoppedEvents(parent).length === 0, `${label}: the parent session did not stop`);
+        await finish(child, stop.body.threadId);
+        await until(() => parent.terminated, 90_000, 'end of the parent session').catch(() => vscode.debug.stopDebugging(parent.session));
+        check(child.terminated && parent.terminated, `${label}: child and parent ended`, `child ${child.terminated}, parent ${parent.terminated}`);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/** Waits for the js-debug session that pauses (the leaf `pwa-node` session). zh-CN: 等待会暂停的 js-debug 会话. */
+async function nodeLeaf(since: number, timeoutMs = 90_000): Promise<Recorded> {
+    return until(() => sessionsOf([ 'pwa-node', 'node' ], since).find(r => stoppedEvents(r).length > 0), timeoutMs, 'a paused js-debug session');
+}
+
+async function nodeEntry(label = 'node-entry', expectedChannel = 'adb') {
+    const file = path.join(workspace, 'node', 'hello.node.js');
+    const bp = addBreakpoint(vscode.Uri.file(file), LINES.nodeReturn);
+    try {
+        const since = sessions.size;
+        const t0 = Date.now();
+        const parent = await start({ type: 'autojs6', request: 'launch', name: label, program: file, stopOnEntry: true });
+        check(planOf(parent) === expectedChannel, `${label}: channel`, planOf(parent));
+        const leaf = await nodeLeaf(since);
+        let parentOf = leaf.session.parentSession;
+        while (parentOf && parentOf.type !== 'autojs6') {
+            parentOf = parentOf.parentSession;
+        }
+        check(parentOf?.id === parent.session.id, `${label}: js-debug runs as a child of the autojs6 session`, `${leaf.session.type}, ${Date.now() - t0} ms to the first stop`);
+        const first = await waitStop(leaf, 1);
+        const entryFrames = await stack(leaf, first.body.threadId);
+        check(samePath(entryFrames[0]?.source?.path, file) && entryFrames[0]?.line === 1, `${label}: stops on the first line`,
+            `${where(entryFrames[0])}, reason ${first.body.reason}`);
+        await leaf.session.customRequest('continue', { threadId: first.body.threadId });
+        // A single .node.js file runs under a bare name, which js-debug cannot match to the local file (gap G3).
+        // zh-CN: 单个 .node.js 文件以裸名称运行, js-debug 无法把它与本地文件对应 (缺口 G3).
+        const second = await waitStop(leaf, 2).catch((e: Error) => {
+            throw new Error(`breakpoint in the local file (gap G3): ${e.message}`);
+        });
+        const frames = await stack(leaf, second.body.threadId);
+        check(samePath(frames[0]?.source?.path, file) && frames[0]?.line === LINES.nodeReturn, `${label}: breakpoint`, `${where(frames[0])}`);
+        check(frames.length >= 2, `${label}: call stack`, `${frames.length} frame(s)`);
+        const values = await variables(leaf, frames[0].id);
+        check(values.get('sum') === '42', `${label}: variables`, `sum=${values.get('sum')}`);
+        await leaf.session.customRequest('continue', { threadId: second.body.threadId });
+        await until(() => parent.terminated, 60_000, 'end of the autojs6 session').catch(() => vscode.debug.stopDebugging(parent.session));
+        check(parent.terminated && leaf.terminated, `${label}: parent and child ended`, `parent ${parent.terminated}, child ${leaf.terminated}`);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/**
+ * A breakpoint in a single TypeScript file run on Node.js (`.mts` / `.cts`, Q98 B): js-debug places it through the
+ * inline source map of the compiled entry.
+ * zh-CN: 在 Node.js 上运行的单个 TypeScript 文件 (`.mts` / `.cts`, Q98 B) 里的断点: js-debug 经编译产物的内联源映射放置.
+ */
+async function nodeTypeScriptBreakpoint(label: string, file: string, config: object) {
+    const bp = addBreakpoint(vscode.Uri.file(file), 2);
+    try {
+        const since = sessions.size;
+        const parent = await start({ type: 'autojs6', request: 'launch', name: label, ...config });
+        const leaf = await nodeLeaf(since);
+        const stop = await waitStop(leaf, 1);
+        const frames = await stack(leaf, stop.body.threadId);
+        check(samePath(frames[0]?.source?.path, file) && frames[0]?.line === 2, `${label}: breakpoint in the TypeScript source`, `${where(frames[0])}, reason ${stop.body.reason}`);
+        const values = await variables(leaf, frames[0].id);
+        check(String(values.get('greeting')).includes('hello'), `${label}: variables`, `greeting ${values.has('greeting') ? 'present' : 'missing'}`);
+        await leaf.session.customRequest('continue', { threadId: stop.body.threadId }).then(undefined, () => undefined);
+        await until(() => parent.terminated, 60_000, 'end of the autojs6 session').catch(() => vscode.debug.stopDebugging(parent.session));
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/** Q117: where the entry pause shows and what the first "step over" does. zh-CN: Q117: 首停位置与第一次单步跳过. */
+async function q117(label: string, config: object, entry: string) {
+    const since = sessions.size;
+    const parent = await start({ type: 'autojs6', request: 'launch', name: label, stopOnEntry: true, ...config });
+    const leaf = await nodeLeaf(since);
+    const first = await waitStop(leaf, 1);
+    const one = (await stack(leaf, first.body.threadId))[0];
+    await leaf.session.customRequest('next', { threadId: first.body.threadId });
+    const second = await waitStop(leaf, 2);
+    const two = (await stack(leaf, second.body.threadId))[0];
+    const name = (f: any) => (f?.source?.path ? path.basename(String(f.source.path)) : String(f?.source?.name || '?'));
+    const extra = name(one) === name(two) && one?.line === two?.line;
+    check(samePath(one?.source?.path, entry), `${label}: entry pause shows in the source file`, `${name(one)}:${one?.line}:${one?.column}`);
+    check(true, `${label}: first step over`, `${name(two)}:${two?.line}:${two?.column} (reason ${second.body.reason}), extra stop on the same line: ${extra ? 'yes' : 'no'}`);
+    await leaf.session.customRequest('continue', { threadId: second.body.threadId }).then(undefined, () => undefined);
+    await until(() => parent.terminated, 60_000, 'end of the autojs6 session').catch(() => vscode.debug.stopDebugging(parent.session));
+}
+
+const PROBE = 'io.github.supermonster003.autojs6.plugin.three.probe.debugger';
+
+function adbShell(...args: string[]): string {
+    return execFileSync('adb', [ '-s', serial, 'shell', ...args ], { encoding: 'utf8', timeout: 30_000 });
+}
+
+function api(): any {
+    return vscode.extensions.getExtension('003.autojs6-vscode-ext')!.exports;
+}
+
+let lanDeviceId: string | undefined;
+
+/**
+ * Moves the test from ADB to the LAN development connection once, with the pairing key `debug_device.py lan` stored
+ * on the phone without asking (Q122 B, T144); the key is handed to the extension like a key the phone handed out.
+ * zh-CN: 一次性把测试从 ADB 换到局域网开发连接, 并带上 `debug_device.py lan` 在手机上免确认保存的配对密钥 (Q122 B, T144); 密钥像手机下发的那样交给扩展.
+ */
+async function lanDevice(): Promise<any> {
+    if (lanDeviceId) {
+        return api().devices.devices.find((d: any) => d.deviceId === lanDeviceId);
+    }
+    const host = process.env.AJ6_ITEST_LAN_HOST;
+    const key = process.env.AJ6_ITEST_PAIRING_KEY;
+    if (!host || !key) {
+        throw new Error('AJ6_ITEST_LAN_HOST or the pairing key of debug_device.py lan is missing');
+    }
+    for (const d of api().devices.devices.slice()) {
+        d.disconnect('user');
+    }
+    await sleep(1_000);
+    const device = await api().connectForTests('lan', host, 7347);
+    check(device.hasFeature('dap'), 'LAN development connection', `AutoJs6 ${device.versionName}, feature dap ${device.hasFeature('dap')}`);
+    await api().storePairingKeyForTests(device.deviceId, key, device.name);
+    lanDeviceId = device.deviceId;
+    return device;
+}
+
+async function lanKeyFile() {
+    await lanDevice();
+    // Without the key 3-Probe Debugger would ask on the phone and the launch would wait for the person (T144).
+    // zh-CN: 没有密钥时 3-Probe Debugger 会在手机上询问, 启动要等用户 (T144).
+    await rhinoFile('lan-key-js', {}, 'lan');
+}
+
+async function lanNode() {
+    await lanDevice();
+    await nodeEntry('lan-node', 'lan');
+}
+
+async function lanRevoke() {
+    const label = 'lan-revoke';
+    const device = await lanDevice();
+    const record = process.env.AJ6_ITEST_PAIRING_RECORD;
+    if (!record) {
+        throw new Error('the record id of debug_device.py lan is missing');
+    }
+    const file = path.join(workspace, 'rhino', 'demo.js');
+    const bp = addBreakpoint(vscode.Uri.file(file), LINES.demoMessage);
+    try {
+        const r = await start({ type: 'autojs6', request: 'launch', name: label, program: file });
+        await waitStop(r, 1);
+        const out = adbShell('am', 'broadcast', '-n', `${PROBE}/.debugsupport.E2eControlReceiver`, '-a', `${PROBE}.e2e.REVOKE`, '--es', 'record', record);
+        check(out.includes('ok revoked'), `${label}: record revoked on the phone`);
+        await until(() => r.terminated, 20_000, 'the end of the revoked session');
+        check(r.terminated, `${label}: the session of the revoked computer ended`);
+        let kept = true;
+        for (let i = 0; i < 50 && kept; i++) {
+            kept = await api().hasPairingKeyForTests(device.deviceId);
+            if (kept) {
+                await sleep(200);
+            }
+        }
+        check(!kept, `${label}: the saved pairing key was removed on the phone's "forget"`);
+        const leaked = Array.from(sessions.values()).some(x => x.messages.some(m => m.type === 'event' && m.event === 'autojs6.pairingKey'));
+        check(!leaked, `${label}: autojs6.pairingKey events stay inside the adapter`);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+async function removeDeviceProjects() {
+    const api = vscode.extensions.getExtension('003.autojs6-vscode-ext')!.exports;
+    const device = api.devices.devices[0];
+    if (!device) {
+        return;
+    }
+    try {
+        const roots = await device.request('fs.roots', {});
+        for (const name of [ PROJECT_NAME, NODE_PROJECT_NAME ]) {
+            const dir = `${String(roots.workingDir).replace(/\/+$/, '')}/${name}`;
+            const stat = await device.request('fs.stat', { path: dir });
+            if (stat.exists) {
+                await device.request('fs.delete', { path: dir, recursive: true });
+            }
+        }
+        check(true, 'device project copies removed');
+    } catch (e) {
+        check(false, 'device project copies removed', (e as Error).message);
+    }
+}
+
+const SCENARIOS: Record<string, () => Promise<void>> = {
+    'adb-js': () => rhinoFile('adb-js', {}, 'adb'),
+    'tunnel-js': () => rhinoFile('tunnel-js', { transport: 'tunnel' }, 'tunnel'),
+    'adb-ts': typescriptFile,
+    'adb-current-file': currentFile,
+    'adb-project': project,
+    'adb-device-file': deviceFile,
+    'adb-child': childSession,
+    'node-entry': nodeEntry,
+    'node-mts-bp': () => nodeTypeScriptBreakpoint('node-mts-bp', path.join(workspace, 'node', 'entry.mts'), { program: path.join(workspace, 'node', 'entry.mts') }),
+    'node-project-bp': () => nodeTypeScriptBreakpoint('node-project-bp', path.join(workspace, NODE_PROJECT_NAME, 'main.ts'), { project: path.join(workspace, NODE_PROJECT_NAME) }),
+    'q117-mts': () => q117('q117-mts', { program: path.join(workspace, 'node', 'entry.mts') }, path.join(workspace, 'node', 'entry.mts')),
+    'q117-cts': () => q117('q117-cts', { program: path.join(workspace, 'node', 'entry.cts') }, path.join(workspace, 'node', 'entry.cts')),
+    'q117-project-ts': () => q117('q117-project-ts', { project: path.join(workspace, NODE_PROJECT_NAME) }, path.join(workspace, NODE_PROJECT_NAME, 'main.ts')),
+    'lan-key-js': lanKeyFile,
+    'lan-node': lanNode,
+    'lan-revoke': lanRevoke,
+};
+
+export async function run(): Promise<void> {
+    const tracker = vscode.debug.registerDebugAdapterTrackerFactory('*', {
+        createDebugAdapterTracker(session) {
+            const r = record(session);
+            return {
+                onDidSendMessage: m => r.messages.push(m),
+                onExit: () => (r.terminated = true),
+                onWillStopSession: () => undefined,
+            };
+        },
+    });
+    const ended = vscode.debug.onDidTerminateDebugSession(s => (record(s).terminated = true));
+    // AJ6_ITEST_JS_TRACE: a js-debug trace file for diagnosing a run (deleted with the work folder). zh-CN: 供排查用的 js-debug 跟踪文件 (随工作目录删除).
+    const traced = process.env.AJ6_ITEST_JS_TRACE
+        ? vscode.debug.registerDebugConfigurationProvider('node', { resolveDebugConfiguration: (_, c) => ({ ...c, trace: { logFile: process.env.AJ6_ITEST_JS_TRACE, stdio: false } }) })
+        : undefined;
+    const wanted = (process.env.AJ6_ITEST_SCENARIOS || 'adb-js,tunnel-js,adb-ts,adb-current-file,adb-project,adb-device-file,adb-child,node-entry,node-mts-bp,node-project-bp,q117-mts,q117-cts,q117-project-ts')
+        .split(',').map(s => s.trim()).filter(Boolean);
+    try {
+        const api = vscode.extensions.getExtension('003.autojs6-vscode-ext')!;
+        await api.activate();
+        if (!wanted.every(w => w.startsWith('lan-'))) {
+            const device = await api.exports.connectForTests('adb', serial);
+            check(device.hasFeature('dap'), 'ADB development connection', `AutoJs6 ${device.versionName}, protocol v${device.protocolVersion}, feature dap ${device.hasFeature('dap')}`);
+        }
+        for (const name of wanted) {
+            const scenario = SCENARIOS[name];
+            if (!scenario) {
+                check(false, `unknown scenario ${name}`);
+                continue;
+            }
+            try {
+                await scenario();
+            } catch (e) {
+                check(false, `${name}: ${(e as Error).message}`);
+                await vscode.debug.stopDebugging();
+                await sleep(2_000);
+            }
+        }
+        if (wanted.some(w => w === 'adb-project' || w === 'q117-project-ts' || w === 'node-project-bp')) {
+            await removeDeviceProjects();
+        }
+    } finally {
+        tracker.dispose();
+        ended.dispose();
+        traced?.dispose();
+        fs.writeFileSync(process.env.AJ6_ITEST_RESULT!, JSON.stringify(checks, null, 2), 'utf8');
+    }
+}

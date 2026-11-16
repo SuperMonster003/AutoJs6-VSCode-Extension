@@ -166,6 +166,7 @@ export class Extension implements vscode.Disposable, PairingHandler {
     private readonly httpServer: CommandHttpServer;
     private readonly statusBar: vscode.StatusBarItem;
     private readonly disposables: vscode.Disposable[] = [];
+    readonly debug: DebugSupport;
     private lastActiveEditor: TextEditor | undefined;
     private project: Project | null = null;
     private readonly adbForwards = new Map<string, number[]>();
@@ -192,14 +193,15 @@ export class Extension implements vscode.Disposable, PairingHandler {
         this.restoreConnections();
 
         // Remote debugging with 3-Probe Debugger (roadmap P5 of 3-Probe Debugger). zh-CN: 用 3-Probe Debugger 远程调试.
-        this.disposables.push(new DebugSupport(context, {
+        this.debug = new DebugSupport(context, {
             devices: this.devices,
             adb: this.adb,
             projectFilter: (localDir: string) => {
                 this.prepareProject(localDir);
                 return this.project?.fileFilter ?? null;
             },
-        }));
+        });
+        this.disposables.push(this.debug);
     }
 
     /* Lifecycle. zh-CN: 生命周期. */
@@ -919,6 +921,15 @@ export class Extension implements vscode.Disposable, PairingHandler {
         };
     }
 
+    /**
+     * Connects without the pickers, for the device integration tests (`src/itest`, roadmap P5 of 3-Probe Debugger).
+     * zh-CN: 不经选择器直接连接, 供设备集成测试使用 (`src/itest`, 3-Probe Debugger 路线图 P5).
+     */
+    connectForTests(kind: 'adb' | 'lan', serialOrHost: string, port?: number): Promise<Device> {
+        const target = kind === 'adb' ? this.createAdbTarget(serialOrHost, serialOrHost) : this.createLanTarget(serialOrHost, port || Settings.clientPort);
+        return this.devices.connectTo(target);
+    }
+
     private async connectByAdb() {
         let devices: AdbDeviceInfo[];
         try {
@@ -1289,6 +1300,18 @@ export function activate(context: vscode.ExtensionContext) {
     extension = new Extension(context);
     context.subscriptions.push(extension);
     logDebug(`extension "${EXTENSION_NAME}" is now active`);
+    // Only inside the device integration tests (`src/itest`, whose runner sets AJ6_ITEST_RESULT), never for other
+    // extensions of a normal VS Code. zh-CN: 只在设备集成测试中提供 (其运行器设置 AJ6_ITEST_RESULT), 普通 VS Code 里的其他扩展拿不到.
+    if (!process.env.AJ6_ITEST_RESULT) {
+        return undefined;
+    }
+    const active = extension;
+    return {
+        devices: active.devices,
+        connectForTests: (kind: 'adb' | 'lan', serialOrHost: string, port?: number) => active.connectForTests(kind, serialOrHost, port),
+        storePairingKeyForTests: (deviceId: string, key: string, deviceName: string) => active.debug.storePairingKeyForTests(deviceId, key, deviceName),
+        hasPairingKeyForTests: (deviceId: string) => active.debug.hasPairingKeyForTests(deviceId),
+    };
 }
 
 // noinspection JSUnusedGlobalSymbols

@@ -11,6 +11,7 @@ import {
     deviceFileUri,
     fileUrlToPath,
     launchSourceOf,
+    nodeAttachMapping,
     nodeAttachRoots,
     parseDeviceFileUri,
     posixRelativeInside,
@@ -18,6 +19,7 @@ import {
     validateConfiguration,
 } from '../debugConfig';
 import { devicePathRewriter, forEachSource } from '../debugPaths';
+import { addPairingArguments, pairingIdentity, pairingSecretName, readPairingKeyEvent, removePairingEntry, upsertPairingEntry } from '../debugPairing';
 import { connectTcp, ForwardingDebugAdapter, TcpTransport, TunnelLink, TunnelTransport, tunnelCloseText } from '../debugAdapter';
 
 /*
@@ -426,4 +428,70 @@ test('a dropped development connection ends the tunnel session', async () => {
     adapter.handleMessage({ seq: 2, type: 'request', command: 'disconnect' });
     assert.equal(out[out.length - 1].command, 'disconnect');
     assert.equal(out[out.length - 1].success, true);
+});
+
+test('pairing keys: identity, events and launch arguments (Q122 B, T144)', () => {
+    assert.equal(pairingIdentity('abc', '192.168.1.5'), 'device:abc');
+    assert.equal(pairingIdentity(undefined, 'Phone.LAN'), 'address:phone.lan');
+    assert.equal(pairingIdentity(undefined, undefined), undefined);
+    assert.equal(pairingSecretName('device:abc'), 'autojs6.debug.pairingKey/device:abc');
+    const key = 'ab'.repeat(32);
+    assert.deepEqual(readPairingKeyEvent({ action: 'store', key, argument: 'pairingKey', deviceName: 'Redmi 22120RN86C' }), { action: 'store', key, deviceName: 'Redmi 22120RN86C' });
+    assert.deepEqual(readPairingKeyEvent({ action: 'forget' }), { action: 'forget' });
+    assert.equal(readPairingKeyEvent({ action: 'store', key: 'not hex' }), null);
+    assert.equal(readPairingKeyEvent({ action: 'store' }), null);
+    assert.equal(readPairingKeyEvent(null), null);
+    // launch / attach carry savesPairingKey always, the key only when there is one and no token or own key.
+    const launch: any = { seq: 3, type: 'request', command: 'launch', arguments: { program: '/a.js' } };
+    assert.equal(addPairingArguments(launch, key), true);
+    assert.deepEqual(launch.arguments, { program: '/a.js', savesPairingKey: true, pairingKey: key });
+    const attach: any = { seq: 3, type: 'request', command: 'attach' };
+    assert.equal(addPairingArguments(attach, undefined), false);
+    assert.deepEqual(attach.arguments, { savesPairingKey: true });
+    const token: any = { seq: 3, type: 'request', command: 'launch', arguments: { token: 't' } };
+    assert.equal(addPairingArguments(token, key), false);
+    assert.equal(token.arguments.pairingKey, undefined);
+    const own: any = { seq: 3, type: 'request', command: 'attach', arguments: { pairingKey: 'cd'.repeat(32) } };
+    assert.equal(addPairingArguments(own, key), false);
+    assert.equal(own.arguments.pairingKey, 'cd'.repeat(32));
+    const other: any = { seq: 4, type: 'request', command: 'threads' };
+    assert.equal(addPairingArguments(other, key), false);
+    assert.equal(other.arguments, undefined);
+    let entries = upsertPairingEntry([], { identity: 'device:a', deviceName: 'A', savedAt: 1 });
+    entries = upsertPairingEntry(entries, { identity: 'device:b', deviceName: 'B', savedAt: 2 });
+    entries = upsertPairingEntry(entries, { identity: 'device:a', deviceName: 'A2', savedAt: 3 });
+    assert.deepEqual(entries.map(e => e.deviceName), [ 'A2', 'B' ]);
+    assert.deepEqual(removePairingEntry(entries, 'device:a').map(e => e.identity), [ 'device:b' ]);
+});
+
+test('the adapter can add arguments before sending and keep a message from VS Code', async () => {
+    const link = new FakeTunnelLink();
+    const transport = new TunnelTransport(link, 'tunnel test');
+    const seen: any[] = [];
+    const adapter = new ForwardingDebugAdapter(transport, {
+        beforeSend: m => addPairingArguments(m, 'ef'.repeat(32)),
+        consume: m => m.type === 'event' && m.event === 'autojs6.pairingKey',
+        observe: m => seen.push(m),
+    });
+    const out: any[] = [];
+    adapter.onDidSendMessage(m => out.push(m));
+    transport.start();
+    adapter.handleMessage({ seq: 2, type: 'request', command: 'launch', arguments: { program: '/a.js' } });
+    const sent = JSON.parse(link.sent[1].payload!);
+    assert.equal(sent.arguments.pairingKey, 'ef'.repeat(32));
+    assert.equal(sent.arguments.savesPairingKey, true);
+    link.emit('dap', { kind: 'message', payload: JSON.stringify({ seq: 5, type: 'event', event: 'autojs6.pairingKey', body: { action: 'store', key: '12'.repeat(32) } }) });
+    link.emit('dap', { kind: 'message', payload: JSON.stringify({ seq: 6, type: 'response', request_seq: 2, command: 'launch', success: true }) });
+    assert.deepEqual(out.map(m => m.type), [ 'response' ]);
+    assert.deepEqual(seen.map(m => m.type), [ 'response' ]);
+    adapter.dispose();
+});
+
+test('a Node.js text launch maps its bare name to the local file, a device file lines up the folders', () => {
+    assert.deepEqual(nodeAttachMapping('E:/w/node/hello.node.js', 'hello.node.js', '/data/sandbox'),
+        { sourceMapPathOverrides: { 'hello.node.js': 'E:/w/node/hello.node.js' }, resolveSourceMapLocations: null });
+    const backslash = 'E:' + String.fromCharCode(92) + 'w' + String.fromCharCode(92) + 'entry.mts';
+    assert.deepEqual(nodeAttachMapping(backslash, 'autojs-typescript-entry.generated.mjs', '/data/sandbox'),
+        { sourceMapPathOverrides: { 'entry.mts': backslash }, resolveSourceMapLocations: null });
+    assert.deepEqual(nodeAttachMapping('/home/me/p/main.ts', 'file:///data/run-1/main.ts', '/data/run-1'), { localRoot: '/home/me/p', remoteRoot: '/data/run-1' });
 });
