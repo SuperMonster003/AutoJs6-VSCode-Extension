@@ -15,7 +15,7 @@ import { ConnectionType, Device, DeviceError, Devices } from './device';
 import { FileFilter } from './diff';
 import { t } from './i18n';
 import { logDebug, logError } from './logger';
-import { connectTcp, DapTransport, ForwardingDebugAdapter, TcpTransport, TunnelTransport } from './debugAdapter';
+import { connectTcp, DapTransport, ForwardingDebugAdapter, startTcpPipe, TcpTransport, TunnelTransport } from './debugAdapter';
 import { ChannelPlan, childSessionsAllowed, DebugInfo, DeviceRoute, FEATURE_DAP, Guidance, GuidanceAction, hostTooOldGuidance, isLoopback, judgeDebugInfo, planChannels, startFailedGuidance } from './debugChannel';
 import {
     AutoJs6DebugConfiguration,
@@ -627,6 +627,28 @@ export class DebugSupport implements vscode.Disposable {
         return localPort;
     }
 
+    /** A local pipe to [host]:[port] (see `startTcpPipe`), closed with the session. zh-CN: 到 [host]:[port] 的本机管道, 随会话关闭. */
+    private async pipe(key: string | undefined, host: string, port: number): Promise<number> {
+        const pipe = await startTcpPipe(host, port);
+        const release = () => pipe.close();
+        const entry = key ? this.resources.get(key) : undefined;
+        if (entry) {
+            entry.release.push(release);
+        } else {
+            this.disposables.push({ dispose: release });
+        }
+        return pipe.port;
+    }
+
+    /**
+     * The address js-debug uses for the relay at [host]:[port]: a loopback address as it is, any other through a local
+     * pipe, so that an HTTP proxy of this computer does not take the requests (gap G5).
+     * zh-CN: js-debug 用来连接 [host]:[port] 中继的地址: 回环地址原样使用, 其他地址经本机管道, 免得本机的 HTTP 代理截走请求 (缺口 G5).
+     */
+    private async relayThroughLoopback(key: string | undefined, host: string, port: number): Promise<{ host: string; port: number }> {
+        return isLoopback(host) ? { host, port } : { host: IP_LOOP_BACK, port: await this.pipe(key, host, port) };
+    }
+
     private releaseResources(key: string | undefined) {
         const entry = key ? this.resources.get(key) : undefined;
         if (!entry) {
@@ -874,18 +896,18 @@ export class DebugSupport implements vscode.Disposable {
     /**
      * Where this computer reaches the Node.js Inspector relay of 3-Probe Debugger (decision T157): through the same
      * route as the DAP connection; the tunnel carries only DAP, so a tunnel session uses the device's ADB serial or its
-     * LAN address.
+     * LAN address. A LAN address goes through a local pipe on 127.0.0.1 (gap G5, `startTcpPipe`).
      * zh-CN: 本机到达 3-Probe Debugger 的 Node.js Inspector 中继的地址 (决策 T157): 走与 DAP 连接相同的路; 隧道只承载 DAP, 所以隧道会话使用设备的
-     * ADB 序列号或局域网地址.
+     * ADB 序列号或局域网地址. 局域网地址经 127.0.0.1 上的本机管道 (缺口 G5, `startTcpPipe`).
      */
     private async relayAddress(config: AutoJs6DebugConfiguration, plan: SessionPlan, relayPort: number): Promise<{ host: string; port: number }> {
         switch (plan.channel) {
             case 'adb':
                 return { host: IP_LOOP_BACK, port: await this.forward(plan.resourceKey, plan.adbSerial!, relayPort) };
             case 'lan':
-                return { host: plan.lanHost!, port: relayPort };
+                return this.relayThroughLoopback(plan.resourceKey, plan.lanHost!, relayPort);
             case 'manual':
-                return { host: config.host || IP_LOOP_BACK, port: relayPort };
+                return this.relayThroughLoopback(plan.resourceKey, config.host || IP_LOOP_BACK, relayPort);
             case 'tunnel': {
                 const device = plan.deviceId ? this.host.devices.getDevice(plan.deviceId) : null;
                 if (!device) {
@@ -896,7 +918,7 @@ export class DebugSupport implements vscode.Disposable {
                     return { host: IP_LOOP_BACK, port: await this.forward(plan.resourceKey, serial, relayPort) };
                 }
                 if (!isLoopback(device.remoteAddress)) {
-                    return { host: device.remoteAddress, port: relayPort };
+                    return this.relayThroughLoopback(plan.resourceKey, device.remoteAddress, relayPort);
                 }
                 throw new Error(t('the Node.js relay is not reachable through the tunnel; connect {0} over ADB or turn on the LAN listener of 3-Probe Debugger', device.name));
             }

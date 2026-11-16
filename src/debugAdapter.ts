@@ -133,6 +133,63 @@ export function connectTcp(host: string, port: number, timeoutMs: number): Promi
     });
 }
 
+/** A local TCP pipe (see [startTcpPipe]). zh-CN: 本机 TCP 管道 (见 [startTcpPipe]). */
+export interface TcpPipe {
+    readonly port: number;
+    close(): void;
+}
+
+/**
+ * Listens on 127.0.0.1 (a free port) and pipes every connection to [host]:[port], e.g. the Node.js Inspector relay of
+ * 3-Probe Debugger on a LAN address. js-debug then talks to 127.0.0.1 as over ADB: the extension host of VS Code sends
+ * HTTP requests through the proxy of `HTTP_PROXY` / `http.proxy` unless the address is excluded, and such a proxy
+ * usually cannot reach LAN addresses (gap G5); the Inspector builds `webSocketDebuggerUrl` from the `Host` header, so
+ * the WebSocket goes through the pipe as well. [close] stops listening and ends the open connections.
+ * zh-CN: 在 127.0.0.1 (空闲端口) 上监听, 把每个连接转接到 [host]:[port], 例如局域网地址上 3-Probe Debugger 的 Node.js Inspector 中继. 这样
+ * js-debug 像经 ADB 时一样连接 127.0.0.1: VS Code 的扩展宿主会让 HTTP 请求走 `HTTP_PROXY` / `http.proxy` 的代理 (地址被排除时除外), 而这类代理
+ * 通常到不了局域网地址 (缺口 G5); Inspector 按 `Host` 头生成 `webSocketDebuggerUrl`, 所以 WebSocket 也经过管道. [close] 停止监听并结束已打开的连接.
+ */
+export function startTcpPipe(host: string, port: number, connectTimeoutMs = 10_000): Promise<TcpPipe> {
+    const open = new Set<net.Socket>();
+    const server = net.createServer((client) => {
+        client.setNoDelay(true);
+        open.add(client);
+        const upstream = net.connect({ host, port });
+        upstream.setNoDelay(true);
+        open.add(upstream);
+        upstream.setTimeout(connectTimeoutMs, () => upstream.destroy());
+        upstream.once('connect', () => upstream.setTimeout(0));
+        const end = () => {
+            client.destroy();
+            upstream.destroy();
+        };
+        client.on('error', end).on('close', () => {
+            open.delete(client);
+            end();
+        });
+        upstream.on('error', end).on('close', () => {
+            open.delete(upstream);
+            end();
+        });
+        client.pipe(upstream);
+        upstream.pipe(client);
+    });
+    return new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', () => {
+            server.removeListener('error', reject);
+            resolve({
+                port: (server.address() as net.AddressInfo).port,
+                close: () => {
+                    server.close();
+                    open.forEach(socket => socket.destroy());
+                    open.clear();
+                },
+            });
+        });
+    });
+}
+
 /**
  * The part of a development connection a tunnel needs (`device.ts` `Device`): sending `dap` frames and hearing its
  * `dap` frames and its end.

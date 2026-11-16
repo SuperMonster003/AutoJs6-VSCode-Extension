@@ -20,7 +20,7 @@ import {
 } from '../debugConfig';
 import { devicePathRewriter, forEachSource } from '../debugPaths';
 import { addPairingArguments, pairingIdentity, pairingSecretName, readPairingKeyEvent, removePairingEntry, upsertPairingEntry } from '../debugPairing';
-import { connectTcp, ForwardingDebugAdapter, TcpTransport, TunnelLink, TunnelTransport, tunnelCloseText } from '../debugAdapter';
+import { connectTcp, ForwardingDebugAdapter, startTcpPipe, TcpTransport, TunnelLink, TunnelTransport, tunnelCloseText } from '../debugAdapter';
 
 /*
  * Debugging with 3-Probe Debugger (roadmap P5.1 - P5.4): configurations and their defaults, the channel choice,
@@ -372,6 +372,33 @@ test('a connection closed before its answers fails the waiting requests and ends
     assert.deepEqual(answers.map(m => `${m.request_seq}:${m.success}`), [ '2:true', '1:false' ]);
     assert.equal(out[out.length - 1].event, 'terminated');
     adapter.dispose();
+});
+
+test('a local pipe carries both directions and its close ends the open connections', async () => {
+    const accepted: net.Socket[] = [];
+    const server = net.createServer((socket) => {
+        accepted.push(socket);
+        socket.on('data', data => socket.write(Buffer.concat([ Buffer.from('echo:'), data ])));
+        socket.on('error', () => undefined);
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    const pipe = await startTcpPipe('127.0.0.1', (server.address() as net.AddressInfo).port);
+    try {
+        const socket = await connectTcp('127.0.0.1', pipe.port, 2_000);
+        const answer = await new Promise<string>((resolve) => {
+            socket.once('data', data => resolve(data.toString()));
+            socket.write('GET /json/version');
+        });
+        assert.equal(answer, 'echo:GET /json/version');
+        const closed = new Promise<void>(resolve => socket.once('close', () => resolve()));
+        pipe.close();
+        await closed;
+        await assert.rejects(connectTcp('127.0.0.1', pipe.port, 2_000));
+        assert.equal(accepted.length, 1);
+    } finally {
+        pipe.close();
+        server.close();
+    }
 });
 
 test('connecting to a closed port fails quickly', async () => {
