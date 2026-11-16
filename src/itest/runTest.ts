@@ -54,8 +54,12 @@ async function main() {
             process.exit(1);
         }
         const [ cli, ...cliArgs ] = resolveCliArgsFromVSCodeExecutablePath(executable);
-        const out = execFileSync(cli, [ ...cliArgs, `--user-data-dir=${userData}`, `--extensions-dir=${extensionsDir}`, '--install-extension', path.resolve(vsix), '--force' ],
-            { encoding: 'utf8', shell: process.platform === 'win32', timeout: 120_000 });
+        // On Windows the command line is a .cmd file, which needs a shell, and the shell needs the paths quoted.
+        // zh-CN: Windows 上的命令行是 .cmd 文件, 要经 shell 运行, shell 又要求给路径加引号.
+        const shell = process.platform === 'win32';
+        const quote = (s: string) => (shell && /\s/.test(s) ? `"${s}"` : s);
+        const out = execFileSync(quote(cli), [ ...cliArgs, `--user-data-dir=${userData}`, `--extensions-dir=${extensionsDir}`, '--install-extension', path.resolve(vsix), '--force' ].map(quote),
+            { encoding: 'utf8', shell, timeout: 120_000 });
         const installed = fs.readdirSync(extensionsDir).filter(n => n.startsWith('003.autojs6-vscode-ext-'));
         console.log(`${installed.length === 1 ? 'PASS' : 'FAIL'} install the vsix | ${installed.join(', ') || out.trim().slice(-120)}`);
         developmentPath = path.join(work, 'stub-extension');
