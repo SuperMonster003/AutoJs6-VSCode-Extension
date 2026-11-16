@@ -357,6 +357,23 @@ test('the adapter answers a request it cannot send instead of dropping it', asyn
     }
 });
 
+test('a connection closed before its answers fails the waiting requests and ends the session', async () => {
+    const link = new FakeTunnelLink();
+    const transport = new TunnelTransport(link, 'tunnel test');
+    const adapter = new ForwardingDebugAdapter(transport);
+    const out: any[] = [];
+    adapter.onDidSendMessage(m => out.push(m));
+    transport.start();
+    adapter.handleMessage({ seq: 1, type: 'request', command: 'initialize', arguments: {} });
+    adapter.handleMessage({ seq: 2, type: 'request', command: 'threads' });
+    link.emit('dap', { kind: 'message', payload: JSON.stringify({ seq: 1, type: 'response', request_seq: 2, command: 'threads', success: true, body: { threads: [] } }) });
+    link.emit('dap', { kind: 'close', errorCode: 'not_running', errorMessage: 'gone' });
+    const answers = out.filter(m => m.type === 'response');
+    assert.deepEqual(answers.map(m => `${m.request_seq}:${m.success}`), [ '2:true', '1:false' ]);
+    assert.equal(out[out.length - 1].event, 'terminated');
+    adapter.dispose();
+});
+
 test('connecting to a closed port fails quickly', async () => {
     const server = net.createServer();
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));

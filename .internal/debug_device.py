@@ -5,6 +5,7 @@ Usage:
          [--node NODE.apk]
   py -3 -I .internal/debug_device.py server --state STATE.json
   py -3 -I .internal/debug_device.py lan --state STATE.json --computer COMPUTER_LAN_ADDRESS
+  py -3 -I .internal/debug_device.py token --state STATE.json on|off
   py -3 -I .internal/debug_device.py restore --state STATE.json
 
 `prepare` backs up the installed AutoJs6 (and the Node.js runtime plugin when --node replaces it) with their md5,
@@ -16,13 +17,15 @@ uninstalled when it was not installed before, the backups are reinstalled and th
 forwards are removed. `lan` moves the debug service to the LAN without token mode for the next open (it switches the
 service off) and stores a paired record for the computer without the phone (debug package of 3-Probe Debugger, decision
 T144); the pairing key and the record id go into the state file only, never to the output, and `restore` revokes the
-record. Output: one line per step, PASS / FAIL with key values only.
+record. `token on` / `token off` (after `lan`) switches the token mode of the LAN listener and the service off, so that
+the next open uses it (the `lan-token` scenario runs it). Output: one line per step, PASS / FAIL with key values only.
 
 zh-CN: 为调试集成测试 (3-Probe 路线图 P5) 准备测试设备, 结束后恢复. `prepare` 备份现装的 AutoJs6 (以及 --node 替换的 Node.js 运行时插件) 并记 md5,
 安装给定的 debug 包, 启动一次 3-Probe Debugger (激活), 在 AutoJs6 插件中心打开它, 开启 AutoJs6 服务端模式 (端口 7347), 并把设备样例文件推到
 /sdcard/Download/probe-vscode. `restore` 逆向恢复: 调试服务与服务端模式回到运行前的状态, 恢复插件中心的选择, 原本未装的 3-Probe Debugger 被卸载, 重新安装备份并核对 md5,
 删除样例文件与端口转发. `lan` 让调试服务下次打开时监听局域网且不用令牌模式 (会先关闭服务), 并不经手机为这台电脑保存一条配对记录 (3-Probe Debugger
-的 debug 包, 决策 T144); 配对密钥与记录 id 只写进状态文件, 从不输出, `restore` 会撤销这条记录. 输出每步一行, 只有通过 / 失败与关键数值.
+的 debug 包, 决策 T144); 配对密钥与记录 id 只写进状态文件, 从不输出, `restore` 会撤销这条记录. `token on` / `token off` (在 `lan` 之后) 切换局域网
+监听的令牌模式并关闭服务, 让下次打开时生效 (`lan-token` 场景调用它). 输出每步一行, 只有通过 / 失败与关键数值.
 """
 
 import argparse
@@ -270,6 +273,19 @@ def lan(args):
     return 0
 
 
+def token(args):
+    """The token itself stays on the phone. zh-CN: 令牌本身留在手机上."""
+    state = json.loads(Path(args.state).read_text(encoding='utf-8'))
+    serial = state['serial']
+    on = args.mode == 'on'
+    out = shell(serial, f'am broadcast -n {E2E_RECEIVER} -a {E2E_SETTINGS} --es scope lan --ez tokenMode {str(on).lower()}')
+    if not report(f'tokenMode={str(on).lower()}' in out, f"plugin settings: LAN listener, token mode {args.mode}"):
+        return 1
+    bring_to_front(serial, HOST)
+    status = run_helper(serial, 'switch-off', STATUS)
+    return 0 if report(bool(status) and status.group(1) == 'stopped', 'debug service off (the next open uses it)') else 1
+
+
 def restore(args):
     state_file = Path(args.state)
     state = json.loads(state_file.read_text(encoding='utf-8'))
@@ -330,10 +346,13 @@ def main():
     n = sub.add_parser('lan')
     n.add_argument('--state', required=True)
     n.add_argument('--computer', required=True)
+    t = sub.add_parser('token')
+    t.add_argument('--state', required=True)
+    t.add_argument('mode', choices=['on', 'off'])
     r = sub.add_parser('restore')
     r.add_argument('--state', required=True)
     args = parser.parse_args()
-    return {'prepare': prepare, 'server': server, 'lan': lan, 'restore': restore}[args.command](args)
+    return {'prepare': prepare, 'server': server, 'lan': lan, 'token': token, 'restore': restore}[args.command](args)
 
 
 if __name__ == '__main__':

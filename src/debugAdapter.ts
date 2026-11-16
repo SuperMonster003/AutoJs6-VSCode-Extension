@@ -263,16 +263,20 @@ type Listener<T> = (e: T) => any;
 
 /**
  * Forwards messages between VS Code and a transport. When the transport ends while VS Code still talks, the adapter
- * says why (`output`, category `important`) and ends the session (`terminated`); `disconnect` and `terminate` after
- * that are answered here so VS Code does not wait.
- * zh-CN: 在 VS Code 与传输之间转发消息. 传输在 VS Code 仍在通信时结束, 适配器说明原因 (`output`, 类别 `important`) 并结束会话 (`terminated`);
- * 之后的 `disconnect` 与 `terminate` 由这里应答, VS Code 不必等待.
+ * says why (`output`, category `important`), answers the requests 3-Probe Debugger left unanswered (e.g. `initialize`
+ * when the phone closes a blocked address at once) and ends the session (`terminated`); `disconnect` and `terminate`
+ * after that are answered here so VS Code does not wait.
+ * zh-CN: 在 VS Code 与传输之间转发消息. 传输在 VS Code 仍在通信时结束, 适配器说明原因 (`output`, 类别 `important`), 应答 3-Probe Debugger
+ * 未应答的请求 (例如手机立即关闭被封锁地址的连接时的 `initialize`) 并结束会话 (`terminated`); 之后的 `disconnect` 与 `terminate` 由这里应答,
+ * VS Code 不必等待.
  */
 export class ForwardingDebugAdapter {
     private readonly listeners = new Set<Listener<DapMessage>>();
     private terminatedSent = false;
     private disposed = false;
     private seq = 1_000_000_000;
+    /** Requests sent to 3-Probe Debugger and not answered yet, by `seq`. zh-CN: 已发给 3-Probe Debugger 尚未应答的请求, 按 `seq`. */
+    private readonly pending = new Map<number, DapMessage>();
 
     constructor(private readonly transport: DapTransport, private readonly options: ForwardingOptions = {}) {
         transport.onMessage((message, bytes) => this.fromAdapter(message, bytes));
@@ -304,6 +308,9 @@ export class ForwardingDebugAdapter {
 
     private fromAdapter(message: DapMessage, bytes: number) {
         this.log(`<< ${describeDapMessage(message, bytes >= 0 ? bytes : undefined)}`);
+        if (message.type === 'response') {
+            this.pending.delete(message.request_seq);
+        }
         try {
             this.options.rewriter?.toClient(message);
         } catch (e) {
@@ -342,6 +349,9 @@ export class ForwardingDebugAdapter {
         this.log(`>> ${describeDapMessage(message)}`);
         try {
             this.transport.send(message);
+            if (message.type === 'request' && typeof message.seq === 'number') {
+                this.pending.set(message.seq, message);
+            }
         } catch (e) {
             if (message.type === 'request') {
                 this.respond(message, false, (e as Error).message);
@@ -375,6 +385,9 @@ export class ForwardingDebugAdapter {
         if (reason) {
             this.emit({ seq: this.seq++, type: 'event', event: 'output', body: { category: 'important', output: t('AutoJs6: the connection to 3-Probe Debugger ended: {0}', reason) + '\n' } });
         }
+        const unanswered = [ ...this.pending.values() ];
+        this.pending.clear();
+        unanswered.forEach(request => this.answerLocally(request));
         this.terminatedSent = true;
         this.emit({ seq: this.seq++, type: 'event', event: 'terminated', body: {} });
     }

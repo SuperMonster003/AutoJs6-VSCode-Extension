@@ -318,6 +318,8 @@ Example:
     - Choose "AutoJs6"; or use the "Debug Script" button in the editor title bar, or add an AutoJs6 configuration to launch.json
 - The phone asks every time whether to allow this computer
     - Choose "Allow and remember"; the phone asks again after "Only this time", after the saved key was removed, or after this computer was revoked on the phone
+- A LAN debug session ends at once, saying the connection to 3-Probe Debugger closed
+    - After three failures in a row (refused or not confirmed on the phone, a wrong pairing key or token) the phone blocks this computer's address for 30 seconds and closes its connections at once; every failure after a block doubles the time (up to 15 minutes). Try again when the block is over; one success lifts it
 - The app does not respond while a breakpoint holds the UI thread
     - A pause on the UI thread blocks the interface; after `uiThreadPauseTimeoutMs` (60 seconds by default) the script continues by itself and the Debug Console says so; `0` turns this off
 - When debugging over the tunnel, starting a second debug session ended the first one

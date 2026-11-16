@@ -318,6 +318,8 @@ Ejemplo:
     - Elige "AutoJs6"; o usa el botón "Debug Script" de la barra de título del editor, o añade una configuración de AutoJs6 a launch.json
 - El teléfono pregunta cada vez si permitir este ordenador
     - Elige "Permitir y recordar"; el teléfono vuelve a preguntar tras "Solo esta vez", tras eliminar la clave guardada o tras revocar este ordenador en el teléfono
+- Una sesión de depuración por la red local termina al instante, indicando que la conexión con 3-Probe Debugger se cerró
+    - Tras tres fallos seguidos (rechazo o falta de confirmación en el teléfono, clave de emparejamiento o token incorrectos) el teléfono bloquea la dirección de este ordenador durante 30 segundos y cierra sus conexiones al instante; cada fallo después de un bloqueo duplica el tiempo (hasta 15 minutos). Vuelve a intentarlo cuando termine el bloqueo; un éxito lo levanta
 - La aplicación no responde mientras un punto de interrupción detiene el hilo de la interfaz
     - Una pausa en el hilo de la interfaz bloquea la pantalla; tras `uiThreadPauseTimeoutMs` (60 segundos de forma predeterminada) el script continúa solo y la consola de depuración lo indica; con `0` no continúa solo
 - Al depurar por el túnel, iniciar una segunda sesión de depuración terminó la primera

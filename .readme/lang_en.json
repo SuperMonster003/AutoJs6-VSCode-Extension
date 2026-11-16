@@ -223,5 +223,7 @@
   "vscode214": "A single `.ts` file does not run on Node.js",
   "vscode215": "A single `.ts` file is compiled and runs on Rhino; to run TypeScript on Node.js, use a `.mts` / `.cts` file or a Node.js project",
   "vscode216": "Can other editors (for example Neovim or JetBrains IDEs) debug",
-  "vscode217": "3-Probe Debugger is a standard DAP server, so generic DAP clients can connect to a fixed address (for example `127.0.0.1:8347` after `adb forward tcp:8347 tcp:8347`); with LAN pairing such clients see the pairing key and how to use it in the Debug Console"
+  "vscode217": "3-Probe Debugger is a standard DAP server, so generic DAP clients can connect to a fixed address (for example `127.0.0.1:8347` after `adb forward tcp:8347 tcp:8347`); with LAN pairing such clients see the pairing key and how to use it in the Debug Console",
+  "vscode218": "A LAN debug session ends at once, saying the connection to 3-Probe Debugger closed",
+  "vscode219": "After three failures in a row (refused or not confirmed on the phone, a wrong pairing key or token) the phone blocks this computer's address for 30 seconds and closes its connections at once; every failure after a block doubles the time (up to 15 minutes). Try again when the block is over; one success lifts it"
 }

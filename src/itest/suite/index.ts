@@ -315,13 +315,13 @@ async function nodeLeaf(since: number, timeoutMs = 90_000): Promise<Recorded> {
     return until(() => sessionsOf([ 'pwa-node', 'node' ], since).find(r => stoppedEvents(r).length > 0), timeoutMs, 'a paused js-debug session');
 }
 
-async function nodeEntry(label = 'node-entry', expectedChannel = 'adb') {
+async function nodeEntry(label = 'node-entry', expectedChannel = 'adb', extra: object = {}) {
     const file = path.join(workspace, 'node', 'hello.node.js');
     const bp = addBreakpoint(vscode.Uri.file(file), LINES.nodeReturn);
     try {
         const since = sessions.size;
         const t0 = Date.now();
-        const parent = await start({ type: 'autojs6', request: 'launch', name: label, program: file, stopOnEntry: true });
+        const parent = await start({ type: 'autojs6', request: 'launch', name: label, program: file, stopOnEntry: true, ...extra });
         check(planOf(parent) === expectedChannel, `${label}: channel`, planOf(parent));
         const leaf = await nodeLeaf(since);
         let parentOf = leaf.session.parentSession;
@@ -591,6 +591,96 @@ async function lanNode() {
     await nodeEntry('lan-node', 'lan');
 }
 
+/**
+ * The development connection over the LAN with `transport: "tunnel"`: Rhino, and a Node.js script whose js-debug
+ * reaches the relay of the phone without adb (gap G1, Q137 A).
+ * zh-CN: 局域网开发连接加 `transport: "tunnel"`: Rhino, 以及 js-debug 不经 adb 连接手机中继的 Node.js 脚本 (缺口 G1, Q137 A).
+ */
+async function lanTunnelFile() {
+    await lanDevice();
+    await rhinoFile('lan-tunnel-js', { transport: 'tunnel' }, 'tunnel');
+}
+
+async function lanTunnelNode() {
+    await lanDevice();
+    await nodeEntry('lan-tunnel-node', 'tunnel', { transport: 'tunnel' });
+}
+
+/**
+ * Token mode of 3-Probe Debugger (D12): over the LAN a `launch` without the token or with a wrong one is refused without
+ * asking the phone; after three failures the phone closes the address's connections at once for 30 s (T24), and the
+ * session still ends with an error instead of waiting; with the token it runs. The token is read from the debug
+ * package's files and never printed.
+ * zh-CN: 3-Probe Debugger 的令牌模式 (D12): 局域网上不带令牌或令牌错误的 `launch` 被拒绝且不询问手机; 连续三次失败后手机在 30 s 内立即关闭该地址的连接
+ * (T24), 会话仍以错误结束而不是一直等待; 带令牌则运行. 令牌从 debug 包的文件读取, 从不打印.
+ */
+async function lanToken() {
+    const label = 'lan-token';
+    await lanDevice();
+    const state = process.env.AJ6_ITEST_STATE;
+    const script = process.env.AJ6_ITEST_DEVICE_SCRIPT;
+    if (!state || !script) {
+        throw new Error('AJ6_ITEST_STATE or the device script is missing');
+    }
+    // `debug_device.py token` saves the token mode and switches the debug service off, so that the next open uses it.
+    // zh-CN: `debug_device.py token` 保存令牌模式并关闭调试服务, 让下次打开时生效.
+    const tokenMode = (mode: 'on' | 'off') => {
+        try {
+            return /PASS debug service off/.test(execFileSync('py', [ '-3', '-I', script, 'token', '--state', state, mode ], { encoding: 'utf8', timeout: 120_000 }));
+        } catch {
+            return false;
+        }
+    };
+    check(tokenMode('on'), `${label}: token mode on`);
+    try {
+        const file = path.join(workspace, 'rhino', 'e4.js');
+        // A wrong token as well, so that 3-Probe Debugger compares it with (and so creates) its own token.
+        // zh-CN: 也试错误的令牌, 让 3-Probe Debugger 与自己的令牌比较 (因而生成令牌).
+        let blockedAt = 0;
+        for (const [ name, extra ] of [ [ 'no token', {} ], [ 'a wrong token', { token: '0'.repeat(64) } ], [ 'another wrong token', { token: '1'.repeat(64) } ] ] as const) {
+            const before = sessions.size;
+            // VS Code shows the failed launch in a dialog, which throws in tests. zh-CN: VS Code 用对话框显示启动失败, 测试中会抛出.
+            let shown = '';
+            await Promise.resolve(vscode.debug.startDebugging(folder(), { type: 'autojs6', request: 'launch', name: `${label} (${name})`, program: file, transport: 'tcp', ...extra }))
+                .catch((e: Error) => (shown = e.message));
+            const refused = await until(() => sessionsOf([ 'autojs6' ], before)[0], 30_000, 'the autojs6 session');
+            await until(() => refused.messages.some(m => m.type === 'response' && m.command === 'launch') || refused.terminated, 30_000, 'the answer to launch');
+            if (!refused.terminated) {
+                await vscode.debug.stopDebugging(refused.session);
+                await until(() => refused.terminated, 30_000, 'the end of the refused session');
+            }
+            const answer = refused.messages.find(m => m.type === 'response' && m.command === 'launch');
+            const answered = refused.messages.filter(m => m.type === 'response').map(m => `${m.command}:${m.success ? 'ok' : 'failed'}`).join(' ');
+            const byToken = /token/.test(String(answer?.message ?? '') + ' ' + JSON.stringify(answer?.body ?? {}) + ' ' + shown);
+            check(answer?.success === false && byToken && stoppedEvents(refused).length === 0, `${label}: refused with ${name}`, answered || 'no answer');
+            blockedAt = Date.now();
+        }
+        {
+            const before = sessions.size;
+            const startedAt = Date.now();
+            await Promise.resolve(vscode.debug.startDebugging(folder(), { type: 'autojs6', request: 'launch', name: `${label} (blocked)`, program: file, transport: 'tcp' }))
+                .catch(() => undefined);
+            const blocked = await until(() => sessionsOf([ 'autojs6' ], before)[0], 30_000, 'the autojs6 session');
+            // VS Code shuts a session down when `initialize` fails (it sends `disconnect`) without ending it as a started one.
+            // zh-CN: `initialize` 失败时 VS Code 关闭会话 (发送 `disconnect`), 但不按已启动的会话结束它.
+            const ended = await until(() => blocked.terminated || blocked.received.some(m => m.command === 'disconnect'), 30_000, 'the end of the blocked session')
+                .then(() => true, () => false);
+            const answered = blocked.messages.map(m => `${m.type === 'response' ? m.command : m.event ?? m.type}:${m.type === 'response' ? (m.success ? 'ok' : 'failed') : ''}`).join(' ');
+            check(ended && !blocked.messages.some(m => m.type === 'response' && m.success && m.command === 'launch'), `${label}: a blocked address ends the session`, `${answered || 'nothing'}, ${ended ? Date.now() - startedAt + ' ms' : 'still running'}`);
+            if (!ended) {
+                await vscode.debug.stopDebugging(blocked.session);
+            }
+        }
+        // The block of three failures lasts 30 s. zh-CN: 三次失败的封锁持续 30 s.
+        await sleep(Math.max(0, blockedAt + 32_000 - Date.now()));
+        const token = String(JSON.parse(adbShell('run-as', PROBE, 'cat', 'files/pairing-token.json')).token || '');
+        check(token.length >= 16, `${label}: token read from the phone`, `${token.length} characters`);
+        await rhinoFile(`${label} (with the token)`, { token, transport: 'tcp' }, 'lan');
+    } finally {
+        check(tokenMode('off'), `${label}: token mode off again`);
+    }
+}
+
 async function lanRevoke() {
     const label = 'lan-revoke';
     const device = await lanDevice();
@@ -663,6 +753,9 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     'e4-reconnect': reconnect,
     'lan-key-js': lanKeyFile,
     'lan-node': lanNode,
+    'lan-tunnel-js': lanTunnelFile,
+    'lan-tunnel-node': lanTunnelNode,
+    'lan-token': lanToken,
     'lan-revoke': lanRevoke,
 };
 

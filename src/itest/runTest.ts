@@ -92,6 +92,8 @@ async function main() {
         extensionTestsEnv: {
             AJ6_ITEST_RESULT: result,
             AJ6_ITEST_WORKSPACE: workspace,
+            AJ6_ITEST_DEVICE_SCRIPT: path.join(root, '.internal', 'debug_device.py'),
+            ...(process.env.AJ6_ITEST_STATE ? { AJ6_ITEST_STATE: path.resolve(process.env.AJ6_ITEST_STATE) } : {}),
             ...pairing,
         },
     }).catch((e: Error) => {

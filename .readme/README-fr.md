@@ -318,6 +318,8 @@ Exemple:
     - Choisissez "AutoJs6"; ou utilisez le bouton "Debug Script" de la barre de titre de l'éditeur, ou ajoutez une configuration AutoJs6 à launch.json
 - Le téléphone demande à chaque fois s'il faut autoriser cet ordinateur
     - Choisissez "Autoriser et mémoriser"; le téléphone redemande après "Cette fois seulement", après la suppression de la clé enregistrée, ou après la révocation de cet ordinateur sur le téléphone
+- Une session de débogage en réseau local se termine aussitôt, la connexion à 3-Probe Debugger s'étant fermée
+    - Après trois échecs de suite (refus ou absence de confirmation sur le téléphone, clé d'appairage ou jeton erroné), le téléphone bloque l'adresse de cet ordinateur pendant 30 secondes et ferme aussitôt ses connexions; chaque échec après un blocage double la durée (jusqu'à 15 minutes). Réessayez une fois le blocage terminé; un succès le lève
 - L'application ne répond plus pendant qu'un point d'arrêt bloque le thread UI
     - Une pause sur le thread UI bloque l'interface; après `uiThreadPauseTimeoutMs` (60 secondes par défaut), le script reprend de lui-même et la console de débogage l'indique; `0` désactive ce comportement
 - En déboguant par le tunnel, démarrer une deuxième session de débogage a mis fin à la première
