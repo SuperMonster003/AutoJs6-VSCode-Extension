@@ -142,6 +142,8 @@
 
 自动化: 插件仓库 `npm test` (纯 Node.js, 无需 VSCode / 设备) 覆盖帧编解码, 路径工具, QR payload, 项目同步 (全量 / 增量 / 删除 / `reset`) 以及针对进程内 AutoJs6 假服务端的心跳超时, 自动重连, `bye` 握手, v1 兼容 (`src/test/*.test.ts`).
 
+调试 (1.2.0, 3-Probe 路线图 P5 / P7.1): 设备集成测试 `src/itest/` 在隔离的 VS Code (独立的 user-data 与 extensions 目录) 中经 `@vscode/test-electron` 运行, 对着 `.internal/debug_device.py prepare` 准备好的设备 (备份并安装 debug 宿主, 3-Probe Debugger, Node.js 运行时, 结束时 `restore` 装回并核对 md5). 命令 `npm run compile` 后 `node out/itest/runTest.js`, 环境变量 `AJ6_ITEST_SERIAL` (必需), `AJ6_ITEST_SCENARIOS` (逗号分隔, 缺省为全部 ADB / 隧道场景), 局域网场景另需 `AJ6_ITEST_LAN_HOST` 与 `AJ6_ITEST_STATE` (`debug_device.py lan` 之后的状态文件); `AJ6_ITEST_VSIX=<.vsix>` 时先把该包装进隔离的扩展目录, 场景对着装好的扩展运行. 每项只输出 PASS / FAIL 与关键数值, 不含脚本文本, 被求值的表达式, 令牌与密钥. 插件 debug 包要用官方签名构建 (复制 `sign.properties` 与 keystore), 否则 AutoJs6 报 "等待授权".
+
 真机 (以 QV770340J7 为例):
 
 - 心跳断线重连 (3.2 / 3.3)

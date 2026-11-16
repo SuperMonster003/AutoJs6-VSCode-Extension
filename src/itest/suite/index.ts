@@ -21,7 +21,10 @@ interface Check {
 
 interface Recorded {
     session: vscode.DebugSession;
+    /** Messages from the adapter. zh-CN: 适配器发出的消息. */
     messages: any[];
+    /** Messages VS Code sent to the adapter. zh-CN: VS Code 发给适配器的消息. */
+    received: any[];
     terminated: boolean;
 }
 
@@ -54,7 +57,7 @@ async function until<T>(probe: () => T | undefined | null | false, timeoutMs: nu
 function record(session: vscode.DebugSession): Recorded {
     let entry = sessions.get(session.id);
     if (!entry) {
-        entry = { session, messages: [], terminated: false };
+        entry = { session, messages: [], received: [], terminated: false };
         sessions.set(session.id, entry);
     }
     return entry;
@@ -204,8 +207,12 @@ async function currentFile() {
         await finish(r, stop.body.threadId);
     } finally {
         vscode.debug.removeBreakpoints([ bp ]);
+        // The debug session may have moved the focus; revert this document, not whatever editor is active.
+        // zh-CN: 调试会话可能移走了焦点; 还原这个文档, 而不是当前活动的编辑器.
+        await vscode.window.showTextDocument(document);
         await vscode.commands.executeCommand('workbench.action.files.revert');
         await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+        check(!document.isDirty, `${label}: the edit was reverted after the check`);
     }
 }
 
@@ -386,6 +393,155 @@ async function q117(label: string, config: object, entry: string) {
     await until(() => parent.terminated, 60_000, 'end of the autojs6 session').catch(() => vscode.debug.stopDebugging(parent.session));
 }
 
+/* P7.1 E4: the editor features a person uses at a stop. zh-CN: P7.1 E4: 停下时用户会用到的编辑器功能. */
+
+function outputs(r: Recorded): string[] {
+    return r.messages.filter(m => m.type === 'event' && m.event === 'output').map(m => String(m.body?.output ?? ''));
+}
+
+/** A conditional breakpoint stops only when its condition holds. zh-CN: 条件断点只在条件成立时停下. */
+async function conditionalBreakpoint() {
+    const label = 'e4-conditional';
+    const file = path.join(workspace, 'rhino', 'e4.js');
+    const bp = new vscode.SourceBreakpoint(new vscode.Location(vscode.Uri.file(file), new vscode.Position(LINES.demoLoopBody - 1, 0)), true, 'i === 3');
+    vscode.debug.addBreakpoints([ bp ]);
+    try {
+        const r = await start({ type: 'autojs6', request: 'launch', name: label, program: file });
+        const stop = await waitStop(r, 1);
+        const frames = await stack(r, stop.body.threadId);
+        const values = await variables(r, frames[0].id);
+        check(frames[0]?.line === LINES.demoLoopBody && values.get('i') === '3', `${label}: stops when the condition holds`, `line ${frames[0]?.line}, i=${values.get('i')}, total=${values.get('total')}`);
+        await finish(r, stop.body.threadId);
+        check(stoppedEvents(r).length === 1, `${label}: no stop while the condition is false`, `${stoppedEvents(r).length} stop(s)`);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/** A logpoint writes its message and does not stop. zh-CN: 日志点输出消息且不停下. */
+async function logpoint() {
+    const label = 'e4-logpoint';
+    const file = path.join(workspace, 'rhino', 'e4.js');
+    const marker = 'probe-e4-logpoint';
+    const bp = new vscode.SourceBreakpoint(new vscode.Location(vscode.Uri.file(file), new vscode.Position(LINES.demoMessage - 1, 0)), true, undefined, undefined, `${marker} total={total}`);
+    vscode.debug.addBreakpoints([ bp ]);
+    try {
+        const r = await start({ type: 'autojs6', request: 'launch', name: label, program: file });
+        await until(() => r.terminated, 60_000, `end of ${label}`);
+        const line = outputs(r).find(o => o.includes(marker));
+        check(line !== undefined && line.includes(`${marker} total=6`), `${label}: the message is written with the value`, line === undefined ? 'no output' : 'output with total=6');
+        check(stoppedEvents(r).length === 0, `${label}: the script did not stop`, `${stoppedEvents(r).length} stop(s)`);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/**
+ * Watch, hover and Debug Console evaluation, then a changed value that the next statement uses.
+ * zh-CN: 监视, 悬停与调试控制台求值, 然后修改一个值并由下一条语句使用.
+ */
+async function inspect() {
+    const label = 'e4-inspect';
+    const file = path.join(workspace, 'rhino', 'e4.js');
+    const bp = addBreakpoint(vscode.Uri.file(file), LINES.demoMessage);
+    try {
+        const r = await start({ type: 'autojs6', request: 'launch', name: label, program: file });
+        const stop = await waitStop(r, 1);
+        const frames = await stack(r, stop.body.threadId);
+        const frameId = frames[0].id;
+        const evaluate = async (expression: string, context: string) => {
+            try {
+                const answer = await r.session.customRequest('evaluate', { expression, frameId, context });
+                return String(answer.result);
+            } catch (e) {
+                return `error ${(e as Error).message.slice(0, 80)}`;
+            }
+        };
+        const watch = await evaluate('total * 2', 'watch');
+        check(watch === '12', `${label}: watch`, `result ${watch}`);
+        const hover = await evaluate('total', 'hover');
+        check(hover === '6', `${label}: hover`, `result ${hover}`);
+        const console = await evaluate('total + 1', 'repl');
+        check(console === '7', `${label}: Debug Console`, `result ${console}`);
+        const scopes = await r.session.customRequest('scopes', { frameId });
+        let changed = '';
+        for (const scope of scopes.scopes || []) {
+            if (!scope.variablesReference || changed) {
+                continue;
+            }
+            const listed = await r.session.customRequest('variables', { variablesReference: scope.variablesReference, start: 0, count: 200 });
+            if ((listed.variables || []).some((v: any) => v.name === 'total')) {
+                const answer = await r.session.customRequest('setVariable', { variablesReference: scope.variablesReference, name: 'total', value: '100' });
+                changed = String(answer.value);
+            }
+        }
+        check(changed === '100', `${label}: set value`, `answer ${changed || 'none'}`);
+        const before = stoppedEvents(r).length;
+        await r.session.customRequest('next', { threadId: stop.body.threadId });
+        const stepped = await waitStop(r, before + 1);
+        const after = await stack(r, stepped.body.threadId);
+        const values = await variables(r, after[0].id);
+        // String values may come quoted. zh-CN: 字符串值可能带引号.
+        const message = String(values.get('message') ?? '').replace(/^["']|["']$/g, '');
+        check(after[0]?.line === LINES.demoMessage + 1 && message === 'total 100', `${label}: the next statement uses the changed value`,
+            `line ${after[0]?.line}, message ${message === 'total 100' ? 'uses 100' : message === 'total 6' ? 'still uses 6' : 'is something else'}, total ${values.get('total')}`);
+        await finish(r, stepped.body.threadId);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
+/**
+ * Disconnect leaves the script running (`terminateOnDisconnect: false`); a new `attach` by name finds it again, stops
+ * on a breakpoint, and a changed value ends the loop.
+ * zh-CN: 断开后脚本继续运行 (`terminateOnDisconnect: false`); 按名称重新 `attach` 找到它, 停在断点上, 再改一个值让循环结束.
+ */
+async function reconnect() {
+    const label = 'e4-reconnect';
+    const file = path.join(workspace, 'rhino', 'loop.js');
+    const first = await start({ type: 'autojs6', request: 'launch', name: label, program: file, terminateOnDisconnect: false });
+    await until(() => first.messages.some(m => m.type === 'response' && m.command === 'configurationDone'), 30_000, 'configurationDone');
+    await sleep(1_500);
+    // "Disconnect" of the debug toolbar (alt + Stop), not "Stop": Stop ends a launched script whatever the configuration says.
+    // zh-CN: 调试工具栏的 "断开" (按住 Alt 的停止按钮), 不是 "停止": 停止会结束启动的脚本, 与配置无关.
+    await vscode.commands.executeCommand('workbench.action.debug.disconnect', undefined, { sessionId: first.session.id });
+    await until(() => first.terminated, 20_000, 'the end of the first session');
+    const request = first.received.find(m => m.type === 'request' && m.command === 'disconnect');
+    const disconnect = first.messages.find(m => m.type === 'response' && m.command === 'disconnect');
+    check(first.terminated && disconnect?.success !== false && request?.arguments?.terminateDebuggee !== true, `${label}: disconnected, the script keeps running`,
+        `disconnect ${disconnect ? (disconnect.success ? 'answered' : 'failed') : 'not seen'}, terminateDebuggee ${request?.arguments?.terminateDebuggee}`);
+    const bp = addBreakpoint(vscode.Uri.file(file), LINES.loopTick);
+    try {
+        const t0 = Date.now();
+        // The launch sent the text of the file, so its source is named after the file; the attach maps it back.
+        // zh-CN: 启动时下发的是文件文本, 源以文件名命名; 附加时把它映射回本地文件.
+        const again = await start({
+            type: 'autojs6', request: 'attach', name: `${label} (attach)`, targetName: path.basename(file),
+            pathMappings: [ { localPath: file, remoteName: path.basename(file) } ],
+        });
+        const stop = await waitStop(again, 1);
+        const frames = await stack(again, stop.body.threadId);
+        const values = await variables(again, frames[0].id);
+        const ticks = Number(values.get('ticks'));
+        check(samePath(frames[0]?.source?.path, file) && frames[0]?.line === LINES.loopTick && ticks > 0, `${label}: attach found the running script`,
+            `line ${frames[0]?.line}, ticks ${ticks > 0 ? '> 0' : values.get('ticks')}, ${Date.now() - t0} ms to the stop`);
+        vscode.debug.removeBreakpoints([ bp ]);
+        const scopes = await again.session.customRequest('scopes', { frameId: frames[0].id });
+        for (const scope of scopes.scopes || []) {
+            const listed = scope.variablesReference ? await again.session.customRequest('variables', { variablesReference: scope.variablesReference, start: 0, count: 200 }) : { variables: [] };
+            if ((listed.variables || []).some((v: any) => v.name === 'deadline')) {
+                await again.session.customRequest('setVariable', { variablesReference: scope.variablesReference, name: 'deadline', value: '0' });
+                break;
+            }
+        }
+        await again.session.customRequest('continue', { threadId: stop.body.threadId });
+        await until(() => again.terminated, 30_000, 'the end of the attached script');
+        check(again.terminated, `${label}: the script ended after the changed value`);
+    } finally {
+        vscode.debug.removeBreakpoints([ bp ]);
+    }
+}
+
 const PROBE = 'io.github.supermonster003.autojs6.plugin.three.probe.debugger';
 
 function adbShell(...args: string[]): string {
@@ -501,6 +657,10 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     'q117-mts': () => q117('q117-mts', { program: path.join(workspace, 'node', 'entry.mts') }, path.join(workspace, 'node', 'entry.mts')),
     'q117-cts': () => q117('q117-cts', { program: path.join(workspace, 'node', 'entry.cts') }, path.join(workspace, 'node', 'entry.cts')),
     'q117-project-ts': () => q117('q117-project-ts', { project: path.join(workspace, NODE_PROJECT_NAME) }, path.join(workspace, NODE_PROJECT_NAME, 'main.ts')),
+    'e4-conditional': conditionalBreakpoint,
+    'e4-logpoint': logpoint,
+    'e4-inspect': inspect,
+    'e4-reconnect': reconnect,
     'lan-key-js': lanKeyFile,
     'lan-node': lanNode,
     'lan-revoke': lanRevoke,
@@ -512,6 +672,7 @@ export async function run(): Promise<void> {
             const r = record(session);
             return {
                 onDidSendMessage: m => r.messages.push(m),
+                onWillReceiveMessage: m => r.received.push(m),
                 onExit: () => (r.terminated = true),
                 onWillStopSession: () => undefined,
             };
@@ -522,7 +683,7 @@ export async function run(): Promise<void> {
     const traced = process.env.AJ6_ITEST_JS_TRACE
         ? vscode.debug.registerDebugConfigurationProvider('node', { resolveDebugConfiguration: (_, c) => ({ ...c, trace: { logFile: process.env.AJ6_ITEST_JS_TRACE, stdio: false } }) })
         : undefined;
-    const wanted = (process.env.AJ6_ITEST_SCENARIOS || 'adb-js,tunnel-js,adb-ts,adb-current-file,adb-project,adb-device-file,adb-child,node-entry,node-mts-bp,node-project-bp,q117-mts,q117-cts,q117-project-ts')
+    const wanted = (process.env.AJ6_ITEST_SCENARIOS || 'adb-js,tunnel-js,adb-ts,adb-current-file,adb-project,adb-device-file,adb-child,node-entry,node-mts-bp,node-project-bp,q117-mts,q117-cts,q117-project-ts,e4-conditional,e4-logpoint,e4-inspect,e4-reconnect')
         .split(',').map(s => s.trim()).filter(Boolean);
     try {
         const api = vscode.extensions.getExtension('003.autojs6-vscode-ext')!;

@@ -29,6 +29,23 @@ export const FILES: Record<string, string[]> = {
         'while (engines.all().length > 1 && Date.now() < deadline) sleep(200);',
         "console.log('parent done');",
     ],
+    'rhino/e4.js': [
+        'var total = 0;',
+        'for (var i = 1; i <= 3; i++) {',
+        '    total += i;',
+        '}',
+        "var message = 'total ' + total;",
+        'console.log(message);',
+    ],
+    'rhino/loop.js': [
+        'var ticks = 0;',
+        'var deadline = Date.now() + 90000;',
+        'while (Date.now() < deadline) {',
+        '    ticks++;',
+        '    sleep(200);',
+        '}',
+        "console.log('loop done');",
+    ],
     'rhino/typed.ts': [
         'interface Point { x: number; y: number }',
         'function norm(p: Point): number {',
@@ -91,6 +108,8 @@ export const LINES = {
     deviceReturn: 4,
     nodeReturn: 4,
     childLabel: 4,
+    demoLoopBody: 3,
+    loopTick: 4,
 };
 
 export function writeFixtures(root: string) {

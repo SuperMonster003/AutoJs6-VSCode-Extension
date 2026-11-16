@@ -8,15 +8,17 @@
  * ones), AJ6_ITEST_WORK (work folder, default under the OS temp folder), VSCODE_EXECUTABLE (default: the installed
  * VS Code, else a downloaded one); the `lan-*` scenarios need AJ6_ITEST_LAN_HOST (the phone's address) and
  * AJ6_ITEST_STATE (the state file after `debug_device.py lan`, whose pairing key and record id are passed on without
- * being printed).
+ * being printed). AJ6_ITEST_VSIX (a packaged .vsix): install it into the isolated extensions folder with the VS Code
+ * command line and run the scenarios against the installed extension instead of this source folder (P5.5).
  * zh-CN: 环境变量见上; `lan-*` 场景需要 AJ6_ITEST_LAN_HOST (手机地址) 与 AJ6_ITEST_STATE (`debug_device.py lan` 之后的状态文件, 其中的配对密钥与
- * 记录 id 原样传下去, 不打印).
+ * 记录 id 原样传下去, 不打印). AJ6_ITEST_VSIX (打包好的 .vsix): 用 VS Code 命令行把它装进隔离的扩展目录, 场景对着装好的扩展运行, 而不是本源码目录 (P5.5).
  */
 
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { runTests } from '@vscode/test-electron';
+import { execFileSync } from 'child_process';
+import { resolveCliArgsFromVSCodeExecutablePath, runTests } from '@vscode/test-electron';
 import { writeFixtures } from './fixtures';
 
 const INSTALLED_VSCODE = [
@@ -39,6 +41,27 @@ async function main() {
     fs.writeFileSync(path.join(userDir, 'settings.json'), JSON.stringify({ 'autojs6.log.debug': true, 'workbench.startupEditor': 'none' }, null, 4));
     const startedAt = Date.now();
     const executable = process.env.VSCODE_EXECUTABLE || INSTALLED_VSCODE.find(p => fs.existsSync(p));
+    const userData = path.join(work, 'user-data');
+    const extensionsDir = path.join(work, 'extensions');
+    let developmentPath = root;
+    const vsix = process.env.AJ6_ITEST_VSIX;
+    if (vsix) {
+        // The installed package is the one under test; a stub without code stands in as the development extension.
+        // zh-CN: 被测的是装好的包; 一个没有代码的占位扩展充当开发扩展.
+        fs.rmSync(extensionsDir, { recursive: true, force: true });
+        if (!executable) {
+            console.log('FAIL install the vsix | no VS Code executable');
+            process.exit(1);
+        }
+        const [ cli, ...cliArgs ] = resolveCliArgsFromVSCodeExecutablePath(executable);
+        const out = execFileSync(cli, [ ...cliArgs, `--user-data-dir=${userData}`, `--extensions-dir=${extensionsDir}`, '--install-extension', path.resolve(vsix), '--force' ],
+            { encoding: 'utf8', shell: process.platform === 'win32', timeout: 120_000 });
+        const installed = fs.readdirSync(extensionsDir).filter(n => n.startsWith('003.autojs6-vscode-ext-'));
+        console.log(`${installed.length === 1 ? 'PASS' : 'FAIL'} install the vsix | ${installed.join(', ') || out.trim().slice(-120)}`);
+        developmentPath = path.join(work, 'stub-extension');
+        fs.mkdirSync(developmentPath, { recursive: true });
+        fs.writeFileSync(path.join(developmentPath, 'package.json'), JSON.stringify({ name: 'aj6-itest-stub', publisher: 'aj6-itest', version: '0.0.1', engines: { vscode: '^1.75.0' } }));
+    }
     const pairing: Record<string, string> = {};
     if (process.env.AJ6_ITEST_STATE) {
         const state = JSON.parse(fs.readFileSync(process.env.AJ6_ITEST_STATE, 'utf8'));
@@ -49,16 +72,18 @@ async function main() {
     }
     const code = await runTests({
         vscodeExecutablePath: executable,
-        extensionDevelopmentPath: root,
+        extensionDevelopmentPath: developmentPath,
         extensionTestsPath: path.join(__dirname, 'suite'),
         launchArgs: [
             workspace,
-            '--disable-extensions',
+            // Only the extension under test: with a vsix the isolated extensions folder holds nothing else.
+            // zh-CN: 只有被测扩展: 用 vsix 时隔离的扩展目录里没有别的扩展.
+            ...(vsix ? [] : [ '--disable-extensions' ]),
             '--disable-workspace-trust',
             '--skip-welcome',
             '--skip-release-notes',
-            `--user-data-dir=${path.join(work, 'user-data')}`,
-            `--extensions-dir=${path.join(work, 'extensions')}`,
+            `--user-data-dir=${userData}`,
+            `--extensions-dir=${extensionsDir}`,
         ],
         extensionTestsEnv: {
             AJ6_ITEST_RESULT: result,
