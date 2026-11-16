@@ -6,7 +6,7 @@
   "text_full_changelog": "전체 변경 기록",
   "h2_documentation": "다국어 문서",
   "p_documentation": "`.readme/`와 `.changelog/`의 언어 JSON 및 템플릿을 수정한 뒤 문서를 다시 생성하세요. 생성된 Markdown을 직접 편집하지 마세요. 루트 README는 중국어 간체입니다. 다음 명령에는 Python 3.10 이상이 필요하며 추가 패키지는 필요하지 않습니다. Windows에서는 `python` 대신 `py`를 쓸 수 있습니다. `--check`는 언어, 필드, 과거 버전과 날짜, 문장 부호, 생성 파일을 쓰기 없이 검증하며 CI도 같은 검사를 수행합니다.",
-  "p_development": "컴패니언 팩 명령이 쓰는 라이브러리 `autojs6-companion`이 npm에 게시되기 전까지 `package.json`은 로컬 경로 `file:../AutoJs6-Companion-CLI`로 참조합니다. AutoJs6-Companion-CLI 저장소를 이 저장소와 같은 단계의 디렉터리에 두고 먼저 그곳에서 `npm install`과 `npm run build`를 실행하세요. `npm run bundle`이 이를 `dist/extension.js`에 포함하므로 패키징한 vsix는 이에 의존하지 않습니다.",
+  "p_development": "컴패니언 팩 명령은 npm의 `autojs6-companion@^1.1.0` 라이브러리를 사용하며, `package.json`의 `devDependencies`에 선언되어 있습니다. 이 저장소에서 `npm install`을 실행하면 설치됩니다. `npm run bundle`은 라이브러리를 `dist/extension.js`에 포함하므로, 패키징된 VSIX 사용자는 명령줄 도구를 따로 설치할 필요가 없습니다.",
   "vscode000": "AutoJs6 (AutoJs6 디버깅 도구 / VSCode 확장 기능)",
   "vscode001": "AutoJs6 VSCode 개발 확장 기능",
   "vscode002": "[AutoJs6](https://github.com/SuperMonster003/AutoJs6) 스크립트의 디버깅 및 실행을 지원하는 [VSCode](https://code.visualstudio.com/) 확장 기능",

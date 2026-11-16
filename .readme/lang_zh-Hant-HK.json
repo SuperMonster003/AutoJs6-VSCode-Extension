@@ -6,7 +6,7 @@
   "text_full_changelog": "完整更新日誌",
   "h2_documentation": "多語言文件",
   "p_documentation": "請編輯 `.readme/` 與 `.changelog/` 中的語言 JSON 和模板後重新生成文件, 不要直接修改生成的 Markdown. 根 README 使用簡體中文. 下列命令需要 Python 3.10 或更新版本, 無需額外 Python 套件; Windows 可用 `py` 取代 `python`. `--check` 只讀驗證語言集合, 欄位, 歷史版本與日期, 標點和生成結果, CI 同樣執行此檢查.",
-  "p_development": "伴生包命令使用的庫 `autojs6-companion` 發佈到 npm 之前, `package.json` 以本地路徑 `file:../AutoJs6-Companion-CLI` 引用它: 把 AutoJs6-Companion-CLI 倉庫放在本倉庫的同級目錄, 先在其中運行 `npm install` 與 `npm run build`. `npm run bundle` 把它打進 `dist/extension.js`, 打包出的 vsix 不依賴它.",
+  "p_development": "伴生包命令使用 npm 上的程式庫 `autojs6-companion@^1.1.0`, 在 `package.json` 的 `devDependencies` 中宣告. 在本儲存庫執行 `npm install` 即可安裝. `npm run bundle` 將程式庫打包進 `dist/extension.js`, 使用打包後的 VSIX 毋須另行安裝命令列工具.",
   "vscode000": "AutoJs6 (AutoJs6 調試工具 (VSCode 插件)",
   "vscode001": "AutoJs6 VSCode 開發插件",
   "vscode002": "支持 [AutoJs6](https://github.com/SuperMonster003/AutoJs6) 腳本調試與運行的 [VSCode](https://code.visualstudio.com/) 插件",

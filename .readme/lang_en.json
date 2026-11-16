@@ -6,7 +6,7 @@
   "text_full_changelog": "Full changelog",
   "h2_documentation": "Multilingual documentation",
   "p_documentation": "Edit the language JSON and templates in `.readme/` and `.changelog/`, then regenerate the documents. Do not edit generated Markdown directly. The root README uses Simplified Chinese. These commands require Python 3.10 or newer without extra Python packages; Windows can use `py` instead of `python`. `--check` validates languages, fields, historical versions and dates, punctuation, and generated files without writing. CI runs the same check.",
-  "p_development": "Until the library `autojs6-companion` of the companion pack commands is on npm, `package.json` refers to it by the local path `file:../AutoJs6-Companion-CLI`: put the AutoJs6-Companion-CLI repository next to this one and run `npm install` and `npm run build` in it first. `npm run bundle` puts it into `dist/extension.js`, so the packaged vsix does not depend on it.",
+  "p_development": "The companion pack commands use the library `autojs6-companion@^1.1.0` from npm, declared in `devDependencies` in `package.json`. Run `npm install` in this repository to install it. `npm run bundle` includes the library in `dist/extension.js`, so users of the packaged VSIX do not need to install the command line tool separately.",
   "vscode000": "AutoJs6 (AutoJs6 debugger, VSCode extension)",
   "vscode001": "AutoJs6 VSCode development extension",
   "vscode002": "A [VSCode](https://code.visualstudio.com/) extension for debugging and running [AutoJs6](https://github.com/SuperMonster003/AutoJs6) scripts",

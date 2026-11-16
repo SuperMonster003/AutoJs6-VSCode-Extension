@@ -6,7 +6,7 @@
   "text_full_changelog": "Registro completo",
   "h2_documentation": "Documentación multilingüe",
   "p_documentation": "Edite los JSON de idiomas y plantillas de `.readme/` y `.changelog/` y regenere los documentos. No modifique directamente el Markdown generado. El README raíz usa chino simplificado. Estos comandos requieren Python 3.10 o posterior sin paquetes adicionales; Windows permite `py` en lugar de `python`. `--check` valida idiomas, campos, versiones y fechas históricas, puntuación y archivos generados sin escribir. CI ejecuta la misma comprobación.",
-  "p_development": "Mientras la biblioteca `autojs6-companion` de los comandos de paquetes complementarios no esté publicada en npm, `package.json` la referencia por la ruta local `file:../AutoJs6-Companion-CLI`: coloque el repositorio AutoJs6-Companion-CLI junto a este y ejecute antes en él `npm install` y `npm run build`. `npm run bundle` la incluye en `dist/extension.js`, así que el vsix generado no depende de ella.",
+  "p_development": "Los comandos de paquetes complementarios usan la biblioteca `autojs6-companion@^1.1.0` de npm, declarada en `devDependencies` de `package.json`. Ejecute `npm install` en este repositorio para instalarla. `npm run bundle` incluye la biblioteca en `dist/extension.js`, por lo que los usuarios del VSIX empaquetado no necesitan instalar la herramienta de línea de comandos por separado.",
   "vscode000": "AutoJs6 (depurador de AutoJs6, extensión de VSCode)",
   "vscode001": "Extensión de desarrollo de AutoJs6 VSCode",
   "vscode002": "Extensión de [VSCode](https://code.visualstudio.com/) para depurar y ejecutar scripts de [AutoJs6](https://github.com/SuperMonster003/AutoJs6)",

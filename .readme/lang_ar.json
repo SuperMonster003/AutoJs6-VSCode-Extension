@@ -6,7 +6,7 @@
   "text_full_changelog": "سجل التغييرات الكامل",
   "h2_documentation": "الوثائق متعددة اللغات",
   "p_documentation": "عدل ملفات JSON اللغوية والقوالب في `.readme/` و `.changelog/` ثم أعد توليد الوثائق دون تحرير Markdown المولد مباشرة. يستخدم README الجذر الصينية المبسطة. تتطلب الأوامر Python 3.10 أو أحدث دون حزم إضافية; يمكن استخدام `py` بدلا من `python` في Windows. يتحقق `--check` من اللغات والحقول والإصدارات والتواريخ السابقة والترقيم والملفات المولدة دون كتابة. تنفذ CI التحقق نفسه.",
-  "p_development": "إلى أن تنشر مكتبة `autojs6-companion` التي تستخدمها أوامر الحزم المرافقة على npm, يشير إليها `package.json` بالمسار المحلي `file:../AutoJs6-Companion-CLI`: ضع مستودع AutoJs6-Companion-CLI بجوار هذا المستودع وشغل فيه أولا `npm install` و `npm run build`. يدمجها `npm run bundle` في `dist/extension.js`, لذا لا يعتمد ملف vsix الناتج عليها.",
+  "p_development": "تستخدم أوامر الحزم المرافقة المكتبة `autojs6-companion@^1.1.0` من npm, والمعلنة في `devDependencies` داخل `package.json`. نفذ `npm install` في هذا المستودع لتثبيتها. يضم `npm run bundle` المكتبة في `dist/extension.js`, لذلك لا يحتاج مستخدمو حزمة VSIX إلى تثبيت أداة سطر الأوامر بشكل منفصل.",
   "vscode000": "AutoJs6 (أداة تصحيح AutoJs6, إضافة VSCode)",
   "vscode001": "إضافة تطوير AutoJs6 VSCode",
   "vscode002": "إضافة [VSCode](https://code.visualstudio.com/) تدعم تصحيح سكربتات [AutoJs6](https://github.com/SuperMonster003/AutoJs6) وتشغيلها",

@@ -378,11 +378,11 @@
 
 ### v1.3.0
 
-###### 2026/11/16
+###### 2026/11/17
 
+* `ヒント` コンパニオンパックのコマンドはコマンドラインツール `autojs6-companion` と同じコードを使い, 概要を出力パネル "AutoJs6 Companion Pack" に書く. 公式プラグインインデックスの読み取りには VS Code 1.82 以降が必要で, それより前のバージョンでは検査とオフラインのデプロイのみ
 * `機能` コンパニオンパックのコマンド "コンパニオンパック: デバイスへデプロイ (Companion Pack: Deploy to Devices)": ADB でコンパニオンパック (`.aj6pack`) を 1 台または複数のデバイスへデプロイ. 進行状況の表示とドライランに対応. 通常はそのままデプロイし, デプロイする部分, プラグインのバージョン, 設定のカテゴリ, プラグインの設定, 既存のファイル, AutoJs6 のパッケージは "オプション" にまとめた. 暗号化された設定のパスワードは表示せずに入力し, 使用後に消去 (AutoJs6 6.8.1+ が必要)
 * `機能` "コンパニオンパック: 検査 (Companion Pack: Inspect)" でコンパニオンパックの構造, チェックサム, 署名を確認. "コンパニオンパック: 作成 (Companion Pack: Make)" で公式プラグインインデックスからプラグインを選び, 設定, 権限, ファイル, AutoJs6 のパッケージを加えてコンパニオンパックを作成. エクスプローラーで `.aj6pack` ファイルを右クリックして直接検査やデプロイができる
-* `ヒント` コンパニオンパックのコマンドはコマンドラインツール `autojs6-companion` と同じコードを使い, 概要を出力パネル "AutoJs6 Companion Pack" に書く. 公式プラグインインデックスの読み取りには VS Code 1.82 以降が必要で, それより前のバージョンでは検査とオフラインのデプロイのみ
 
 ### v1.2.0
 
@@ -446,4 +446,4 @@ python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
 
-コンパニオンパックのコマンドが使うライブラリ `autojs6-companion` が npm に公開されるまで, `package.json` はローカルパス `file:../AutoJs6-Companion-CLI` で参照します. AutoJs6-Companion-CLI リポジトリをこのリポジトリと同じ階層に置き, 先にそこで `npm install` と `npm run build` を実行してください. `npm run bundle` がそれを `dist/extension.js` に取り込むので, パッケージした vsix はそれに依存しません.
+コンパニオンパックのコマンドは npm のライブラリ `autojs6-companion@^1.1.0` を使い, `package.json` の `devDependencies` に指定しています. このリポジトリで `npm install` を実行してインストールしてください. `npm run bundle` がライブラリを `dist/extension.js` に含めるため, パッケージ化した VSIX の利用者はコマンドラインツールを別途インストールする必要はありません.

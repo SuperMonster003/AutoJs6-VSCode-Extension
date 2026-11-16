@@ -378,11 +378,11 @@ Exemple:
 
 ### v1.3.0
 
-###### 2026/11/16
+###### 2026/11/17
 
+* `Note` Les commandes de pack compagnon partagent leur code avec l'outil en ligne de commande `autojs6-companion` et écrivent leurs résumés dans le panneau de sortie "AutoJs6 Companion Pack"; lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
 * `Fonctionnalité` Commande de pack compagnon "Pack compagnon: déployer sur les appareils (Companion Pack: Deploy to Devices)": déploie un pack compagnon (`.aj6pack`) par ADB sur un ou plusieurs appareils, avec la progression et une simulation; le cas courant déploie directement, et les parties à déployer, les versions des plugins, les catégories de paramètres, les paramètres des plugins, les fichiers existants et le paquet AutoJs6 sont sous "Options"; le mot de passe des paramètres chiffrés est saisi masqué et effacé après usage (nécessite AutoJs6 6.8.1+)
 * `Fonctionnalité` "Pack compagnon: vérifier (Companion Pack: Inspect)" contrôle la structure, les sommes de contrôle et les signatures d'un pack compagnon; "Pack compagnon: créer (Companion Pack: Make)" en crée un à partir des plugins de l'index officiel, avec paramètres, autorisations, fichiers et paquet AutoJs6; le menu contextuel des fichiers `.aj6pack` de l'Explorateur les vérifie et les déploie directement
-* `Note` Les commandes de pack compagnon partagent leur code avec l'outil en ligne de commande `autojs6-companion` et écrivent leurs résumés dans le panneau de sortie "AutoJs6 Companion Pack"; lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
 
 ### v1.2.0
 
@@ -446,4 +446,4 @@ python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
 
-Tant que la bibliothèque `autojs6-companion` des commandes de pack compagnon n'est pas publiée sur npm, `package.json` la référence par le chemin local `file:../AutoJs6-Companion-CLI`: placez le dépôt AutoJs6-Companion-CLI à côté de ce dépôt et exécutez d'abord `npm install` et `npm run build` dans celui-ci. `npm run bundle` l'intègre à `dist/extension.js`, le vsix produit n'en dépend donc pas.
+Les commandes de packs compagnons utilisent la bibliothèque `autojs6-companion@^1.1.0` de npm, déclarée dans `devDependencies` de `package.json`. Exécutez `npm install` dans ce dépôt pour l'installer. `npm run bundle` inclut la bibliothèque dans `dist/extension.js`, donc les utilisateurs du VSIX empaqueté n'ont pas besoin d'installer séparément l'outil en ligne de commande.

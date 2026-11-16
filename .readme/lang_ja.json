@@ -6,7 +6,7 @@
   "text_full_changelog": "すべての変更履歴",
   "h2_documentation": "多言語ドキュメント",
   "p_documentation": "`.readme/` と `.changelog/` の言語 JSON とテンプレートを編集し, 文書を再生成してください. 生成 Markdown は直接編集しません. ルート README は簡体字中国語です. 次のコマンドには Python 3.10 以降が必要で追加パッケージは不要です. Windows では `python` の代わりに `py` も使えます. `--check` は言語, キー, 過去の版と日付, 句読点, 生成物を書き込みなしで検証し, CI も同じ検証を行います.",
-  "p_development": "コンパニオンパックのコマンドが使うライブラリ `autojs6-companion` が npm に公開されるまで, `package.json` はローカルパス `file:../AutoJs6-Companion-CLI` で参照します. AutoJs6-Companion-CLI リポジトリをこのリポジトリと同じ階層に置き, 先にそこで `npm install` と `npm run build` を実行してください. `npm run bundle` がそれを `dist/extension.js` に取り込むので, パッケージした vsix はそれに依存しません.",
+  "p_development": "コンパニオンパックのコマンドは npm のライブラリ `autojs6-companion@^1.1.0` を使い, `package.json` の `devDependencies` に指定しています. このリポジトリで `npm install` を実行してインストールしてください. `npm run bundle` がライブラリを `dist/extension.js` に含めるため, パッケージ化した VSIX の利用者はコマンドラインツールを別途インストールする必要はありません.",
   "vscode000": "AutoJs6 (AutoJs6 デバッグツール / VSCode 拡張機能)",
   "vscode001": "AutoJs6 VSCode 開発用拡張機能",
   "vscode002": "[AutoJs6](https://github.com/SuperMonster003/AutoJs6) のスクリプトのデバッグと実行に対応した [VSCode](https://code.visualstudio.com/) 拡張機能",

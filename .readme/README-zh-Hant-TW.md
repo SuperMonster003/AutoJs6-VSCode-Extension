@@ -378,11 +378,11 @@
 
 ### v1.3.0
 
-###### 2026/11/16
+###### 2026/11/17
 
+* `提示` 伴生包命令與命令列工具 `autojs6-companion` 使用同一套程式碼, 摘要寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方外掛索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 * `新增` 伴生包命令 "伴生包: 部署到裝置 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台裝置, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 外掛版本, 設定分類, 外掛設定, 同名檔案與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 雜湊值與簽章; "伴生包: 製作 (Companion Pack: Make)" 從官方外掛索引挑選外掛, 加入設定, 權限, 檔案與 AutoJs6 安裝包後製作伴生包; 檔案總管中 `.aj6pack` 檔案的右鍵選單可直接檢查與部署
-* `提示` 伴生包命令與命令列工具 `autojs6-companion` 使用同一套程式碼, 摘要寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方外掛索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 
 ### v1.2.0
 
@@ -446,4 +446,4 @@ python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
 
-伴生包命令使用的程式庫 `autojs6-companion` 發布到 npm 之前, `package.json` 以本機路徑 `file:../AutoJs6-Companion-CLI` 參照它: 把 AutoJs6-Companion-CLI 儲存庫放在本儲存庫的同層目錄, 先在其中執行 `npm install` 與 `npm run build`. `npm run bundle` 把它打包進 `dist/extension.js`, 打包出的 vsix 不依賴它.
+伴生包命令使用 npm 上的函式庫 `autojs6-companion@^1.1.0`, 在 `package.json` 的 `devDependencies` 中宣告. 在本存放庫執行 `npm install` 即可安裝. `npm run bundle` 將函式庫打包進 `dist/extension.js`, 使用打包後的 VSIX 不需另行安裝命令列工具.

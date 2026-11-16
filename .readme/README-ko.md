@@ -378,11 +378,11 @@
 
 ### v1.3.0
 
-###### 2026/11/16
+###### 2026/11/17
 
+* `안내` 컴패니언 팩 명령은 명령줄 도구 `autojs6-companion`과 같은 코드를 쓰며 요약을 출력 패널 "AutoJs6 Companion Pack"에 기록; 공식 플러그인 색인을 읽으려면 VS Code 1.82 이상이 필요하며, 그 이전 버전에서는 검사와 오프라인 배포만 가능
 * `기능` 컴패니언 팩 명령 "컴패니언 팩: 기기에 배포 (Companion Pack: Deploy to Devices)": ADB로 컴패니언 팩 (`.aj6pack`)을 한 대 또는 여러 대의 기기에 배포하며 진행 상황 표시와 시험 실행을 지원; 보통은 바로 배포하고, 배포할 부분, 플러그인 버전, 설정 범주, 플러그인 설정, 기존 파일, AutoJs6 패키지는 "옵션"에 모음; 암호화된 설정의 비밀번호는 보이지 않게 입력하고 사용 후 지움 (AutoJs6 6.8.1+ 필요)
 * `기능` "컴패니언 팩: 검사 (Companion Pack: Inspect)"로 컴패니언 팩의 구조, 체크섬과 서명을 확인; "컴패니언 팩: 만들기 (Companion Pack: Make)"로 공식 플러그인 색인에서 플러그인을 고르고 설정, 권한, 파일과 AutoJs6 패키지를 더해 컴패니언 팩을 만듦; 탐색기에서 `.aj6pack` 파일의 마우스 오른쪽 메뉴로 바로 검사하고 배포할 수 있음
-* `안내` 컴패니언 팩 명령은 명령줄 도구 `autojs6-companion`과 같은 코드를 쓰며 요약을 출력 패널 "AutoJs6 Companion Pack"에 기록; 공식 플러그인 색인을 읽으려면 VS Code 1.82 이상이 필요하며, 그 이전 버전에서는 검사와 오프라인 배포만 가능
 
 ### v1.2.0
 
@@ -446,4 +446,4 @@ python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
 
-컴패니언 팩 명령이 쓰는 라이브러리 `autojs6-companion`이 npm에 게시되기 전까지 `package.json`은 로컬 경로 `file:../AutoJs6-Companion-CLI`로 참조합니다. AutoJs6-Companion-CLI 저장소를 이 저장소와 같은 단계의 디렉터리에 두고 먼저 그곳에서 `npm install`과 `npm run build`를 실행하세요. `npm run bundle`이 이를 `dist/extension.js`에 포함하므로 패키징한 vsix는 이에 의존하지 않습니다.
+컴패니언 팩 명령은 npm의 `autojs6-companion@^1.1.0` 라이브러리를 사용하며, `package.json`의 `devDependencies`에 선언되어 있습니다. 이 저장소에서 `npm install`을 실행하면 설치됩니다. `npm run bundle`은 라이브러리를 `dist/extension.js`에 포함하므로, 패키징된 VSIX 사용자는 명령줄 도구를 따로 설치할 필요가 없습니다.

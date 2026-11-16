@@ -19,8 +19,12 @@
   },
   "$data": {
     "v1.3.0": {
-      "released_date": "2026/11/16",
+      "released_date": "2026/11/17",
       "entries": [
+        {
+          "category": "hint",
+          "text": "伴生包命令与命令行工具 `autojs6-companion` 使用同一套代码, 汇总写入输出面板 \"AutoJs6 Companion Pack\"; 读取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能检查与离线部署"
+        },
         {
           "category": "feature",
           "text": "伴生包命令 \"伴生包: 部署到设备 (Companion Pack: Deploy to Devices)\": 经 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台设备, 显示进度, 可演练; 常用的直接部署, 部署哪些部分, 插件版本, 设置分类, 插件设置, 同名文件与 AutoJs6 安装包放在 \"选项\" 中; 加密设置的密码不回显输入, 用后即清除 (需要 AutoJs6 6.8.1+)"
@@ -28,10 +32,6 @@
         {
           "category": "feature",
           "text": "\"伴生包: 检查 (Companion Pack: Inspect)\" 核对伴生包的结构, 校验值与签名; \"伴生包: 制作 (Companion Pack: Make)\" 从官方插件索引挑选插件, 加入设置, 权限, 文件与 AutoJs6 安装包后制作伴生包; 资源管理器中 `.aj6pack` 文件的右键菜单可直接检查与部署"
-        },
-        {
-          "category": "hint",
-          "text": "伴生包命令与命令行工具 `autojs6-companion` 使用同一套代码, 汇总写入输出面板 \"AutoJs6 Companion Pack\"; 读取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能检查与离线部署"
         }
       ]
     },
