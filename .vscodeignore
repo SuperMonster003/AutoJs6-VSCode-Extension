@@ -9,6 +9,7 @@ src/**
 node_modules/**
 .gitignore
 tsconfig.json
+esbuild.mjs
 vsc-extension-quickstart.md
 roadmap.md
 sync.ffs_db

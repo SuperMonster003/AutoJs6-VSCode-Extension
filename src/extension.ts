@@ -25,6 +25,7 @@ import { Settings } from './settings';
 import { confirm, pickNetworkInterface, showErrorWithAction, showMultiPick, showPick } from './ui';
 import { setLanguage, t } from './i18n';
 import { DebugSupport } from './debug';
+import { CompanionCommands } from './companion/commands';
 
 const EXTENSION_NAME = 'AutoJs6 VSCode Extension';
 const IP_LOOP_BACK = '127.0.0.1';
@@ -167,6 +168,7 @@ export class Extension implements vscode.Disposable, PairingHandler {
     private readonly statusBar: vscode.StatusBarItem;
     private readonly disposables: vscode.Disposable[] = [];
     readonly debug: DebugSupport;
+    readonly companion: CompanionCommands;
     private lastActiveEditor: TextEditor | undefined;
     private project: Project | null = null;
     private readonly adbForwards = new Map<string, number[]>();
@@ -202,6 +204,11 @@ export class Extension implements vscode.Disposable, PairingHandler {
             },
         });
         this.disposables.push(this.debug);
+
+        // Companion pack commands (companion roadmap P9.3 / P9.4). zh-CN: 伴生包命令 (伴生包路线图 P9.3 / P9.4).
+        this.companion = new CompanionCommands(this.adb);
+        this.companion.register(context);
+        this.disposables.push(this.companion);
     }
 
     /* Lifecycle. zh-CN: 生命周期. */
@@ -1311,6 +1318,7 @@ export function activate(context: vscode.ExtensionContext) {
         connectForTests: (kind: 'adb' | 'lan', serialOrHost: string, port?: number) => active.connectForTests(kind, serialOrHost, port),
         storePairingKeyForTests: (deviceId: string, key: string, deviceName: string) => active.debug.storePairingKeyForTests(deviceId, key, deviceName),
         hasPairingKeyForTests: (deviceId: string) => active.debug.hasPairingKeyForTests(deviceId),
+        companion: active.companion,
     };
 }
 
