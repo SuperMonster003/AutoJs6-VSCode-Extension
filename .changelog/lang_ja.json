@@ -32,6 +32,14 @@
         {
           "category": "feature",
           "text": "\"コンパニオンパック: 検査 (Companion Pack: Inspect)\" でコンパニオンパックの構造, チェックサム, 署名を確認. \"コンパニオンパック: 作成 (Companion Pack: Make)\" で公式プラグインインデックスからプラグインを選び, 設定, 権限, ファイル, AutoJs6 のパッケージを加えてコンパニオンパックを作成. エクスプローラーで `.aj6pack` ファイルを右クリックして直接検査やデプロイができる"
+        },
+        {
+          "category": "improvement",
+          "text": "デバッグ: ペアリング待ちのヒントと README のよくある質問を 3-Probe Debugger 1.0.0 の動作に合わせて更新. スマートフォンは通知で確認し, 画面がオフのときは画面をオンにして全画面で表示する (ロック中も拒否はできるが, 許可するには先にロックを解除する). プラグインのホーム画面でも回答できる"
+        },
+        {
+          "category": "improvement",
+          "text": "デバッグ: エラーメッセージの \"詳細\" でプロジェクトドキュメントの \"スクリプトのデバッグ\" ガイドを開く"
         }
       ]
     },
@@ -40,7 +48,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "デバッガー \"AutoJs6\": デバイス上の JavaScript, TypeScript, Node.js スクリプトを VSCode でデバッグ. ブレークポイント, ステップ実行, コールスタック, 変数, ウォッチ, 条件付きブレークポイント, ログポイントに対応 (AutoJs6 6.8.1+ と 3-Probe Debugger プラグインが必要)"
+          "text": "デバッガー \"AutoJs6\": デバイス上の JavaScript, TypeScript, Node.js スクリプトを VSCode でデバッグ. ブレークポイント, ステップ実行, コールスタック, 変数, ウォッチ, 条件付きブレークポイント, ログポイントに対応 (AutoJs6 6.8.1+ と 3-Probe Debugger プラグイン 1.0.0+ が必要)"
         },
         {
           "category": "feature",
@@ -56,7 +64,7 @@
         },
         {
           "category": "feature",
-          "text": "Node.js スクリプトの起動後に VSCode 内蔵の JavaScript デバッガーを自動的にアタッチ. TypeScript ソースのブレークポイントはソースマップで対応付け"
+          "text": "Node.js スクリプトの起動後に VSCode 内蔵の JavaScript デバッガーを自動的にアタッチ. TypeScript ソースのブレークポイントはソースマップで対応付け (Node.js ランタイムプラグイン 2.2.0+ が必要)"
         },
         {
           "category": "feature",

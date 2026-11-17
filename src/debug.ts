@@ -58,7 +58,8 @@ interface SessionPlan {
 /** The custom event 3-Probe Debugger sends for a Node.js launch (P3.7, decision T115). zh-CN: 3-Probe Debugger 为 Node.js 启动发送的自定义事件. */
 export const NODE_INSPECTOR_EVENT = 'autojs6.nodeInspector';
 
-const DEBUG_DOCS_URL = 'https://docs.autojs6.com/';
+/** The "Debug Scripts" guide of the project docs. zh-CN: 项目文档的 "调试脚本" 指南. */
+const DEBUG_DOCS_URL = 'https://docs.autojs6.com/#/debugScripts';
 const AUTOJS6_RELEASES_URL = 'https://github.com/SuperMonster003/AutoJs6/releases/';
 const REMEMBERED_DEVICE_KEY = 'autojs6.debug.deviceId';
 /** The list of phones with a saved pairing key (names and dates only; the keys are in the secret storage). zh-CN: 保存了配对密钥的手机列表 (只有名称与日期; 密钥在机密存储里). */
@@ -804,7 +805,7 @@ export class DebugSupport implements vscode.Disposable {
     private showPairingHint(deviceName: string): vscode.Disposable {
         let finish: () => void = () => undefined;
         const done = new Promise<void>(resolve => finish = resolve);
-        vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t('AutoJs6: confirm this computer on {0}; 3-Probe Debugger asks in a notification on the phone (pull down the notification shade if it does not pop up)', deviceName) }, () => done);
+        vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t('AutoJs6: confirm this computer on {0}; 3-Probe Debugger asks in a notification on the phone, in full screen while the screen is off (unlock the phone to allow), or on its home page', deviceName) }, () => done);
         return { dispose: () => finish() };
     }
 

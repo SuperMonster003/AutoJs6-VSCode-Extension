@@ -70,7 +70,7 @@
     "AutoJs6: cannot attach the Node.js debugger: {0}": "AutoJs6: 无法附加 Node.js 调试器: {0}",
     "AutoJs6: cannot connect to 3-Probe Debugger at {0}:{1}: {2}": "AutoJs6: 无法连接 {0}:{1} 上的 3-Probe Debugger: {2}",
     "AutoJs6: child scripts join this session: separate child sessions need a TCP channel (ADB or LAN), not the tunnel": "AutoJs6: 子脚本将并入本会话: 独立的子会话需要 TCP 通道 (ADB 或局域网), 隧道不支持",
-    "AutoJs6: confirm this computer on {0}; 3-Probe Debugger asks in a notification on the phone (pull down the notification shade if it does not pop up)": "AutoJs6: 请在 {0} 上确认这台电脑; 3-Probe Debugger 在手机的通知中询问 (没有弹出时请下拉通知栏)",
+    "AutoJs6: confirm this computer on {0}; 3-Probe Debugger asks in a notification on the phone, in full screen while the screen is off (unlock the phone to allow), or on its home page": "AutoJs6: 请在 {0} 上确认这台电脑; 3-Probe Debugger 在手机的通知中询问, 熄屏时全屏显示 (允许前要先解锁), 也可以在插件首页回答",
     "AutoJs6: connect a device first, then start debugging": "AutoJs6: 请先连接设备, 再开始调试",
     "AutoJs6: could not reconnect to {0} (tried {1} times, last error: {2}); giving up": "AutoJs6: 无法重新连接 {0} (已尝试 {1} 次, 最近错误: {2}), 已停止重试",
     "AutoJs6: disconnected all connections ({0})": "AutoJs6 已断开所有连接 ({0})",

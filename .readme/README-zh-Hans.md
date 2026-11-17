@@ -337,7 +337,7 @@
 - 按 `F5` 时 VSCode 询问使用哪个调试器
     - 选择 "AutoJs6"; 也可以使用编辑器标题栏的 "调试脚本" 按钮, 或在 launch.json 中添加 AutoJs6 配置
 - 手机上没有出现是否允许这台电脑的询问
-    - 3-Probe Debugger 用通知询问: 请在系统设置中允许它发送通知; MIUI / HyperOS 等系统还要为该通知打开 "悬浮通知", 否则要下拉通知栏才能看到. 90 秒内未回答按拒绝计
+    - 3-Probe Debugger 以通知询问, 熄屏时亮屏并全屏显示 (锁屏状态下可以直接拒绝, 允许前要先解锁). 没有通知权限 (Android 13 及以上要允许插件发送通知) 或系统没有弹出通知 (MIUI / HyperOS 默认关闭新应用的悬浮通知) 时, 打开插件首页, 在待确认的请求上回答. 90 秒内未回答按拒绝计, 同一地址连续失败 3 次会被暂时拒绝
 - 手机每次都询问是否允许这台电脑
     - 选择 "允许并记住"; 选过 "仅本次", 删除过保存的密钥, 或在手机上撤销过这台电脑时会再次询问
 - 局域网调试一开始就结束, 提示与 3-Probe Debugger 的连接已关闭
@@ -383,16 +383,18 @@
 * `提示` 伴生包命令与命令行工具 `autojs6-companion` 使用同一套代码, 汇总写入输出面板 "AutoJs6 Companion Pack"; 读取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能检查与离线部署
 * `新增` 伴生包命令 "伴生包: 部署到设备 (Companion Pack: Deploy to Devices)": 经 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台设备, 显示进度, 可演练; 常用的直接部署, 部署哪些部分, 插件版本, 设置分类, 插件设置, 同名文件与 AutoJs6 安装包放在 "选项" 中; 加密设置的密码不回显输入, 用后即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 检查 (Companion Pack: Inspect)" 核对伴生包的结构, 校验值与签名; "伴生包: 制作 (Companion Pack: Make)" 从官方插件索引挑选插件, 加入设置, 权限, 文件与 AutoJs6 安装包后制作伴生包; 资源管理器中 `.aj6pack` 文件的右键菜单可直接检查与部署
+* `优化` 调试: 等待配对时的提示与 README 常见问题按 3-Probe Debugger 1.0.0 的行为更新: 手机以通知询问, 熄屏时亮屏并全屏显示 (锁屏时可以直接拒绝, 允许前要先解锁), 也可以在插件首页回答
+* `优化` 调试: 出错提示中的 "了解更多" 打开项目文档的 "调试脚本" 指南
 
 ### v1.2.0
 
 ###### 2026/11/16
 
-* `新增` 调试器 "AutoJs6": 在 VSCode 中调试设备上的 JavaScript, TypeScript 与 Node.js 脚本, 支持断点, 单步, 调用栈, 变量, 监视, 条件断点与日志点 (需要 AutoJs6 6.8.1+ 与 3-Probe Debugger 插件)
+* `新增` 调试器 "AutoJs6": 在 VSCode 中调试设备上的 JavaScript, TypeScript 与 Node.js 脚本, 支持断点, 单步, 调用栈, 变量, 监视, 条件断点与日志点 (需要 AutoJs6 6.8.1+ 与 3-Probe Debugger 插件 1.0.0+)
 * `新增` "调试脚本 (Debug Script)" 命令与编辑器标题栏按钮, 没有 launch.json 时按 `F5` 直接调试当前文件; 可调试单个文件 (含未保存的修改), 项目与设备文件 (`autojs6fs://`)
 * `新增` 调试通道自动选择 ADB 转发, 局域网直连或经 AutoJs6 连接的隧道, 也可通过调试配置的 `transport` 指定
 * `新增` 局域网调试的配对密钥: 手机上选择 "允许并记住" 后由 VSCode 保存在机密存储中, 电脑换地址后也不再询问; 新增 "忘记手机的调试配对密钥 (Forget a Phone's Debug Pairing Key)" 命令
-* `新增` Node.js 脚本启动后自动附加 VSCode 自带的 JavaScript 调试器, TypeScript 源文件中的断点经源映射对应回源文件
+* `新增` Node.js 脚本启动后自动附加 VSCode 自带的 JavaScript 调试器, TypeScript 源文件中的断点经源映射对应回源文件 (需要 Node.js 运行时插件 2.2.0+)
 * `新增` 子脚本可并入同一调试会话或使用独立的调试会话 (`childSessions`), 也可附加到调用了 `debugging.waitForAttach()` 的脚本
 * `新增` "选择调试设备 (Select Device for Debugging)" 命令, 以及插件未安装, 未启用或版本不兼容等情况的提示与操作入口
 * `优化` 通信协议文档 (protocol.md) 增补远程调试的请求 (`debug.info`, `debug.start`) 与隧道帧说明

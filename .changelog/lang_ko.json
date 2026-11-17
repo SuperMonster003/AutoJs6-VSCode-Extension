@@ -32,6 +32,14 @@
         {
           "category": "feature",
           "text": "\"컴패니언 팩: 검사 (Companion Pack: Inspect)\"로 컴패니언 팩의 구조, 체크섬과 서명을 확인; \"컴패니언 팩: 만들기 (Companion Pack: Make)\"로 공식 플러그인 색인에서 플러그인을 고르고 설정, 권한, 파일과 AutoJs6 패키지를 더해 컴패니언 팩을 만듦; 탐색기에서 `.aj6pack` 파일의 마우스 오른쪽 메뉴로 바로 검사하고 배포할 수 있음"
+        },
+        {
+          "category": "improvement",
+          "text": "디버깅: 페어링 대기 중 안내와 README 자주 묻는 질문을 3-Probe Debugger 1.0.0 동작에 맞게 갱신. 휴대폰은 알림으로 묻고, 화면이 꺼져 있으면 화면을 켜고 전체 화면으로 표시함 (잠금 상태에서도 거부는 가능, 허용하려면 먼저 잠금 해제). 플러그인 홈 화면에서도 답할 수 있음"
+        },
+        {
+          "category": "improvement",
+          "text": "디버깅: 오류 메시지의 \"자세히 알아보기\"가 프로젝트 문서의 \"스크립트 디버깅\" 가이드를 엶"
         }
       ]
     },
@@ -40,7 +48,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "\"AutoJs6\" 디버거: 기기의 JavaScript, TypeScript, Node.js 스크립트를 VSCode에서 디버깅. 중단점, 단계 실행, 호출 스택, 변수, 조사식, 조건부 중단점, 로그 지점 지원 (AutoJs6 6.8.1+ 및 3-Probe Debugger 플러그인 필요)"
+          "text": "\"AutoJs6\" 디버거: 기기의 JavaScript, TypeScript, Node.js 스크립트를 VSCode에서 디버깅. 중단점, 단계 실행, 호출 스택, 변수, 조사식, 조건부 중단점, 로그 지점 지원 (AutoJs6 6.8.1+ 및 3-Probe Debugger 플러그인 1.0.0+ 필요)"
         },
         {
           "category": "feature",
@@ -56,7 +64,7 @@
         },
         {
           "category": "feature",
-          "text": "Node.js 스크립트 실행 후 VSCode 내장 JavaScript 디버거를 자동 연결하며, TypeScript 소스의 중단점은 소스 맵으로 대응"
+          "text": "Node.js 스크립트 실행 후 VSCode 내장 JavaScript 디버거를 자동 연결하며, TypeScript 소스의 중단점은 소스 맵으로 대응 (Node.js 런타임 플러그인 2.2.0+ 필요)"
         },
         {
           "category": "feature",

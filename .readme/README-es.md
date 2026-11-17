@@ -337,7 +337,7 @@ Ejemplo:
 - VSCode pregunta qué depurador usar al pulsar `F5`
     - Elige "AutoJs6"; o usa el botón "Debug Script" de la barra de título del editor, o añade una configuración de AutoJs6 a launch.json
 - El teléfono no pregunta si permitir este ordenador
-    - 3-Probe Debugger pregunta con una notificación: permite sus notificaciones en los ajustes del sistema; en MIUI / HyperOS y sistemas similares activa también las "notificaciones flotantes" para él, de lo contrario la notificación solo aparece al bajar el panel de notificaciones. Sin respuesta en 90 segundos cuenta como rechazo
+    - 3-Probe Debugger pregunta con una notificación; con la pantalla apagada la enciende y pregunta a pantalla completa (en la pantalla de bloqueo "Denegar" responde al momento, pero para permitir hay que desbloquear antes el teléfono). Sin el permiso de notificaciones (desde Android 13 hay que permitir que el plugin envíe notificaciones), o si el sistema no muestra la notificación emergente (MIUI / HyperOS desactivan las notificaciones flotantes de las apps nuevas), abre la página de inicio del plugin y responde a la solicitud pendiente. Sin respuesta en 90 segundos cuenta como rechazo, y una dirección que falla 3 veces seguidas se rechaza durante un tiempo
 - El teléfono pregunta cada vez si permitir este ordenador
     - Elige "Permitir y recordar"; el teléfono vuelve a preguntar tras "Solo esta vez", tras eliminar la clave guardada o tras revocar este ordenador en el teléfono
 - Una sesión de depuración por la red local termina al instante, indicando que la conexión con 3-Probe Debugger se cerró
@@ -383,16 +383,18 @@ Ejemplo:
 * `Nota` Los comandos de paquetes complementarios comparten código con la herramienta de línea de comandos `autojs6-companion` y escriben sus resúmenes en el panel de salida "AutoJs6 Companion Pack"; leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión
 * `Función` Comando de paquetes complementarios "Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)": despliega un paquete complementario (`.aj6pack`) por ADB en uno o varios dispositivos, con progreso y simulacro; el caso habitual despliega directamente, y las partes a desplegar, las versiones de los plugins, las categorías de ajustes, los ajustes de plugins, los archivos existentes y el paquete de AutoJs6 están en "Opciones"; la contraseña de los ajustes cifrados se escribe oculta y se borra tras usarla (requiere AutoJs6 6.8.1+)
 * `Función` "Paquete complementario: comprobar (Companion Pack: Inspect)" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; "Paquete complementario: crear (Companion Pack: Make)" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente
+* `Mejora` Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin
+* `Mejora` Depuración: "Más información" en los mensajes de error de depuración abre la guía "Depurar scripts" de la documentación del proyecto
 
 ### v1.2.0
 
 ###### 2026/11/16
 
-* `Función` Depurador "AutoJs6" para scripts JavaScript, TypeScript y Node.js del dispositivo, con puntos de interrupción, paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro (requiere AutoJs6 6.8.1+ y el plugin 3-Probe Debugger)
+* `Función` Depurador "AutoJs6" para scripts JavaScript, TypeScript y Node.js del dispositivo, con puntos de interrupción, paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro (requiere AutoJs6 6.8.1+ y el plugin 3-Probe Debugger 1.0.0+)
 * `Función` Comando y botón de la barra de título del editor "Depurar script (Debug Script)"; sin launch.json, `F5` depura el archivo actual. Se pueden depurar archivos sueltos (incluidos los cambios sin guardar), proyectos y archivos del dispositivo (`autojs6fs://`)
 * `Función` Canal de depuración elegido automáticamente entre el reenvío ADB, la conexión directa por red local y el túnel de la conexión de AutoJs6, o fijado con `transport` en la configuración de depuración
 * `Función` Claves de emparejamiento para depurar por la red local: tras "Permitir y recordar" en el teléfono, VSCode guarda la clave en su almacenamiento secreto y el teléfono deja de preguntar aunque cambie la dirección del ordenador. Se añade el comando "Olvidar la clave de emparejamiento de un teléfono (Forget a Phone's Debug Pairing Key)"
-* `Función` Los scripts Node.js reciben automáticamente el depurador JavaScript integrado de VSCode; los puntos de interrupción en fuentes TypeScript se corresponden mediante mapas de origen
+* `Función` Los scripts Node.js reciben automáticamente el depurador JavaScript integrado de VSCode; los puntos de interrupción en fuentes TypeScript se corresponden mediante mapas de origen (requiere el plugin de entorno de ejecución Node.js 2.2.0+)
 * `Función` Los scripts hijos pueden unirse a la misma sesión de depuración o tener sesiones propias (`childSessions`), y es posible adjuntarse a scripts que llaman a `debugging.waitForAttach()`
 * `Función` Comando "Seleccionar dispositivo de depuración (Select Device for Debugging)", además de mensajes y acciones cuando el plugin no está instalado, está desactivado o es incompatible
 * `Mejora` El documento del protocolo (protocol.md) describe las solicitudes de depuración remota (`debug.info`, `debug.start`) y las tramas del túnel

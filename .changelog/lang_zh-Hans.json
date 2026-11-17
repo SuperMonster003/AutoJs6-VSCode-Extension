@@ -32,6 +32,14 @@
         {
           "category": "feature",
           "text": "\"伴生包: 检查 (Companion Pack: Inspect)\" 核对伴生包的结构, 校验值与签名; \"伴生包: 制作 (Companion Pack: Make)\" 从官方插件索引挑选插件, 加入设置, 权限, 文件与 AutoJs6 安装包后制作伴生包; 资源管理器中 `.aj6pack` 文件的右键菜单可直接检查与部署"
+        },
+        {
+          "category": "improvement",
+          "text": "调试: 等待配对时的提示与 README 常见问题按 3-Probe Debugger 1.0.0 的行为更新: 手机以通知询问, 熄屏时亮屏并全屏显示 (锁屏时可以直接拒绝, 允许前要先解锁), 也可以在插件首页回答"
+        },
+        {
+          "category": "improvement",
+          "text": "调试: 出错提示中的 \"了解更多\" 打开项目文档的 \"调试脚本\" 指南"
         }
       ]
     },
@@ -40,7 +48,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "调试器 \"AutoJs6\": 在 VSCode 中调试设备上的 JavaScript, TypeScript 与 Node.js 脚本, 支持断点, 单步, 调用栈, 变量, 监视, 条件断点与日志点 (需要 AutoJs6 6.8.1+ 与 3-Probe Debugger 插件)"
+          "text": "调试器 \"AutoJs6\": 在 VSCode 中调试设备上的 JavaScript, TypeScript 与 Node.js 脚本, 支持断点, 单步, 调用栈, 变量, 监视, 条件断点与日志点 (需要 AutoJs6 6.8.1+ 与 3-Probe Debugger 插件 1.0.0+)"
         },
         {
           "category": "feature",
@@ -56,7 +64,7 @@
         },
         {
           "category": "feature",
-          "text": "Node.js 脚本启动后自动附加 VSCode 自带的 JavaScript 调试器, TypeScript 源文件中的断点经源映射对应回源文件"
+          "text": "Node.js 脚本启动后自动附加 VSCode 自带的 JavaScript 调试器, TypeScript 源文件中的断点经源映射对应回源文件 (需要 Node.js 运行时插件 2.2.0+)"
         },
         {
           "category": "feature",

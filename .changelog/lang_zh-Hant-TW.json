@@ -32,6 +32,14 @@
         {
           "category": "feature",
           "text": "\"伴生包: 檢查 (Companion Pack: Inspect)\" 核對伴生包的結構, 雜湊值與簽章; \"伴生包: 製作 (Companion Pack: Make)\" 從官方外掛索引挑選外掛, 加入設定, 權限, 檔案與 AutoJs6 安裝包後製作伴生包; 檔案總管中 `.aj6pack` 檔案的右鍵選單可直接檢查與部署"
+        },
+        {
+          "category": "improvement",
+          "text": "偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答"
+        },
+        {
+          "category": "improvement",
+          "text": "偵錯: 錯誤提示中的 \"了解更多\" 開啟專案文件的 \"偵錯指令碼\" 指南"
         }
       ]
     },
@@ -40,7 +48,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "偵錯工具 \"AutoJs6\": 在 VSCode 中除錯裝置上的 JavaScript, TypeScript 與 Node.js 指令碼, 支援中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 外掛)"
+          "text": "偵錯工具 \"AutoJs6\": 在 VSCode 中除錯裝置上的 JavaScript, TypeScript 與 Node.js 指令碼, 支援中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 外掛 1.0.0+)"
         },
         {
           "category": "feature",
@@ -56,7 +64,7 @@
         },
         {
           "category": "feature",
-          "text": "Node.js 指令碼啟動後自動附加 VSCode 內建的 JavaScript 偵錯工具, TypeScript 原始檔中的中斷點經來源對應回原始檔"
+          "text": "Node.js 指令碼啟動後自動附加 VSCode 內建的 JavaScript 偵錯工具, TypeScript 原始檔中的中斷點經來源對應回原始檔 (需要 Node.js 執行環境外掛 2.2.0+)"
         },
         {
           "category": "feature",

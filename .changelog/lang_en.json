@@ -32,6 +32,14 @@
         {
           "category": "feature",
           "text": "\"Companion Pack: Inspect\" checks the structure, checksums and signatures of a companion pack; \"Companion Pack: Make\" makes one from plugins of the official plugin index, with settings, permissions, files and an AutoJs6 package; the Explorer context menu of `.aj6pack` files inspects and deploys them directly"
+        },
+        {
+          "category": "improvement",
+          "text": "Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page"
+        },
+        {
+          "category": "improvement",
+          "text": "Debugging: \"Learn more\" in debugging error messages opens the \"Debug Scripts\" guide of the project docs"
         }
       ]
     },
@@ -40,7 +48,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "\"AutoJs6\" debugger for JavaScript, TypeScript and Node.js scripts on the device, with breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints (requires AutoJs6 6.8.1+ and the 3-Probe Debugger plugin)"
+          "text": "\"AutoJs6\" debugger for JavaScript, TypeScript and Node.js scripts on the device, with breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints (requires AutoJs6 6.8.1+ and the 3-Probe Debugger plugin 1.0.0+)"
         },
         {
           "category": "feature",
@@ -56,7 +64,7 @@
         },
         {
           "category": "feature",
-          "text": "Node.js scripts get the built-in JavaScript debugger of VSCode attached automatically; breakpoints in TypeScript sources map back through source maps"
+          "text": "Node.js scripts get the built-in JavaScript debugger of VSCode attached automatically; breakpoints in TypeScript sources map back through source maps (requires the Node.js runtime plugin 2.2.0+)"
         },
         {
           "category": "feature",

@@ -20,16 +20,18 @@
 * `提示` 伴生包命令與命令列工具 `autojs6-companion` 使用同一套程式碼, 摘要寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方外掛索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 * `新增` 伴生包命令 "伴生包: 部署到裝置 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台裝置, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 外掛版本, 設定分類, 外掛設定, 同名檔案與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 雜湊值與簽章; "伴生包: 製作 (Companion Pack: Make)" 從官方外掛索引挑選外掛, 加入設定, 權限, 檔案與 AutoJs6 安裝包後製作伴生包; 檔案總管中 `.aj6pack` 檔案的右鍵選單可直接檢查與部署
+* `最佳化` 偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答
+* `最佳化` 偵錯: 錯誤提示中的 "了解更多" 開啟專案文件的 "偵錯指令碼" 指南
 
 # v1.2.0
 
 ###### 2026/11/16
 
-* `新增` 偵錯工具 "AutoJs6": 在 VSCode 中除錯裝置上的 JavaScript, TypeScript 與 Node.js 指令碼, 支援中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 外掛)
+* `新增` 偵錯工具 "AutoJs6": 在 VSCode 中除錯裝置上的 JavaScript, TypeScript 與 Node.js 指令碼, 支援中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 外掛 1.0.0+)
 * `新增` "除錯指令碼 (Debug Script)" 命令與編輯器標題列按鈕, 沒有 launch.json 時按 `F5` 直接除錯目前檔案; 可除錯單一檔案 (含未儲存的修改), 專案與裝置檔案 (`autojs6fs://`)
 * `新增` 除錯通道自動選擇 ADB 轉送, 區域網路直連或經 AutoJs6 連線的通道, 也可透過除錯設定的 `transport` 指定
 * `新增` 區域網路除錯的配對金鑰: 手機上選擇 "允許並記住" 後由 VSCode 儲存在機密儲存空間中, 電腦換位址後也不再詢問; 新增 "忘記手機的除錯配對金鑰 (Forget a Phone's Debug Pairing Key)" 命令
-* `新增` Node.js 指令碼啟動後自動附加 VSCode 內建的 JavaScript 偵錯工具, TypeScript 原始檔中的中斷點經來源對應回原始檔
+* `新增` Node.js 指令碼啟動後自動附加 VSCode 內建的 JavaScript 偵錯工具, TypeScript 原始檔中的中斷點經來源對應回原始檔 (需要 Node.js 執行環境外掛 2.2.0+)
 * `新增` 子指令碼可併入同一除錯工作階段或使用獨立的除錯工作階段 (`childSessions`), 也可附加到呼叫了 `debugging.waitForAttach()` 的指令碼
 * `新增` "選擇除錯裝置 (Select Device for Debugging)" 命令, 以及外掛未安裝, 未啟用或版本不相容等情況的提示與操作入口
 * `最佳化` 通訊協定文件 (protocol.md) 增補遠端除錯的請求 (`debug.info`, `debug.start`) 與通道訊框說明

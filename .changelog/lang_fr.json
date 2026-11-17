@@ -32,6 +32,14 @@
         {
           "category": "feature",
           "text": "\"Pack compagnon: vérifier (Companion Pack: Inspect)\" contrôle la structure, les sommes de contrôle et les signatures d'un pack compagnon; \"Pack compagnon: créer (Companion Pack: Make)\" en crée un à partir des plugins de l'index officiel, avec paramètres, autorisations, fichiers et paquet AutoJs6; le menu contextuel des fichiers `.aj6pack` de l'Explorateur les vérifie et les déploie directement"
+        },
+        {
+          "category": "improvement",
+          "text": "Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin"
+        },
+        {
+          "category": "improvement",
+          "text": "Débogage: \"En savoir plus\" dans les messages d'erreur de débogage ouvre le guide \"Déboguer des scripts\" de la documentation du projet"
         }
       ]
     },
@@ -40,7 +48,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "Débogueur \"AutoJs6\" pour les scripts JavaScript, TypeScript et Node.js de l'appareil, avec points d'arrêt, pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation (nécessite AutoJs6 6.8.1+ et le plugin 3-Probe Debugger)"
+          "text": "Débogueur \"AutoJs6\" pour les scripts JavaScript, TypeScript et Node.js de l'appareil, avec points d'arrêt, pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation (nécessite AutoJs6 6.8.1+ et le plugin 3-Probe Debugger 1.0.0+)"
         },
         {
           "category": "feature",
@@ -56,7 +64,7 @@
         },
         {
           "category": "feature",
-          "text": "Les scripts Node.js reçoivent automatiquement le débogueur JavaScript intégré de VSCode; les points d'arrêt des sources TypeScript correspondent aux sources grâce aux source maps"
+          "text": "Les scripts Node.js reçoivent automatiquement le débogueur JavaScript intégré de VSCode; les points d'arrêt des sources TypeScript correspondent aux sources grâce aux source maps (nécessite le plugin d'exécution Node.js 2.2.0+)"
         },
         {
           "category": "feature",

@@ -20,16 +20,18 @@
 * `Hint` The companion pack commands share their code with the command line tool `autojs6-companion` and write their summaries to the output panel "AutoJs6 Companion Pack"; reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline
 * `Feature` Companion pack command "Companion Pack: Deploy to Devices": deploys a companion pack (`.aj6pack`) over ADB to one or more devices, with progress and a dry run; the usual case deploys at once, and the parts to deploy, plugin versions, setting categories, plugin settings, existing files and the AutoJs6 package are under "Options"; the password of sealed settings is typed hidden and cleared after use (requires AutoJs6 6.8.1+)
 * `Feature` "Companion Pack: Inspect" checks the structure, checksums and signatures of a companion pack; "Companion Pack: Make" makes one from plugins of the official plugin index, with settings, permissions, files and an AutoJs6 package; the Explorer context menu of `.aj6pack` files inspects and deploys them directly
+* `Improvement` Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page
+* `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs
 
 # v1.2.0
 
 ###### 2026/11/16
 
-* `Feature` "AutoJs6" debugger for JavaScript, TypeScript and Node.js scripts on the device, with breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints (requires AutoJs6 6.8.1+ and the 3-Probe Debugger plugin)
+* `Feature` "AutoJs6" debugger for JavaScript, TypeScript and Node.js scripts on the device, with breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints (requires AutoJs6 6.8.1+ and the 3-Probe Debugger plugin 1.0.0+)
 * `Feature` "Debug script (Debug Script)" command and editor title bar button; without a launch.json, `F5` debugs the current file. Single files (unsaved changes included), projects and device files (`autojs6fs://`) can be debugged
 * `Feature` Debug channels chosen automatically among ADB forwarding, a direct LAN connection and the tunnel of the AutoJs6 connection, or set with `transport` in the debug configuration
 * `Feature` Pairing keys for debugging over the LAN: after "Allow and remember" on the phone, VSCode keeps the key in its secret storage and the phone no longer asks, even after the computer's address changes. Add "Forget a phone's debug pairing key (Forget a Phone's Debug Pairing Key)" command
-* `Feature` Node.js scripts get the built-in JavaScript debugger of VSCode attached automatically; breakpoints in TypeScript sources map back through source maps
+* `Feature` Node.js scripts get the built-in JavaScript debugger of VSCode attached automatically; breakpoints in TypeScript sources map back through source maps (requires the Node.js runtime plugin 2.2.0+)
 * `Feature` Child scripts can join the same debug session or get sessions of their own (`childSessions`), and scripts that call `debugging.waitForAttach()` can be attached to
 * `Feature` "Select device for debugging (Select Device for Debugging)" command, plus messages and actions when the plugin is missing, turned off or incompatible
 * `Improvement` The protocol document (protocol.md) describes the remote debugging requests (`debug.info`, `debug.start`) and the tunnel frames

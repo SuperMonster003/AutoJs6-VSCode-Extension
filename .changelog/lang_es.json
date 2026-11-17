@@ -32,6 +32,14 @@
         {
           "category": "feature",
           "text": "\"Paquete complementario: comprobar (Companion Pack: Inspect)\" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; \"Paquete complementario: crear (Companion Pack: Make)\" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente"
+        },
+        {
+          "category": "improvement",
+          "text": "Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin"
+        },
+        {
+          "category": "improvement",
+          "text": "Depuración: \"Más información\" en los mensajes de error de depuración abre la guía \"Depurar scripts\" de la documentación del proyecto"
         }
       ]
     },
@@ -40,7 +48,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "Depurador \"AutoJs6\" para scripts JavaScript, TypeScript y Node.js del dispositivo, con puntos de interrupción, paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro (requiere AutoJs6 6.8.1+ y el plugin 3-Probe Debugger)"
+          "text": "Depurador \"AutoJs6\" para scripts JavaScript, TypeScript y Node.js del dispositivo, con puntos de interrupción, paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro (requiere AutoJs6 6.8.1+ y el plugin 3-Probe Debugger 1.0.0+)"
         },
         {
           "category": "feature",
@@ -56,7 +64,7 @@
         },
         {
           "category": "feature",
-          "text": "Los scripts Node.js reciben automáticamente el depurador JavaScript integrado de VSCode; los puntos de interrupción en fuentes TypeScript se corresponden mediante mapas de origen"
+          "text": "Los scripts Node.js reciben automáticamente el depurador JavaScript integrado de VSCode; los puntos de interrupción en fuentes TypeScript se corresponden mediante mapas de origen (requiere el plugin de entorno de ejecución Node.js 2.2.0+)"
         },
         {
           "category": "feature",

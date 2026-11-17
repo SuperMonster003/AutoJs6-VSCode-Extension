@@ -20,16 +20,18 @@
 * `提示` 伴生包命令與命令行工具 `autojs6-companion` 使用同一套代碼, 匯總寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 * `新增` 伴生包命令 "伴生包: 部署到設備 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台設備, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 插件版本, 設定分類, 插件設定, 同名文件與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 校驗值與簽名; "伴生包: 製作 (Companion Pack: Make)" 從官方插件索引挑選插件, 加入設定, 權限, 文件與 AutoJs6 安裝包後製作伴生包; 資源管理器中 `.aj6pack` 文件的右鍵菜單可直接檢查與部署
+* `優化` 調試: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 熄屏時亮屏並全屏顯示 (鎖屏時可以直接拒絕, 允許前要先解鎖), 也可以在插件首頁回答
+* `優化` 調試: 出錯提示中的 "了解更多" 開啓項目文檔的 "調試腳本" 指南
 
 # v1.2.0
 
 ###### 2026/11/16
 
-* `新增` 調試器 "AutoJs6": 在 VSCode 中調試設備上的 JavaScript, TypeScript 與 Node.js 腳本, 支持斷點, 單步, 調用棧, 變量, 監視, 條件斷點與日誌點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 插件)
+* `新增` 調試器 "AutoJs6": 在 VSCode 中調試設備上的 JavaScript, TypeScript 與 Node.js 腳本, 支持斷點, 單步, 調用棧, 變量, 監視, 條件斷點與日誌點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 插件 1.0.0+)
 * `新增` "調試腳本 (Debug Script)" 命令與編輯器標題欄按鈕, 沒有 launch.json 時按 `F5` 直接調試當前文件; 可調試單個文件 (含未保存的修改), 項目與設備文件 (`autojs6fs://`)
 * `新增` 調試通道自動選擇 ADB 轉發, 區域網絡直連或經 AutoJs6 連接的隧道, 也可通過調試配置的 `transport` 指定
 * `新增` 區域網絡調試的配對密鑰: 手機上選擇 "允許並記住" 後由 VSCode 保存在機密存儲中, 電腦換地址後也不再詢問; 新增 "忘記手機的調試配對密鑰 (Forget a Phone's Debug Pairing Key)" 命令
-* `新增` Node.js 腳本啓動後自動附加 VSCode 自帶的 JavaScript 調試器, TypeScript 源文件中的斷點經源映射對應回源文件
+* `新增` Node.js 腳本啓動後自動附加 VSCode 自帶的 JavaScript 調試器, TypeScript 源文件中的斷點經源映射對應回源文件 (需要 Node.js 運行時插件 2.2.0+)
 * `新增` 子腳本可併入同一調試會話或使用獨立的調試會話 (`childSessions`), 也可附加到調用了 `debugging.waitForAttach()` 的腳本
 * `新增` "選擇調試設備 (Select Device for Debugging)" 命令, 以及插件未安裝, 未啓用或版本不兼容等情況的提示與操作入口
 * `優化` 通信協議文檔 (protocol.md) 增補遠程調試的請求 (`debug.info`, `debug.start`) 與隧道幀説明
