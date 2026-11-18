@@ -153,7 +153,7 @@
   "vscode143": "`Archivos de declaración de AutoJs6 (autocompletado inteligente de código)`",
   "vscode144": "`Extensión de desarrollo de Auto.js para VSCode`",
   "vscode145": "`Extensión de desarrollo de Auto.js para VSCode (proyecto derivado)`",
-  "vscode146": "Depura scripts del dispositivo en VSCode: puntos de interrupción, ejecución paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales y puntos de registro, para JavaScript, TypeScript y Node.js (AutoJs6 6.8.1+, requiere el plugin 3-Probe Debugger)",
+  "vscode146": "Depura scripts del dispositivo en VSCode: puntos de interrupción, ejecución paso a paso, pila de llamadas, variables, inspección, puntos de interrupción condicionales, puntos de registro y puntos de interrupción de datos, para JavaScript, TypeScript y Node.js (AutoJs6 6.8.1+, requiere el plugin 3-Probe Debugger, 1.1.0+ para los puntos de interrupción de datos)",
   "vscode147": "Depurar scripts (AutoJs6 6.8.1+)",
   "vscode148": "Instala y habilita el plugin 3-Probe Debugger en el Centro de plugins de AutoJs6; los scripts TypeScript también necesitan el plugin TypeScript, y los scripts Node.js el plugin de entorno de ejecución Node.js 2.2.0 o posterior",
   "vscode149": "Conecta el dispositivo como se describe arriba (sirve cualquier modo de conexión); de forma predeterminada AutoJs6 inicia el servicio de depuración con la conexión de desarrollo, y VSCode lo inicia si está detenido",
@@ -250,5 +250,9 @@
   "vscode240": "Paquete complementario: crear (Companion Pack: Make)",
   "vscode241": "Crea un paquete complementario con plugins del índice oficial",
   "vscode242": "Al desplegar se indica que el AutoJs6 del dispositivo no tiene entrada desatendida",
-  "vscode243": "Desplegar desde el ordenador requiere AutoJs6 6.8.1 o posterior: en la opción \"Paquete de AutoJs6\" del menú usa el del paquete o elige un paquete oficial 6.8.1 o posterior, que se instala primero al desplegar"
+  "vscode243": "Desplegar desde el ordenador requiere AutoJs6 6.8.1 o posterior: en la opción \"Paquete de AutoJs6\" del menú usa el del paquete o elige un paquete oficial 6.8.1 o posterior, que se instala primero al desplegar",
+  "vscode244": "Puntos de interrupción de datos (pausar cuando cambia un valor; requiere 3-Probe Debugger 1.1.0+, solo scripts que se ejecutan en Rhino)",
+  "vscode245": "Con el script en pausa, haga clic derecho en una propiedad de un objeto, un elemento de un arreglo o una variable en la vista Variables y elija \"Break on Value Change\"; cuando se escribe, el script se pausa en la instrucción siguiente a la escritura, y la descripción del motivo \"Paused on data breakpoint\" indica el nuevo valor y la línea de la escritura",
+  "vscode246": "Clic derecho en un punto de interrupción de datos en la vista Puntos de interrupción: \"Edit Condition\" fija una condición (el valor escrito es `$newValue`), \"Edit Hit Count\" un número de visitas (contado en escrituras); hasta 32 por script, no se conservan al terminar la sesión de depuración",
+  "vscode247": "Las propiedades getter / setter, las propiedades integradas como `length` de un arreglo, las constantes, los objetos Java, etc. no se pueden vigilar y su menú contextual no tiene esa opción; un punto de interrupción de datos deja de funcionar cuando la función de su variable local retorna (salvo que defina funciones anidadas), se elimina su propiedad o se acorta su arreglo, y VSCode no lo atenúa: pase el puntero por encima para ver el motivo (detalles en la documentación del proyecto: [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))"
 }

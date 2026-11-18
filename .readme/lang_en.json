@@ -153,7 +153,7 @@
   "vscode143": "`AutoJs6 declarations (code completion)`",
   "vscode144": "`Auto.js development extension for VSCode`",
   "vscode145": "`Auto.js development extension for VSCode (derived project)`",
-  "vscode146": "Debug scripts on the device in VSCode: breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints, for JavaScript, TypeScript and Node.js (AutoJs6 6.8.1+, needs the 3-Probe Debugger plugin)",
+  "vscode146": "Debug scripts on the device in VSCode: breakpoints, stepping, call stack, variables, watch, conditional breakpoints, logpoints and data breakpoints, for JavaScript, TypeScript and Node.js (AutoJs6 6.8.1+, needs the 3-Probe Debugger plugin, 1.1.0+ for data breakpoints)",
   "vscode147": "Debug scripts (AutoJs6 6.8.1+)",
   "vscode148": "Install and enable the 3-Probe Debugger plugin in the Plugin Center of AutoJs6; TypeScript scripts also need the TypeScript plugin, Node.js scripts need the Node.js runtime plugin 2.2.0 or later",
   "vscode149": "Connect to the device as described above (any connection method works); by default AutoJs6 starts the debug service with the development connection, and VSCode starts it when it is off",
@@ -250,5 +250,9 @@
   "vscode240": "Companion pack: make (Companion Pack: Make)",
   "vscode241": "Make a companion pack from plugins of the official index",
   "vscode242": "Deploying says AutoJs6 on the device has no unattended entry",
-  "vscode243": "Deploying from a computer needs AutoJs6 6.8.1 or newer: under \"AutoJs6 package\" in the menu, use the one in the pack or choose an official package of 6.8.1 or newer; it is installed first"
+  "vscode243": "Deploying from a computer needs AutoJs6 6.8.1 or newer: under \"AutoJs6 package\" in the menu, use the one in the pack or choose an official package of 6.8.1 or newer; it is installed first",
+  "vscode244": "Data breakpoints (pause when a value changes; needs 3-Probe Debugger 1.1.0+, scripts running on Rhino only)",
+  "vscode245": "While the script is paused, right-click an object property, an array element or a variable in the Variables view and choose \"Break on Value Change\"; when it is written, the script pauses at the statement after the write, and the description of the \"Paused on data breakpoint\" reason tells the new value and the line of the write",
+  "vscode246": "Right-click a data breakpoint in the Breakpoints view: \"Edit Condition\" sets a condition (the written value is `$newValue`), \"Edit Hit Count\" a hit count (counted in writes); up to 32 per script, not kept after the debug session ends",
+  "vscode247": "Getter / setter properties, built-in properties such as `length` of an array, constants, Java objects and the like cannot be watched, and their context menu lacks the item; a data breakpoint stops working when the function of its local variable returns (unless that function defines nested functions), its property is deleted or its array gets shorter, and VSCode does not grey it out: hover it to see why (details in the project docs: [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))"
 }

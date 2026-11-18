@@ -70,7 +70,7 @@
 - 心跳檢測與自動重連, 狀態欄設備指示器
 - 本地 HTTP 命令橋, 供外部工具觸發插件命令
 - 界面文案跟隨 VSCode 顯示語言 (簡體中文 / English), 也可通過 `autojs6.language` 顯式指定
-- 在 VSCode 中調試設備上的腳本: 斷點, 單步, 調用棧, 變量, 監視, 條件斷點與日誌點, 支持 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 插件)
+- 在 VSCode 中調試設備上的腳本: 斷點, 單步, 調用棧, 變量, 監視, 條件斷點, 日誌點與數據斷點, 支持 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 插件, 數據斷點需要其 1.1.0+)
 - 伴生包 (`.aj6pack`): 在 VSCode 中檢查伴生包, 經 ADB 部署到一台或多台設備, 或從官方插件索引挑選插件製作伴生包 (AutoJs6 6.8.1+)
 
 ******
@@ -173,6 +173,10 @@
 - 子腳本: `engines.execScript` / `execScriptFile` 啓動的腳本默認在同一調試會話中調試 (線程顯示為 "腳本 / 線程"); 把 `childSessions` 設為 `true` 時每個子腳本有自己的調試會話 (經隧道時不可用)
 - 附加到運行中的腳本: 在腳本中調用 `debugging.waitForAttach()` 等待調試器, 然後啓動 "AutoJs6: Attach to Script" 配置
 - 條件斷點, 日誌點, 修改變量值, 監視, 懸停求值與調試控制台中的求值均可使用
+- 數據斷點 (值改變時暫停, 需要 3-Probe Debugger 1.1.0+, 僅限在 Rhino 上運行的腳本)
+    - 腳本暫停時, 在 "變量" 視圖中右鍵對象的屬性, 數組元素或變量, 選擇 "Break on Value Change"; 之後它被寫入時, 腳本停在寫入之後的一句, 暫停原因 "Paused on data breakpoint" 的說明寫明新值與寫入所在的行
+    - 在 "斷點" 視圖中右鍵數據斷點, 用 "Edit Condition" 設置條件 (可用 `$newValue` 取寫入的值), 用 "Edit Hit Count" 設置命中次數 (按寫入次數計算); 每個腳本至多 32 個, 調試會話結束後不保留
+    - getter / setter 屬性, 數組的 `length` 等內置屬性, 常量與 Java 對象等不能監視, 右鍵選單中沒有該項; 局部變量所在的函數返回 (函數中有嵌套函數時除外), 屬性被刪除或數組縮短後數據斷點失效, VSCode 不把它變灰, 懸停可見說明 (詳見項目文檔 [調試腳本](https://docs.autojs6.com/#/debugScripts?id=数据断点))
 
 7. 伴生包 (AutoJs6 6.8.1+)
 
@@ -383,6 +387,7 @@
 * `提示` 伴生包命令與命令行工具 `autojs6-companion` 使用同一套代碼, 匯總寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 * `新增` 伴生包命令 "伴生包: 部署到設備 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台設備, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 插件版本, 設定分類, 插件設定, 同名文件與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 校驗值與簽名; "伴生包: 製作 (Companion Pack: Make)" 從官方插件索引挑選插件, 加入設定, 權限, 文件與 AutoJs6 安裝包後製作伴生包; 資源管理器中 `.aj6pack` 文件的右鍵菜單可直接檢查與部署
+* `新增` 調試: 數據斷點 (值改變時暫停), 在 "變量" 視圖中右鍵屬性, 數組元素或變量選擇 "Break on Value Change", 值被寫入後腳本停在寫入之後的一句, 可設條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 腳本)
 * `優化` 調試: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 熄屏時亮屏並全屏顯示 (鎖屏時可以直接拒絕, 允許前要先解鎖), 也可以在插件首頁回答
 * `優化` 調試: 出錯提示中的 "了解更多" 開啓項目文檔的 "調試腳本" 指南
 

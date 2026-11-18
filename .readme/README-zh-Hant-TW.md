@@ -70,7 +70,7 @@
 - 心跳檢測與自動重連, 狀態列裝置指示器
 - 本地 HTTP 命令橋, 供外部工具觸發外掛命令
 - 介面文案跟隨 VSCode 顯示語言 (簡體中文 / English), 也可透過 `autojs6.language` 顯式指定
-- 在 VSCode 中除錯裝置上的指令碼: 中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點, 支援 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 外掛)
+- 在 VSCode 中除錯裝置上的指令碼: 中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點, 記錄點與資料中斷點, 支援 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 外掛, 資料中斷點需要其 1.1.0+)
 - 伴生包 (`.aj6pack`): 在 VSCode 中檢查伴生包, 經 ADB 部署到一台或多台裝置, 或從官方外掛索引挑選外掛製作伴生包 (AutoJs6 6.8.1+)
 
 ******
@@ -173,6 +173,10 @@
 - 子指令碼: `engines.execScript` / `execScriptFile` 啟動的指令碼預設在同一除錯工作階段中除錯 (執行緒顯示為 "指令碼 / 執行緒"); 把 `childSessions` 設為 `true` 時每個子指令碼有自己的除錯工作階段 (經通道時無法使用)
 - 附加到執行中的指令碼: 在指令碼中呼叫 `debugging.waitForAttach()` 等待偵錯工具, 然後啟動 "AutoJs6: Attach to Script" 設定
 - 條件中斷點, 記錄點, 修改變數值, 監看, 暫留求值與偵錯主控台中的求值均可使用
+- 資料中斷點 (值改變時暫停, 需要 3-Probe Debugger 1.1.0+, 僅限在 Rhino 上執行的指令碼)
+    - 指令碼暫停時, 在 "變數" 檢視中右鍵物件的屬性, 陣列元素或變數, 選擇 "Break on Value Change"; 之後它被寫入時, 指令碼停在寫入之後的下一個陳述式, 暫停原因 "Paused on data breakpoint" 的說明寫明新值與寫入所在的行
+    - 在 "中斷點" 檢視中右鍵資料中斷點, 用 "Edit Condition" 設定條件 (可用 `$newValue` 取得寫入的值), 用 "Edit Hit Count" 設定叫用次數 (依寫入次數計算); 每個指令碼至多 32 個, 偵錯工作階段結束後不保留
+    - getter / setter 屬性, 陣列的 `length` 等內建屬性, 常數與 Java 物件等不能監看, 右鍵選單中沒有該項; 區域變數所在的函式傳回 (函式中有巢狀函式時除外), 屬性被刪除或陣列縮短後資料中斷點失效, VSCode 不會將它變灰, 暫留可看到說明 (詳見專案文件 [除錯指令碼](https://docs.autojs6.com/#/debugScripts?id=数据断点))
 
 7. 伴生包 (AutoJs6 6.8.1+)
 
@@ -383,6 +387,7 @@
 * `提示` 伴生包命令與命令列工具 `autojs6-companion` 使用同一套程式碼, 摘要寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方外掛索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 * `新增` 伴生包命令 "伴生包: 部署到裝置 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台裝置, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 外掛版本, 設定分類, 外掛設定, 同名檔案與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 雜湊值與簽章; "伴生包: 製作 (Companion Pack: Make)" 從官方外掛索引挑選外掛, 加入設定, 權限, 檔案與 AutoJs6 安裝包後製作伴生包; 檔案總管中 `.aj6pack` 檔案的右鍵選單可直接檢查與部署
+* `新增` 偵錯: 資料中斷點 (值改變時暫停), 在 "變數" 檢視中右鍵屬性, 陣列元素或變數選擇 "Break on Value Change", 值被寫入後指令碼停在寫入之後的下一個陳述式, 可設定條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 指令碼)
 * `最佳化` 偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答
 * `最佳化` 偵錯: 錯誤提示中的 "了解更多" 開啟專案文件的 "偵錯指令碼" 指南
 

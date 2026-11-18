@@ -153,7 +153,7 @@
   "vscode143": "`AutoJs6 宣告檔案 (程式碼智慧補全)`",
   "vscode144": "`Auto.js VSCode 開發外掛`",
   "vscode145": "`Auto.js VSCode 開發外掛 (二次開發專案)`",
-  "vscode146": "在 VSCode 中除錯裝置上的指令碼: 中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點與記錄點, 支援 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 外掛)",
+  "vscode146": "在 VSCode 中除錯裝置上的指令碼: 中斷點, 逐步執行, 呼叫堆疊, 變數, 監看, 條件中斷點, 記錄點與資料中斷點, 支援 JavaScript, TypeScript 與 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 外掛, 資料中斷點需要其 1.1.0+)",
   "vscode147": "除錯指令碼 (AutoJs6 6.8.1+)",
   "vscode148": "在 AutoJs6 外掛中心安裝並啟用 3-Probe Debugger 外掛; TypeScript 指令碼還需要 TypeScript 外掛, Node.js 指令碼需要 Node.js 執行環境外掛 2.2.0 或更高版本",
   "vscode149": "按上文與裝置建立連線 (任一種方式均可); AutoJs6 預設隨開發連線開啟除錯服務, 未開啟時 VSCode 會自動開啟",
@@ -250,5 +250,9 @@
   "vscode240": "伴生包: 製作 (Companion Pack: Make)",
   "vscode241": "從官方外掛索引挑選外掛, 製作伴生包",
   "vscode242": "部署伴生包時提示裝置上的 AutoJs6 沒有無人值守入口",
-  "vscode243": "從電腦部署需要 AutoJs6 6.8.1 或更高版本: 在選單的 \"AutoJs6 安裝包\" 選項中使用包內的安裝包, 或選擇 6.8.1 以上的官方安裝包, 部署時會先安裝它"
+  "vscode243": "從電腦部署需要 AutoJs6 6.8.1 或更高版本: 在選單的 \"AutoJs6 安裝包\" 選項中使用包內的安裝包, 或選擇 6.8.1 以上的官方安裝包, 部署時會先安裝它",
+  "vscode244": "資料中斷點 (值改變時暫停, 需要 3-Probe Debugger 1.1.0+, 僅限在 Rhino 上執行的指令碼)",
+  "vscode245": "指令碼暫停時, 在 \"變數\" 檢視中右鍵物件的屬性, 陣列元素或變數, 選擇 \"Break on Value Change\"; 之後它被寫入時, 指令碼停在寫入之後的下一個陳述式, 暫停原因 \"Paused on data breakpoint\" 的說明寫明新值與寫入所在的行",
+  "vscode246": "在 \"中斷點\" 檢視中右鍵資料中斷點, 用 \"Edit Condition\" 設定條件 (可用 `$newValue` 取得寫入的值), 用 \"Edit Hit Count\" 設定叫用次數 (依寫入次數計算); 每個指令碼至多 32 個, 偵錯工作階段結束後不保留",
+  "vscode247": "getter / setter 屬性, 陣列的 `length` 等內建屬性, 常數與 Java 物件等不能監看, 右鍵選單中沒有該項; 區域變數所在的函式傳回 (函式中有巢狀函式時除外), 屬性被刪除或陣列縮短後資料中斷點失效, VSCode 不會將它變灰, 暫留可看到說明 (詳見專案文件 [除錯指令碼](https://docs.autojs6.com/#/debugScripts?id=数据断点))"
 }

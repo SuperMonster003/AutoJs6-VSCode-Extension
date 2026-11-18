@@ -34,6 +34,10 @@
           "text": "\"伴生包: 檢查 (Companion Pack: Inspect)\" 核對伴生包的結構, 雜湊值與簽章; \"伴生包: 製作 (Companion Pack: Make)\" 從官方外掛索引挑選外掛, 加入設定, 權限, 檔案與 AutoJs6 安裝包後製作伴生包; 檔案總管中 `.aj6pack` 檔案的右鍵選單可直接檢查與部署"
         },
         {
+          "category": "feature",
+          "text": "偵錯: 資料中斷點 (值改變時暫停), 在 \"變數\" 檢視中右鍵屬性, 陣列元素或變數選擇 \"Break on Value Change\", 值被寫入後指令碼停在寫入之後的下一個陳述式, 可設定條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 指令碼)"
+        },
+        {
           "category": "improvement",
           "text": "偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答"
         },

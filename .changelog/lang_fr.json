@@ -34,6 +34,10 @@
           "text": "\"Pack compagnon: vérifier (Companion Pack: Inspect)\" contrôle la structure, les sommes de contrôle et les signatures d'un pack compagnon; \"Pack compagnon: créer (Companion Pack: Make)\" en crée un à partir des plugins de l'index officiel, avec paramètres, autorisations, fichiers et paquet AutoJs6; le menu contextuel des fichiers `.aj6pack` de l'Explorateur les vérifie et les déploie directement"
         },
         {
+          "category": "feature",
+          "text": "Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis \"Break on Value Change\"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)"
+        },
+        {
           "category": "improvement",
           "text": "Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin"
         },

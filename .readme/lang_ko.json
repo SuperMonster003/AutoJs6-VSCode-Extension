@@ -153,7 +153,7 @@
   "vscode143": "`AutoJs6 타입 선언 파일 (코드 자동 완성)`",
   "vscode144": "`Auto.js VSCode 개발 확장 기능`",
   "vscode145": "`Auto.js VSCode 개발 확장 기능 (파생 프로젝트)`",
-  "vscode146": "VSCode에서 기기의 스크립트 디버깅: 중단점, 단계 실행, 호출 스택, 변수, 조사식, 조건부 중단점과 로그 지점, JavaScript, TypeScript, Node.js 지원 (AutoJs6 6.8.1+, 3-Probe Debugger 플러그인 필요)",
+  "vscode146": "VSCode에서 기기의 스크립트 디버깅: 중단점, 단계 실행, 호출 스택, 변수, 조사식, 조건부 중단점, 로그 지점과 데이터 중단점, JavaScript, TypeScript, Node.js 지원 (AutoJs6 6.8.1+, 3-Probe Debugger 플러그인 필요, 데이터 중단점은 1.1.0+)",
   "vscode147": "스크립트 디버깅 (AutoJs6 6.8.1+)",
   "vscode148": "AutoJs6 플러그인 센터에서 3-Probe Debugger 플러그인을 설치하고 활성화; TypeScript 스크립트는 TypeScript 플러그인, Node.js 스크립트는 Node.js 런타임 플러그인 2.2.0 이상도 필요",
   "vscode149": "위의 방법으로 기기에 연결 (어떤 연결 방식이든 가능); AutoJs6는 기본적으로 개발 연결과 함께 디버그 서비스를 시작하며, 꺼져 있으면 VSCode가 시작",
@@ -250,5 +250,9 @@
   "vscode240": "컴패니언 팩: 만들기 (Companion Pack: Make)",
   "vscode241": "공식 플러그인 색인에서 플러그인을 골라 컴패니언 팩을 만듦",
   "vscode242": "배포할 때 기기의 AutoJs6에 무인 실행 진입점이 없다고 표시됨",
-  "vscode243": "PC에서 배포하려면 AutoJs6 6.8.1 이상이 필요함: 메뉴의 \"AutoJs6 패키지\" 옵션에서 팩 안의 패키지를 쓰거나 6.8.1 이상의 공식 패키지를 고르면 배포할 때 먼저 설치됨"
+  "vscode243": "PC에서 배포하려면 AutoJs6 6.8.1 이상이 필요함: 메뉴의 \"AutoJs6 패키지\" 옵션에서 팩 안의 패키지를 쓰거나 6.8.1 이상의 공식 패키지를 고르면 배포할 때 먼저 설치됨",
+  "vscode244": "데이터 중단점 (값이 바뀔 때 일시 중지, 3-Probe Debugger 1.1.0+ 필요, Rhino에서 실행되는 스크립트만)",
+  "vscode245": "스크립트가 일시 중지된 동안 \"변수\" 보기에서 객체 속성, 배열 요소, 변수를 마우스 오른쪽 단추로 클릭하고 \"Break on Value Change\"를 선택; 그 값이 쓰이면 쓴 문의 다음 문에서 일시 중지하며, 일시 중지 이유 \"Paused on data breakpoint\"의 설명에 새 값과 쓰기가 일어난 줄이 표시됨",
+  "vscode246": "\"중단점\" 보기에서 데이터 중단점을 마우스 오른쪽 단추로 클릭해 \"Edit Condition\"으로 조건 (쓰인 값은 `$newValue`), \"Edit Hit Count\"로 적중 횟수 (쓰기 횟수 기준)를 설정; 스크립트마다 최대 32개, 디버그 세션이 끝나면 남지 않음",
+  "vscode247": "getter / setter 속성, 배열의 `length` 같은 내장 속성, 상수, Java 객체 등은 감시할 수 없고 오른쪽 클릭 메뉴에 해당 항목이 없음; 지역 변수가 속한 함수가 반환되거나 (그 함수가 중첩 함수를 정의한 경우는 제외) 속성이 삭제되거나 배열이 짧아지면 데이터 중단점은 무효가 되며, VSCode는 이를 회색으로 표시하지 않고 마우스를 올리면 이유가 보임 (자세한 내용은 프로젝트 문서 [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))"
 }

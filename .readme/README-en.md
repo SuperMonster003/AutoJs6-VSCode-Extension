@@ -70,7 +70,7 @@
 - Heartbeats, automatic reconnection and a status-bar device indicator
 - A local HTTP command bridge lets external tools invoke extension commands
 - Interface text follows the VSCode display language (Simplified Chinese / English), or can be pinned through `autojs6.language`
-- Debug scripts on the device in VSCode: breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints, for JavaScript, TypeScript and Node.js (AutoJs6 6.8.1+, needs the 3-Probe Debugger plugin)
+- Debug scripts on the device in VSCode: breakpoints, stepping, call stack, variables, watch, conditional breakpoints, logpoints and data breakpoints, for JavaScript, TypeScript and Node.js (AutoJs6 6.8.1+, needs the 3-Probe Debugger plugin, 1.1.0+ for data breakpoints)
 - Companion packs (`.aj6pack`): inspect a companion pack in VSCode, deploy it over ADB to one or more devices, or make one from plugins of the official index (AutoJs6 6.8.1+)
 
 ******
@@ -173,6 +173,10 @@
 - Child scripts: scripts started by `engines.execScript` / `execScriptFile` are debugged in the same session by default (their threads show as "script / thread"); with `childSessions` set to `true` each child script gets a session of its own (not over the tunnel)
 - Attach to a running script: call `debugging.waitForAttach()` in the script to wait for a debugger, then start the "AutoJs6: Attach to Script" configuration
 - Conditional breakpoints, logpoints, changing variable values, watch, hover evaluation and evaluation in the Debug Console all work
+- Data breakpoints (pause when a value changes; needs 3-Probe Debugger 1.1.0+, scripts running on Rhino only)
+    - While the script is paused, right-click an object property, an array element or a variable in the Variables view and choose "Break on Value Change"; when it is written, the script pauses at the statement after the write, and the description of the "Paused on data breakpoint" reason tells the new value and the line of the write
+    - Right-click a data breakpoint in the Breakpoints view: "Edit Condition" sets a condition (the written value is `$newValue`), "Edit Hit Count" a hit count (counted in writes); up to 32 per script, not kept after the debug session ends
+    - Getter / setter properties, built-in properties such as `length` of an array, constants, Java objects and the like cannot be watched, and their context menu lacks the item; a data breakpoint stops working when the function of its local variable returns (unless that function defines nested functions), its property is deleted or its array gets shorter, and VSCode does not grey it out: hover it to see why (details in the project docs: [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))
 
 7. Companion packs (AutoJs6 6.8.1+)
 
@@ -383,6 +387,7 @@ Example:
 * `Hint` The companion pack commands share their code with the command line tool `autojs6-companion` and write their summaries to the output panel "AutoJs6 Companion Pack"; reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline
 * `Feature` Companion pack command "Companion Pack: Deploy to Devices": deploys a companion pack (`.aj6pack`) over ADB to one or more devices, with progress and a dry run; the usual case deploys at once, and the parts to deploy, plugin versions, setting categories, plugin settings, existing files and the AutoJs6 package are under "Options"; the password of sealed settings is typed hidden and cleared after use (requires AutoJs6 6.8.1+)
 * `Feature` "Companion Pack: Inspect" checks the structure, checksums and signatures of a companion pack; "Companion Pack: Make" makes one from plugins of the official plugin index, with settings, permissions, files and an AutoJs6 package; the Explorer context menu of `.aj6pack` files inspects and deploys them directly
+* `Feature` Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose "Break on Value Change"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)
 * `Improvement` Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page
 * `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs
 

@@ -153,7 +153,7 @@
   "vscode143": "`Fichiers de déclaration AutoJs6 (complétion intelligente du code)`",
   "vscode144": "`Extension de développement Auto.js pour VSCode`",
   "vscode145": "`Extension de développement Auto.js pour VSCode (projet dérivé)`",
-  "vscode146": "Déboguer les scripts de l'appareil dans VSCode: points d'arrêt, exécution pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation, pour JavaScript, TypeScript et Node.js (AutoJs6 6.8.1+, nécessite le plugin 3-Probe Debugger)",
+  "vscode146": "Déboguer les scripts de l'appareil dans VSCode: points d'arrêt, exécution pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels, points de journalisation et points d'arrêt de données, pour JavaScript, TypeScript et Node.js (AutoJs6 6.8.1+, nécessite le plugin 3-Probe Debugger, 1.1.0+ pour les points d'arrêt de données)",
   "vscode147": "Déboguer des scripts (AutoJs6 6.8.1+)",
   "vscode148": "Installez et activez le plugin 3-Probe Debugger dans le Centre des plugins de AutoJs6; les scripts TypeScript nécessitent aussi le plugin TypeScript, les scripts Node.js le plugin d'exécution Node.js 2.2.0 ou ultérieur",
   "vscode149": "Connectez l'appareil comme décrit ci-dessus (n'importe quel mode de connexion); par défaut, AutoJs6 démarre le service de débogage avec la connexion de développement, et VSCode le démarre s'il est arrêté",
@@ -250,5 +250,9 @@
   "vscode240": "Pack compagnon: créer (Companion Pack: Make)",
   "vscode241": "Crée un pack compagnon à partir des plugins de l'index officiel",
   "vscode242": "Au déploiement, l'AutoJs6 de l'appareil n'a pas d'entrée sans surveillance",
-  "vscode243": "Le déploiement depuis l'ordinateur demande AutoJs6 6.8.1 ou ultérieur: dans l'option \"Paquet AutoJs6\" du menu, utilisez celui du pack ou choisissez un paquet officiel 6.8.1 ou ultérieur, installé en premier lors du déploiement"
+  "vscode243": "Le déploiement depuis l'ordinateur demande AutoJs6 6.8.1 ou ultérieur: dans l'option \"Paquet AutoJs6\" du menu, utilisez celui du pack ou choisissez un paquet officiel 6.8.1 ou ultérieur, installé en premier lors du déploiement",
+  "vscode244": "Points d'arrêt de données (pause quand une valeur change; nécessite 3-Probe Debugger 1.1.0+, scripts exécutés par Rhino seulement)",
+  "vscode245": "Script en pause, faites un clic droit sur une propriété d'objet, un élément de tableau ou une variable dans la vue Variables et choisissez \"Break on Value Change\"; à chaque écriture, le script se met en pause à l'instruction qui suit l'écriture, et la description de la raison \"Paused on data breakpoint\" indique la nouvelle valeur et la ligne de l'écriture",
+  "vscode246": "Clic droit sur un point d'arrêt de données dans la vue Points d'arrêt: \"Edit Condition\" définit une condition (la valeur écrite est `$newValue`), \"Edit Hit Count\" un nombre de passages (compté en écritures); jusqu'à 32 par script, non conservés après la fin de la session de débogage",
+  "vscode247": "Les propriétés getter / setter, les propriétés intégrées comme `length` d'un tableau, les constantes, les objets Java, etc. ne peuvent pas être surveillés et leur menu contextuel n'a pas cet élément; un point d'arrêt de données cesse de fonctionner quand la fonction de sa variable locale se termine (sauf si elle définit des fonctions imbriquées), que sa propriété est supprimée ou que son tableau raccourcit, et VSCode ne le grise pas: survolez-le pour voir pourquoi (détails dans la documentation du projet: [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))"
 }

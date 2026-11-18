@@ -164,6 +164,10 @@
 - {{ vscode171 }}
 - {{ vscode172 }}
 - {{ vscode173 }}
+- {{ vscode244 }}
+    - {{ vscode245 }}
+    - {{ vscode246 }}
+    - {{ vscode247 }}
 
 7. {{ vscode225 }}
 

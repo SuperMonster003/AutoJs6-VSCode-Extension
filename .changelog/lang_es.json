@@ -34,6 +34,10 @@
           "text": "\"Paquete complementario: comprobar (Companion Pack: Inspect)\" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; \"Paquete complementario: crear (Companion Pack: Make)\" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente"
         },
         {
+          "category": "feature",
+          "text": "Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija \"Break on Value Change\"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)"
+        },
+        {
           "category": "improvement",
           "text": "Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin"
         },

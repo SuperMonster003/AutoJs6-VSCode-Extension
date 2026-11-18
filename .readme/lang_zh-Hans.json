@@ -153,7 +153,7 @@
   "vscode143": "`AutoJs6 声明文件 (代码智能补全)`",
   "vscode144": "`Auto.js VSCode 开发插件`",
   "vscode145": "`Auto.js VSCode 开发插件 (二次开发项目)`",
-  "vscode146": "在 VSCode 中调试设备上的脚本: 断点, 单步, 调用栈, 变量, 监视, 条件断点与日志点, 支持 JavaScript, TypeScript 与 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 插件)",
+  "vscode146": "在 VSCode 中调试设备上的脚本: 断点, 单步, 调用栈, 变量, 监视, 条件断点, 日志点与数据断点, 支持 JavaScript, TypeScript 与 Node.js (AutoJs6 6.8.1+, 需要 3-Probe Debugger 插件, 数据断点需要其 1.1.0+)",
   "vscode147": "调试脚本 (AutoJs6 6.8.1+)",
   "vscode148": "在 AutoJs6 插件中心安装并启用 3-Probe Debugger 插件; TypeScript 脚本还需要 TypeScript 插件, Node.js 脚本需要 Node.js 运行时插件 2.2.0 或更高版本",
   "vscode149": "按上文与设备建立连接 (任一种方式均可); AutoJs6 默认随开发连接开启调试服务, 未开启时 VSCode 会自动开启",
@@ -250,5 +250,9 @@
   "vscode240": "伴生包: 制作 (Companion Pack: Make)",
   "vscode241": "从官方插件索引挑选插件, 制作伴生包",
   "vscode242": "部署伴生包时提示设备上的 AutoJs6 没有无人值守入口",
-  "vscode243": "从电脑部署需要 AutoJs6 6.8.1 或更高版本: 在菜单的 \"AutoJs6 安装包\" 选项中使用包内的安装包, 或选择 6.8.1 以上的官方安装包, 部署时会先安装它"
+  "vscode243": "从电脑部署需要 AutoJs6 6.8.1 或更高版本: 在菜单的 \"AutoJs6 安装包\" 选项中使用包内的安装包, 或选择 6.8.1 以上的官方安装包, 部署时会先安装它",
+  "vscode244": "数据断点 (值改变时暂停, 需要 3-Probe Debugger 1.1.0+, 仅限在 Rhino 上运行的脚本)",
+  "vscode245": "脚本暂停时, 在 \"变量\" 视图中右键对象的属性, 数组元素或变量, 选择 \"Break on Value Change\"; 之后它被写入时, 脚本停在写入之后的一句, 暂停原因 \"Paused on data breakpoint\" 的说明写明新值与写入所在的行",
+  "vscode246": "在 \"断点\" 视图中右键数据断点, 用 \"Edit Condition\" 设置条件 (可用 `$newValue` 取写入的值), 用 \"Edit Hit Count\" 设置命中次数 (按写入次数计); 每个脚本至多 32 个, 调试会话结束后不保留",
+  "vscode247": "getter / setter 属性, 数组的 `length` 等内置属性, 常量与 Java 对象等不能监视, 右键菜单中没有该项; 局部变量所在的函数返回 (函数中有嵌套函数时除外), 属性被删除或数组缩短后数据断点失效, VSCode 不把它变灰, 悬停可见说明 (详见项目文档 [调试脚本](https://docs.autojs6.com/#/debugScripts?id=数据断点))"
 }

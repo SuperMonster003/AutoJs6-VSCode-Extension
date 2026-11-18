@@ -34,6 +34,10 @@
           "text": "\"伴生包: 檢查 (Companion Pack: Inspect)\" 核對伴生包的結構, 校驗值與簽名; \"伴生包: 製作 (Companion Pack: Make)\" 從官方插件索引挑選插件, 加入設定, 權限, 文件與 AutoJs6 安裝包後製作伴生包; 資源管理器中 `.aj6pack` 文件的右鍵菜單可直接檢查與部署"
         },
         {
+          "category": "feature",
+          "text": "調試: 數據斷點 (值改變時暫停), 在 \"變量\" 視圖中右鍵屬性, 數組元素或變量選擇 \"Break on Value Change\", 值被寫入後腳本停在寫入之後的一句, 可設條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 腳本)"
+        },
+        {
           "category": "improvement",
           "text": "調試: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 熄屏時亮屏並全屏顯示 (鎖屏時可以直接拒絕, 允許前要先解鎖), 也可以在插件首頁回答"
         },
