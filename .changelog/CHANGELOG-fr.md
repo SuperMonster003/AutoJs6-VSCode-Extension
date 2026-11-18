@@ -23,6 +23,7 @@
 * `Fonctionnalité` Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis "Break on Value Change"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)
 * `Amélioration` Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin
 * `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet
+* `Amélioration` Le document du protocole (protocol.md) décrit les champs d'identité du client dans le hello (`client`, `clientVersion`, `ide`) et la vérification de la version minimale par type de client dans AutoJs6 6.8.1+, pour les autres clients comme le plugin AutoJs6 pour JetBrains; le hello de l'extension contient désormais `client` et `clientVersion`
 
 # v1.2.0
 

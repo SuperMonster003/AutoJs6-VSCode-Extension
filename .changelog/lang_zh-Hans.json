@@ -44,6 +44,10 @@
         {
           "category": "improvement",
           "text": "调试: 出错提示中的 \"了解更多\" 打开项目文档的 \"调试脚本\" 指南"
+        },
+        {
+          "category": "improvement",
+          "text": "通信协议文档 (protocol.md) 增补 hello 的客户端身份字段 (`client`, `clientVersion`, `ide`) 与 AutoJs6 6.8.1+ 按客户端类型检查最低版本的规则, 供 AutoJs6 JetBrains 插件等其他客户端参照; 本扩展的 hello 随之携带 `client` 与 `clientVersion`"
         }
       ]
     },

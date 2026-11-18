@@ -44,6 +44,10 @@
         {
           "category": "improvement",
           "text": "디버깅: 오류 메시지의 \"자세히 알아보기\"가 프로젝트 문서의 \"스크립트 디버깅\" 가이드를 엶"
+        },
+        {
+          "category": "improvement",
+          "text": "통신 프로토콜 문서 (protocol.md)에 hello 의 클라이언트 식별 필드 (`client`, `clientVersion`, `ide`)와 AutoJs6 6.8.1+ 가 클라이언트 유형별로 최소 버전을 확인하는 규칙 설명 추가 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장의 hello 에 `client` 와 `clientVersion` 추가"
         }
       ]
     },

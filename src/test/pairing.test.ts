@@ -120,6 +120,8 @@ test('a valid QR token attaches the device at once and remembers it', async () =
         const client = new FakeClient();
         await client.connect(port, helloOf('dev-a', { qr_token: 'tok-1' }));
         await until(() => devices.devices.length === 1, 3_000, 'attach');
+        // The extension attaches the device before the fake client has read the answer. zh-CN: 插件先完成 attach, 假客户端稍后才读到应答.
+        await until(() => client.hellos().length === 1, 3_000, 'hello');
         assert.equal(pairing.confirmed, 0);
         assert.deepEqual(pairing.remembered, [ 'dev-a' ]);
         assert.equal(pairing.tokens.size, 0, 'token is burnt');
@@ -143,13 +145,18 @@ test('an unknown device gets a pending hello, then attaches when the person allo
         await client.connect(port, helloOf('dev-b'));
         await until(() => client.hellos().length === 1, 3_000, 'pending hello');
         assert.equal(client.hellos()[0].pending, true);
+        // The pending hello names the client too, so AutoJs6 6.8.1+ can say where to approve.
+        // zh-CN: pending hello 同样带有客户端身份, AutoJs6 6.8.1+ 据此提示去哪里确认.
+        assert.equal(client.hellos()[0].client, 'vscode');
         assert.equal(devices.devices.length, 0, 'not attached while pending');
         assert.equal(devices.devices.length, 0);
         await until(() => devices.devices.length === 1, 3_000, 'attach after approval');
+        await until(() => client.hellos().length >= 2, 3_000, 'final hello');
         assert.equal(pairing.confirmed, 1);
         assert.deepEqual(pairing.remembered, [ 'dev-b' ]);
         assert.equal(client.hellos().length, 2, 'pending hello followed by the final hello');
         assert.equal(client.hellos()[1].pending, undefined);
+        assert.equal(client.hellos()[1].client, 'vscode');
         // Heartbeats only start after approval. zh-CN: 心跳在确认后才开始.
         await until(() => client.received.some(m => m.type === MessageType.PING), 2_000, 'ping');
         client.end();
@@ -198,8 +205,10 @@ test('a legacy device without the pairing feature is asked without a pending hel
         const client = new FakeClient();
         await client.connect(port, helloOf('dev-e', { features: undefined }));
         await until(() => devices.devices.length === 1, 3_000, 'attach');
+        await until(() => client.hellos().length >= 1, 3_000, 'hello');
         assert.equal(pairing.confirmed, 1);
         assert.deepEqual(pairing.remembered, [], '"allow" does not remember');
+        assert.equal(client.hellos()[0].pending, undefined, 'no pending hello for peers that cannot show it');
         assert.equal(client.hellos().length, 1, 'no pending hello for peers that cannot show it');
         client.end();
     } finally {

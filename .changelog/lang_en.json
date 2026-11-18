@@ -44,6 +44,10 @@
         {
           "category": "improvement",
           "text": "Debugging: \"Learn more\" in debugging error messages opens the \"Debug Scripts\" guide of the project docs"
+        },
+        {
+          "category": "improvement",
+          "text": "The protocol document (protocol.md) describes the client identity fields of the hello (`client`, `clientVersion`, `ide`) and how AutoJs6 6.8.1+ checks the minimum version by client type, for other clients such as the AutoJs6 JetBrains plugin; the extension's hello now carries `client` and `clientVersion`"
         }
       ]
     },

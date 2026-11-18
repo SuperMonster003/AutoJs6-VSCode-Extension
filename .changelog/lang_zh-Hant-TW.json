@@ -44,6 +44,10 @@
         {
           "category": "improvement",
           "text": "偵錯: 錯誤提示中的 \"了解更多\" 開啟專案文件的 \"偵錯指令碼\" 指南"
+        },
+        {
+          "category": "improvement",
+          "text": "通訊協定文件 (protocol.md) 增補 hello 的用戶端身分欄位 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 依用戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能的 hello 隨之攜帶 `client` 與 `clientVersion`"
         }
       ]
     },

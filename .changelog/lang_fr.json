@@ -44,6 +44,10 @@
         {
           "category": "improvement",
           "text": "Débogage: \"En savoir plus\" dans les messages d'erreur de débogage ouvre le guide \"Déboguer des scripts\" de la documentation du projet"
+        },
+        {
+          "category": "improvement",
+          "text": "Le document du protocole (protocol.md) décrit les champs d'identité du client dans le hello (`client`, `clientVersion`, `ide`) et la vérification de la version minimale par type de client dans AutoJs6 6.8.1+, pour les autres clients comme le plugin AutoJs6 pour JetBrains; le hello de l'extension contient désormais `client` et `clientVersion`"
         }
       ]
     },

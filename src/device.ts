@@ -31,6 +31,8 @@ import { describeTunnelFrame, TunnelFrameData } from './debugTunnel';
 const packageJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8'));
 
 export const EXTENSION_VERSION: string = packageJson.version;
+/** `client` of the extension's hello. zh-CN: 本扩展 hello 中的 `client`. */
+export const CLIENT_TYPE = 'vscode';
 export const REQUIRED_AUTOJS6_VERSION_NAME: string = packageJson.requiredClientVersionName;
 export const REQUIRED_AUTOJS6_VERSION_CODE: number = parseInt(packageJson.requiredClientVersionCode) || -1;
 
@@ -530,6 +532,10 @@ export class Device extends events.EventEmitter {
             features: EXTENSION_FEATURES.slice(),
             name: os.hostname(),
             platform: process.platform,
+            // Client identity read by AutoJs6 6.8.1+ (protocol.md section 3); older builds ignore it.
+            // zh-CN: AutoJs6 6.8.1+ 读取的客户端身份 (protocol.md 第 3 节); 旧版本忽略.
+            client: CLIENT_TYPE,
+            clientVersion: EXTENSION_VERSION,
         };
         if (errorMessage) {
             data.errorMessage = errorMessage;

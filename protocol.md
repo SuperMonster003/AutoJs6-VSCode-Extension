@@ -1,6 +1,6 @@
 # AutoJs6 VSCode Extension - 通信协议 (Protocol)
 
-> 适用范围: AutoJs6 VSCode Extension 1.1.0+ 与 AutoJs6 6.8.0+ (协议 v2); v1 部分同样适用于旧版本; 第 11 节 (调试) 适用于扩展 1.2.0+ 与 AutoJs6 6.8.1+.
+> 适用范围: AutoJs6 VSCode Extension 1.1.0+ 与 AutoJs6 6.8.0+ (协议 v2); v1 部分同样适用于旧版本; 第 3.2 节 (客户端身份) 适用于 AutoJs6 6.8.1+; 第 11 节 (调试) 适用于扩展 1.2.0+ 与 AutoJs6 6.8.1+.
 > 任何第三方工具 (如 WebStorm 插件, 命令行脚本) 均可按本文实现与 AutoJs6 的直接通信 (AutoJs6 issue #116, #482).
 
 ## 1. 连接方式与端口
@@ -48,18 +48,20 @@
 
 // 插件 -> AutoJs6
 { "id": 1, "type": "hello", "data": {
-    "extensionVersion": "1.1.0",   // AutoJs6 客户端模式要求 >= VSCODE_EXT_REQUIRED_VERSION
+    "extensionVersion": "1.1.0",   // AutoJs6 客户端模式要求 >= VSCODE_EXT_REQUIRED_VERSION (第三方客户端见 3.2)
     "protocolVersion": 2,          // 缺省视为 1
     "features": [ "heartbeat", "request", "fs", "bye", "fs.chunked", "pairing" ],
     "name": "DESKTOP-PC",          // 可选, 计算机名 (AutoJs6 管理器中展示)
     "platform": "win32",           // 可选, 插件所在平台
+    "client": "vscode",            // 可选, 客户端类型, 缺省视为 "vscode" (见 3.2, AutoJs6 6.8.1+)
+    "clientVersion": "1.3.0",      // 可选, 客户端自身的版本 (见 3.2); 另有可选的 "ide" (IDE 名称, 本扩展不发送)
     "errorMessage": "...",         // 可选, 携带时 AutoJs6 断开并展示该信息
     "pending": true                // 可选, 插件正在询问用户是否允许该设备连接 (见 3.1), 之后还会再发一次 hello
 } }
 ```
 
 * 插件侧 `handshakeTimeout` (默认 6 s) 内未收到 `hello` 则断开; AutoJs6 侧握手超时 6.4 s.
-* 版本检查: 插件要求 `app_version_code >= requiredClientVersionCode`; AutoJs6 (客户端模式) 要求 `extensionVersion >= VSCODE_EXT_REQUIRED_VERSION`.
+* 版本检查: 插件要求 `app_version_code >= requiredClientVersionCode`; AutoJs6 (客户端模式) 要求 `extensionVersion >= VSCODE_EXT_REQUIRED_VERSION`, 6.8.1+ 按客户端类型检查 (见 3.2). AutoJs6 服务端模式不检查对端版本.
 * 协议版本协商: 双方取各自声明版本, 新特性 (心跳, 请求/响应) 仅在对端 `>= 2` 时启用, 以保持向下兼容.
 * 能力声明: `features` 列出对端可用的扩展能力 (`fs.chunked` 分块读写, `pairing` 配对确认, `dap` 远程调试 (只由 AutoJs6 6.8.1+ 声明, 见第 11 节)); 缺省视为仅具备 v1/v2 基础能力.
 
@@ -73,8 +75,44 @@
    * 允许: 再发送一次正常 `hello` (不含 `pending`), 之后握手完成, 心跳开始.
    * 拒绝: 发送带 `errorMessage` 的 `hello` 并关闭连接; AutoJs6 不会自动重连.
 
-AutoJs6 收到 `pending` 后保持 "连接中" 状态并提示 "等待 VSCode 端确认", 不触发握手超时. 插件的 "管理已信任设备 (Manage Trusted Devices)" 命令可移除信任;
+AutoJs6 收到 `pending` 后保持 "连接中" 状态并提示 "等待 VSCode 端确认" (6.8.1+ 显示 3.2 中的客户端名称, 所以 `pending` 的 `hello` 也应携带 `client` 与 `ide`), 不触发握手超时. 插件的 "管理已信任设备 (Manage Trusted Devices)" 命令可移除信任;
 `autojs6.server.confirmUnknownDevices` 为 `false` 时跳过询问 (仍会记录扫码信任).
+
+### 3.2 客户端身份 (Client Identity, AutoJs6 6.8.1+)
+
+客户端在回复的 `hello` 中用三个可选字段说明自己, 供 AutoJs6 检查最低版本并在提示与管理器中显示:
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `client` | string | 客户端类型: `vscode` (本扩展), `jetbrains` (AutoJs6 JetBrains 插件), 其他工具自取名称 (如 `autojs6-cli`); 不区分大小写, 缺省或为空时视为 `vscode` |
+| `clientVersion` | string | 客户端自身的版本; 本扩展与 `extensionVersion` 相同 |
+| `ide` | string | 可选, IDE 名称 (如 `WebStorm 2026.2`), 仅用于显示 |
+
+AutoJs6 客户端模式按 `client` 检查最低版本 (不满足时断开并显示所需的最低版本与对应插件的项目地址):
+
+| `client` | 比较的字段 | 最低版本 |
+|---|---|---|
+| 缺省或 `vscode` | `extensionVersion` | `VSCODE_EXT_REQUIRED_VERSION` (6.8.1 为 `1.0.13`, 与 6.8.0 相同) |
+| `jetbrains` | `clientVersion` | `JETBRAINS_PLUGIN_REQUIRED_VERSION` (6.8.1 为 `1.0.0`) |
+| 其他 | `protocolVersion` | `2` |
+
+* 显示: 客户端名称取 `ide`, 没有时取类型名 (`VSCode`, `JetBrains IDE`, 其他取值显示 `client` 原文), 用于连接与断开的提示, 等待确认的提示和管理器; 版本显示 `clientVersion`, 没有时显示 `extensionVersion`.
+* 兼容: AutoJs6 6.8.0 及更早版本忽略这三个字段, 只按 `extensionVersion >= VSCODE_EXT_REQUIRED_VERSION` 放行, 界面仍显示 VSCode 字样. 因此第三方客户端要连接这些版本, 应在 `extensionVersion` 中填写它实现的协议所对应的扩展版本 (如 `1.1.0`, 见本文适用范围), 自身版本放在 `clientVersion`.
+* 服务端模式 (客户端连接 AutoJs6) 不检查版本, 三个字段只用于显示.
+
+```jsonc
+// JetBrains 插件 -> AutoJs6
+{ "id": 1, "type": "hello", "data": {
+    "extensionVersion": "1.1.0",   // 兼容值: 已发布的 AutoJs6 只读取这个字段
+    "protocolVersion": 2,
+    "features": [ "heartbeat", "request", "fs", "bye", "fs.chunked", "pairing" ],
+    "name": "DESKTOP-PC",
+    "platform": "win32",
+    "client": "jetbrains",
+    "clientVersion": "1.0.0",
+    "ide": "WebStorm 2026.2"
+} }
+```
 
 ## 4. 命令 (v1)
 
@@ -241,7 +279,7 @@ sock.on('data', (chunk) => {
         if (type !== 1) continue;
         const msg = JSON.parse(payload.toString('utf8'));
         if (msg.type === 'hello') {
-            send({ id: 1, type: 'hello', data: { extensionVersion: '1.1.0', protocolVersion: 2 } });
+            send({ id: 1, type: 'hello', data: { extensionVersion: '1.1.0', protocolVersion: 2, client: 'demo-cli', clientVersion: '0.1.0' } });
             send({ id: 2, type: 'command', data: { command: 'run', id: 'demo', name: 'demo.js', script: 'toast("hi")' } });
         } else if (msg.type === 'ping') {
             send({ type: 'pong', data: msg.data });

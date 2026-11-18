@@ -79,6 +79,16 @@ export interface ExtensionHelloData {
     extensionVersion: string;
     protocolVersion: number;
     features: string[];
+    /**
+     * Client type (`vscode`, `jetbrains`, ...), read by AutoJs6 6.8.1+ to check the minimum version and to name the client;
+     * absent means `vscode` (protocol.md section 3).
+     * zh-CN: 客户端类型 (`vscode`, `jetbrains` 等), AutoJs6 6.8.1+ 据此检查最低版本并显示客户端名称; 缺省视为 `vscode` (protocol.md 第 3 节).
+     */
+    client?: string;
+    /** The client's own version (for the extension, the same as `extensionVersion`). zh-CN: 客户端自身的版本 (本扩展与 `extensionVersion` 相同). */
+    clientVersion?: string;
+    /** IDE name shown by AutoJs6 6.8.1+, e.g. "WebStorm 2026.2"; optional. zh-CN: AutoJs6 6.8.1+ 显示的 IDE 名称, 可选. */
+    ide?: string;
     /** Host name of the PC, shown by AutoJs6 (6.8.0+). zh-CN: PC 主机名, 供 AutoJs6 展示. */
     name?: string;
     platform?: string;

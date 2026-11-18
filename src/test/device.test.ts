@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import * as net from 'net';
-import { ConnectionOptions, ConnectionTarget, ConnectionType, Device, Devices, DEFAULT_CONNECTION_OPTIONS, CLOSE_REASON } from '../device';
+import { ConnectionOptions, ConnectionTarget, ConnectionType, Device, Devices, DEFAULT_CONNECTION_OPTIONS, CLOSE_REASON, EXTENSION_VERSION } from '../device';
 import { encodeJsonFrame, FrameParser, FRAME_TYPE_JSON, Message, MessageType } from '../protocol';
 
 /*
@@ -202,6 +202,29 @@ test('reconnect gives up once after the window and can be restarted', async () =
         }
     } finally {
         devices.dispose();
+    }
+});
+
+test('the hello identifies the extension as a vscode client', async () => {
+    const fake = new FakeAutoJs6();
+    const port = await fake.start();
+    const devices = new Devices(() => FAST);
+    try {
+        await devices.connectTo(lanTarget(port));
+        // The fake reads the answer on its own socket, which may come a moment after connectTo resolves.
+        // zh-CN: 假服务端在自己的 socket 上读取应答, 可能在 connectTo 完成后稍晚才到.
+        const helloOf = () => fake.connections[0].received.find(m => m.type === MessageType.HELLO);
+        for (let waited = 0; !helloOf() && waited < 2_000; waited += 20) await sleep(20);
+        const hello = helloOf();
+        assert.ok(hello, 'the extension answers with a hello');
+        assert.equal(hello.data.client, 'vscode');
+        assert.equal(hello.data.clientVersion, EXTENSION_VERSION);
+        // Released AutoJs6 builds only read extensionVersion. zh-CN: 已发布的 AutoJs6 只读取 extensionVersion.
+        assert.equal(hello.data.extensionVersion, EXTENSION_VERSION);
+        assert.equal(hello.data.ide, undefined);
+    } finally {
+        devices.dispose();
+        await fake.stop();
     }
 });
 
