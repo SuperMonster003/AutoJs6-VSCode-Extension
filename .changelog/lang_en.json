@@ -48,6 +48,10 @@
         {
           "category": "improvement",
           "text": "The protocol document (protocol.md) describes the client identity fields of the hello (`client`, `clientVersion`, `ide`) and how AutoJs6 6.8.1+ checks the minimum version by client type, for other clients such as the AutoJs6 JetBrains plugin; the extension's hello now carries `client` and `clientVersion`"
+        },
+        {
+          "category": "improvement",
+          "text": "The protocol document (protocol.md) describes the script lifecycle capability `script.lifecycle` (AutoJs6 6.8.1+): the `script` events AutoJs6 sends when the scripts started by a client's commands begin and end, and the `script.list` request, for other clients such as the AutoJs6 JetBrains plugin; the extension does not use it and behaves as before"
         }
       ]
     },

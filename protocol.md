@@ -1,6 +1,6 @@
 # AutoJs6 VSCode Extension - 通信协议 (Protocol)
 
-> 适用范围: AutoJs6 VSCode Extension 1.1.0+ 与 AutoJs6 6.8.0+ (协议 v2); v1 部分同样适用于旧版本; 第 3.2 节 (客户端身份) 适用于 AutoJs6 6.8.1+; 第 11 节 (调试) 适用于扩展 1.2.0+ 与 AutoJs6 6.8.1+.
+> 适用范围: AutoJs6 VSCode Extension 1.1.0+ 与 AutoJs6 6.8.0+ (协议 v2); v1 部分同样适用于旧版本; 第 3.2 节 (客户端身份) 适用于 AutoJs6 6.8.1+; 第 11 节 (调试) 适用于扩展 1.2.0+ 与 AutoJs6 6.8.1+; 第 12 节 (脚本生命周期) 适用于 AutoJs6 6.8.1+, 本扩展不使用.
 > 任何第三方工具 (如 WebStorm 插件, 命令行脚本) 均可按本文实现与 AutoJs6 的直接通信 (AutoJs6 issue #116, #482).
 
 ## 1. 连接方式与端口
@@ -63,7 +63,7 @@
 * 插件侧 `handshakeTimeout` (默认 6 s) 内未收到 `hello` 则断开; AutoJs6 侧握手超时 6.4 s.
 * 版本检查: 插件要求 `app_version_code >= requiredClientVersionCode`; AutoJs6 (客户端模式) 要求 `extensionVersion >= VSCODE_EXT_REQUIRED_VERSION`, 6.8.1+ 按客户端类型检查 (见 3.2). AutoJs6 服务端模式不检查对端版本.
 * 协议版本协商: 双方取各自声明版本, 新特性 (心跳, 请求/响应) 仅在对端 `>= 2` 时启用, 以保持向下兼容.
-* 能力声明: `features` 列出对端可用的扩展能力 (`fs.chunked` 分块读写, `pairing` 配对确认, `dap` 远程调试 (只由 AutoJs6 6.8.1+ 声明, 见第 11 节)); 缺省视为仅具备 v1/v2 基础能力.
+* 能力声明: `features` 列出对端可用的扩展能力 (`fs.chunked` 分块读写, `pairing` 配对确认, `dap` 远程调试 (只由 AutoJs6 6.8.1+ 声明, 见第 11 节), `script.lifecycle` 脚本开始与结束的回报 (AutoJs6 6.8.1+, 双方都声明时启用, 见第 12 节)); 缺省视为仅具备 v1/v2 基础能力.
 
 ### 3.1 配对 (Pairing, 插件 1.1.0+ / AutoJs6 6.8.0+)
 
@@ -145,6 +145,7 @@ AutoJs6 -> 插件:
 |---|---|---|
 | `log` | `{ "log": "<一行日志>" }` | 每条 `console` 输出一帧 |
 | `command` | `{ "\u00a0cmd\u00a0": "run", ... }` | 请求插件执行命令 (保留能力, 键名为 NBSP 包裹的 `cmd`) |
+| `script` | `{ "event": "started" \| "ended", ... }` | 由本连接的命令启动的脚本开始 / 结束 (AutoJs6 6.8.1+, 只发给声明了 `script.lifecycle` 的连接, 见第 12 节) |
 
 ## 5. 心跳 (v2)
 
@@ -213,7 +214,8 @@ AutoJs6 -> 插件:
 | `fs.mkdir` | `{ path }` | `{ path }` |
 | `fs.delete` | `{ path, recursive? }` | `{ path }` |
 | `fs.rename` | `{ path, newPath, overwrite? }` | `{ path }` |
-| `script.run` | `{ path }` | `{ path }` 运行设备上的脚本文件 |
+| `script.run` | `{ path }` | `{ path, executionId? }` 运行设备上的脚本文件 (`executionId` 只在本连接声明了 `script.lifecycle` 时给出, 见第 12 节) |
+| `script.list` | - | `{ scripts: [ ... ] }` 由开发连接启动且仍在运行的脚本 (AutoJs6 6.8.1+, 见 12.4) |
 | `debug.info` | - | 3-Probe Debugger 与调试服务的状态, 见 11.1 (对端声明 `dap` 时可用) |
 | `debug.start` | - | 启动调试服务并应答 `debug.info` 的结果, 见 11.1 |
 
@@ -377,3 +379,73 @@ Windows 下通配 socket 的组播可能只经某一 (虚拟) 网卡发出, 因�
 * 配对密钥 (局域网, 3-Probe Debugger 不在令牌模式时): 扩展在每个 `launch` / `attach` 中带 `savesPairingKey: true`; 已保存这台手机的密钥且配置中没有 `pairingKey` 与 `token` 时一并带上 `pairingKey`. 手机上选 "允许并记住" 后, 插件发自定义事件 `autojs6.pairingKey` `{ "action": "store", "key": "<密钥>", "deviceName"?: "<手机名>" }`, 扩展把密钥按手机存进 VS Code 的机密存储; 手机撤销这台电脑时发 `{ "action": "forget" }`, 扩展删除密钥. 该事件在扩展内部消化, 不转给 VS Code 与其他扩展, 密钥不进 launch.json, 设置, 会话配置与日志.
 * Node.js 脚本: 插件在 `launch` 应答后发自定义事件 `autojs6.nodeInspector` (`protocol: "cdp"`, `host`, `port` (中继端口), `targetId`, `name`, `executionId`, `entryUrl`, `remoteRoot`, `waitForFrontendTimeoutMs`, `waitTimeoutAction`); 扩展随即以 VS Code 自带的 JavaScript 调试器发起 `node` 附加子会话: ADB 通道 (以及有 adb 的隧道通道) 先 `adb forward` 中继端口; 局域网通道与没有 adb 的隧道通道连 `<设备地址>:<port>`, 经扩展在 127.0.0.1 上开的本机管道转接 (免得电脑的 HTTP 代理截走 js-debug 的请求); 由本机入口与 `entryUrl` / `remoteRoot` 对齐 `localRoot` / `remoteRoot`, 父会话结束时一并结束. 中继放行回环连接 (3-Probe Debugger 不在令牌模式时), 以及与已放行的 DAP 会话同一地址的连接; 隧道会话的地址是开发连接的对端地址 (AutoJs6 在隧道打开时告知插件), 所以经隧道调试 Node.js 脚本时电脑经局域网到达中继, 3-Probe Debugger 的监听范围要设为局域网.
 * 继续事件: 扩展照 DAP 原样转发 `continued` (DAP 的该事件没有原因字段); 脚本因 UI 线程暂停过久等原因自行继续时, 3-Probe Debugger 另发一条 `important` 输出说明原因.
+
+## 12. 脚本生命周期 (`script.lifecycle`, AutoJs6 6.8.1+)
+
+客户端可以获知由自己的命令启动的脚本何时开始, 何时结束, 例如让 IDE 的运行会话持续到脚本结束, 由 IDE 的停止按钮停止 (AutoJs6 JetBrains 插件的运行配置). 本扩展不使用这一能力, 也不声明它.
+
+### 12.1 启用
+
+* AutoJs6 6.8.1+ 在 `hello` 的 `features` 中声明 `script.lifecycle`; 客户端在自己回复的 `hello` 的 `features` 中也声明它时, AutoJs6 对这条连接启用本节的事件. 任一方不声明 (AutoJs6 6.8.0 及更早, 本扩展) 时这条连接的行为不变.
+* 只报告由这条连接的命令启动的脚本: `run`, `rerun`, `run_project` (第 4 节) 与请求 `script.run` (第 6 节). 在设备上运行的脚本, 其他连接启动的脚本, 以及脚本自己 (例如用 `engines.execScript`) 启动的脚本都不报告.
+
+```jsonc
+// 客户端 -> AutoJs6 (节选)
+{ "id": 1, "type": "hello", "data": { "protocolVersion": 2, "features": [ "heartbeat", "request", "fs", "bye", "fs.chunked", "pairing", "script.lifecycle" ], ... } }
+```
+
+### 12.2 事件 (`type: "script"`)
+
+```jsonc
+// AutoJs6 -> 客户端: 脚本开始
+{ "type": "script", "data": {
+    "event": "started",
+    "id": "D:\\demo\\main.js",     // 原样回传: run / rerun / run_project 的 data.id, script.run 的 params.path
+    "command": "run",              // run | rerun | run_project | script.run
+    "executionId": 17,             // AutoJs6 的执行 id; 同一 id 多次运行时据此区分
+    "name": "$remote/main.js",     // 可选, 设备日志与任务列表中显示的脚本名
+    "ts": 1763520000000            // 设备时钟, 毫秒
+} }
+
+// AutoJs6 -> 客户端: 脚本结束
+{ "type": "script", "data": {
+    "event": "ended",
+    "id": "D:\\demo\\main.js", "command": "run", "executionId": 17, "name": "$remote/main.js",
+    "reason": "error",             // success | error | stopped
+    "error": "ReferenceError: \"x\" is not defined. (main.js#3)",   // 仅 reason = error: 一行摘要 (至多 300 个字符), 完整的错误仍以 log 发送
+    "durationMs": 3012,            // 从 started 到 ended
+    "ts": 1763520003012
+} }
+```
+
+| `reason` | 含义 |
+|---|---|
+| `success` | 脚本运行完毕 |
+| `error` | 脚本因未捕获的错误结束 (含 `exit(error)`), 或在开始之前就失败 (例如 TypeScript 编译出错, 引擎插件不可用) |
+| `stopped` | 脚本被中断: `stop`, `rerun`, `stopAll`, 设备上的停止操作, 或脚本自己调用 `exit()` |
+
+### 12.3 规则
+
+* 每次执行恰好一条 `started`, 随后恰好一条 `ended`, 按此顺序到达. `started` 是脚本开始执行的时刻 (TypeScript 脚本在编译之后, 引擎创建之后; Node.js 等插件引擎的运行时启动计入其后的执行时长); 在此之前就失败的执行也先发 `started` 再发 `ended` (`reason: "error"`, 两条的 `ts` 相同, `durationMs` 为 0).
+* 命令没有启动任何执行时 (例如脚本无法运行, 项目缺少主脚本), 只发一条 `ended`: `executionId` 为 `null`, `reason` 为 `error`, `error` 为原因 (不明时为 `Failed to start script`), `durationMs` 为 0. `script.run` 此时另以错误应答.
+* `rerun`: 先发旧执行的 `ended` (`stopped`), 再发新执行的 `started`; 新脚本开始时旧脚本的线程仍在收尾, 则在新的 `started` 之前报告旧的结束, 旧脚本稍后的实际结束不再报告.
+* `stopAll`: 每个由开发连接启动且仍在运行的脚本各发一条 `ended` (`stopped`).
+* 短脚本: 脚本可能在命令处理完之前就已开始甚至结束, 这样的执行同样收到完整的一对事件 (`ts` 是实际的时刻).
+* 断开: AutoJs6 不重放事件, 连接断开期间结束的脚本不补发; 客户端在连接断开时自行结束会话, 或重连后用 `script.list` (12.4) 接回仍在运行的脚本.
+* 不同执行之间的事件没有顺序保证 (`rerun` 除外), 客户端按 `executionId` 跟踪.
+
+### 12.4 `script.list` 与 `script.run` 的结果
+
+| method | params | result |
+|---|---|---|
+| `script.list` | - | `{ scripts: [ { id, command, executionId, name?, startedAt?, own } ] }` |
+| `script.run` | `{ path }` | `{ path, executionId }` (`executionId` 只在本连接声明了 `script.lifecycle` 时给出) |
+
+* `script.list` 列出由声明了 `script.lifecycle` 的连接启动且仍在运行的脚本 (不声明的连接启动的脚本不登记); 任何连接都可以请求. `startedAt` 是已发 `started` 的时刻, 还没开始的脚本不给出; `own` 表示由本连接启动.
+* 接回: 请求方声明了 `script.lifecycle` 时, 启动它们的连接已关闭的脚本改由请求方接收之后的事件 (结果中 `own` 为 `true`). 例如 IDE 自动重连后先请求 `script.list`, 列表中的脚本仍在运行, 继续等它们的 `ended`; 不在列表中的已经结束 (原因不明).
+* AutoJs6 6.8.0 对 `script.list` 应答 `Unknown method: script.list`; 请求前先检查 `hello` 的 `features`.
+
+### 12.5 兼容
+
+* 只增改动: 不声明 `script.lifecycle` 的连接收不到 `script` 帧, `script.run` 的结果与 6.8.0 相同.
+* AutoJs6 6.8.0 不声明 `script.lifecycle`, 客户端无从得知脚本何时结束, 应退化为 "命令发出即结束" (AutoJs6 JetBrains 插件即如此), 停止仍用 `stop` / `stopAll`.

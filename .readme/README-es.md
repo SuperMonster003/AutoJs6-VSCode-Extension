@@ -391,6 +391,7 @@ Ejemplo:
 * `Mejora` Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin
 * `Mejora` Depuración: "Más información" en los mensajes de error de depuración abre la guía "Depurar scripts" de la documentación del proyecto
 * `Mejora` El documento del protocolo (protocol.md) describe los campos de identidad del cliente en el hello (`client`, `clientVersion`, `ide`) y cómo AutoJs6 6.8.1+ comprueba la versión mínima según el tipo de cliente, para otros clientes como el plugin AutoJs6 para JetBrains; el hello de la extensión incluye ahora `client` y `clientVersion`
+* `Mejora` El documento del protocolo (protocol.md) describe la capacidad de ciclo de vida de scripts `script.lifecycle` (AutoJs6 6.8.1+): los eventos `script` que AutoJs6 envía cuando los scripts iniciados por los comandos de un cliente empiezan y terminan, y la solicitud `script.list`, para otros clientes como el plugin AutoJs6 para JetBrains; la extensión no la usa y su comportamiento no cambia
 
 ### v1.2.0
 

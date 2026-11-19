@@ -24,6 +24,7 @@
 * `优化` 调试: 等待配对时的提示与 README 常见问题按 3-Probe Debugger 1.0.0 的行为更新: 手机以通知询问, 熄屏时亮屏并全屏显示 (锁屏时可以直接拒绝, 允许前要先解锁), 也可以在插件首页回答
 * `优化` 调试: 出错提示中的 "了解更多" 打开项目文档的 "调试脚本" 指南
 * `优化` 通信协议文档 (protocol.md) 增补 hello 的客户端身份字段 (`client`, `clientVersion`, `ide`) 与 AutoJs6 6.8.1+ 按客户端类型检查最低版本的规则, 供 AutoJs6 JetBrains 插件等其他客户端参照; 本扩展的 hello 随之携带 `client` 与 `clientVersion`
+* `优化` 通信协议文档 (protocol.md) 增补脚本生命周期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由客户端的命令启动的脚本开始与结束时 AutoJs6 发送的 `script` 事件, 以及请求 `script.list`, 供 AutoJs6 JetBrains 插件等其他客户端参照; 本扩展不使用该能力, 行为不变
 
 # v1.2.0
 

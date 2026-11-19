@@ -48,6 +48,10 @@
         {
           "category": "improvement",
           "text": "通信プロトコル文書 (protocol.md) に hello のクライアント識別フィールド (`client`, `clientVersion`, `ide`) と, AutoJs6 6.8.1+ がクライアントの種類ごとに最小バージョンを確認する規則の説明を追加 (AutoJs6 JetBrains プラグインなど他のクライアント向け); 拡張機能の hello に `client` と `clientVersion` を追加"
+        },
+        {
+          "category": "improvement",
+          "text": "通信プロトコル文書 (protocol.md) にスクリプトのライフサイクル機能 `script.lifecycle` (AutoJs6 6.8.1+) の説明を追加: クライアントのコマンドで起動したスクリプトの開始時と終了時に AutoJs6 が送る `script` イベントと `script.list` リクエスト (AutoJs6 JetBrains プラグインなど他のクライアント向け); 拡張機能はこの機能を使わず, 動作は変わらない"
         }
       ]
     },

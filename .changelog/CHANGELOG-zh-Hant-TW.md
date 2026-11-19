@@ -24,6 +24,7 @@
 * `最佳化` 偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答
 * `最佳化` 偵錯: 錯誤提示中的 "了解更多" 開啟專案文件的 "偵錯指令碼" 指南
 * `最佳化` 通訊協定文件 (protocol.md) 增補 hello 的用戶端身分欄位 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 依用戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能的 hello 隨之攜帶 `client` 與 `clientVersion`
+* `最佳化` 通訊協定文件 (protocol.md) 增補指令碼生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由用戶端的命令啟動的指令碼開始與結束時 AutoJs6 傳送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能不使用此能力, 行為不變
 
 # v1.2.0
 
