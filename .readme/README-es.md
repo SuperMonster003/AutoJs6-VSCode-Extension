@@ -187,7 +187,7 @@
     - Si el paquete tiene ajustes cifrados, se pide la contraseña establecida al exportar: no se muestra al escribirla, se borra tras usarla y nunca se escribe en el panel de salida, los registros ni los ajustes; si se deja vacía se omite la parte cifrada
 - Comprobar: "Paquete complementario: comprobar (Companion Pack: Inspect)" revisa la estructura del paquete, las sumas de comprobación y las firmas de los paquetes, y escribe el resultado en el panel de salida "AutoJs6 Companion Pack"
 - Crear: "Paquete complementario: crear (Companion Pack: Make)" marca plugins del índice oficial y puede añadir ajustes (un archivo de ajustes exportado en el teléfono o un paquete complementario), permisos, una carpeta, un paquete de AutoJs6 y un nombre; por defecto incluye los paquetes arm64-v8a y al final eliges dónde guardarlo
-- El progreso aparece en una notificación y el resumen en el panel de salida; "Cancelar" solo deja de esperar: el despliegue o la creación sigue y su resumen llega igualmente al panel de salida
+- El progreso aparece en una notificación y el resumen en el panel de salida; tras "Cancelar", la tarea se detiene al terminar el paso en curso (una instalación en curso termina, una descarga se detiene): un despliegue indica por dispositivo en el panel de salida lo que no se hizo, y volver a desplegar lo completa; una creación no escribe el paquete
 - El despliegue usa el mismo adb que la conexión ADB (configurable en `autojs6.adb.path`); leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión
 - Las mismas funciones están en la herramienta de línea de comandos y biblioteca `autojs6-companion` (inspect / deploy / build), adecuada para scripts y CI
 
@@ -385,10 +385,12 @@ Ejemplo:
 ###### 2026/11/27
 
 * `Función` Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija "Break on Value Change"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)
+* `Mejora` Paquetes complementarios: "Cancelar" en la notificación de progreso de un despliegue o una creación ahora detiene la tarea (antes solo dejaba de esperar): se detiene tras el paso en curso, así que una instalación de plugin en curso termina, se espera a una tarea que AutoJs6 ya inició, una descarga en curso se detiene y los pasos no iniciados no se hacen; un despliegue cancelado indica por dispositivo en el panel de salida lo que no se hizo, y volver a desplegar el paquete lo completa; una creación cancelada no escribe el paquete complementario
 * `Mejora` Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin
 * `Mejora` Depuración: "Más información" en los mensajes de error de depuración abre la guía "Depurar scripts" de la documentación del proyecto
 * `Mejora` El documento del protocolo (protocol.md) describe los campos de identidad del cliente en el hello (`client`, `clientVersion`, `ide`) y cómo AutoJs6 6.8.1+ comprueba la versión mínima según el tipo de cliente, para otros clientes como el plugin AutoJs6 para JetBrains; el hello de la extensión incluye ahora `client` y `clientVersion`
 * `Mejora` El documento del protocolo (protocol.md) describe la capacidad de ciclo de vida de scripts `script.lifecycle` (AutoJs6 6.8.1+): los eventos `script` que AutoJs6 envía cuando los scripts iniciados por los comandos de un cliente empiezan y terminan, y la solicitud `script.list`, para otros clientes como el plugin AutoJs6 para JetBrains; la extensión no la usa y su comportamiento no cambia
+* `Dependencia` Actualizado autojs6-companion versión 1.1.0 -> 1.2.0
 
 ### v1.3.0
 
@@ -423,4 +425,4 @@ python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
 
-Los comandos de paquetes complementarios usan la biblioteca `autojs6-companion@^1.1.0` de npm, declarada en `devDependencies` de `package.json`. Ejecute `npm install` en este repositorio para instalarla. `npm run bundle` incluye la biblioteca en `dist/extension.js`, por lo que los usuarios del VSIX empaquetado no necesitan instalar la herramienta de línea de comandos por separado.
+Los comandos de paquetes complementarios usan la biblioteca `autojs6-companion@^1.2.0` de npm, declarada en `devDependencies` de `package.json`. Ejecute `npm install` en este repositorio para instalarla. `npm run bundle` incluye la biblioteca en `dist/extension.js`, por lo que los usuarios del VSIX empaquetado no necesitan instalar la herramienta de línea de comandos por separado.

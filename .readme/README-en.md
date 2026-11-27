@@ -187,7 +187,7 @@
     - When the pack has sealed settings, the password given at export is asked for: typing is hidden, it is cleared after use and never written to the output panel, the logs or the settings; leave it empty to skip the sealed part
 - Inspect: "Companion Pack: Inspect" checks the structure of the pack, its checksums and the package signatures, and writes the result to the output panel "AutoJs6 Companion Pack"
 - Make: "Companion Pack: Make" checks plugins of the official index and can add settings (a settings archive exported on the phone, or a companion pack), permissions, a folder, an AutoJs6 package and a name; packages for arm64-v8a are embedded by default, and you choose where to save it at the end
-- Progress shows in a notification and the summary in the output panel; "Cancel" only stops waiting: the deployment or the build goes on, and its summary still reaches the output panel
+- Progress shows in a notification and the summary in the output panel; after "Cancel" the task stops once the current step is done (an install under way finishes, a download stops): a deployment lists what was left out per device in the output panel, and deploying again completes it; a build writes no pack
 - Deploying uses the same adb as the ADB connection (set it in `autojs6.adb.path`); reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline
 - The same features come as a command line tool and library, `autojs6-companion` (inspect / deploy / build), for scripts and CI
 
@@ -385,10 +385,12 @@ Example:
 ###### 2026/11/27
 
 * `Feature` Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose "Break on Value Change"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)
+* `Improvement` Companion packs: "Cancel" on the progress notification of a deployment or a build now stops the task (it used to stop waiting only): it stops after the current step, so a plugin install under way finishes, a task AutoJs6 has started is waited for, a download under way stops, and the steps not begun are left out; a cancelled deployment lists what was left out per device in the output panel, and deploying the pack again completes it; a cancelled build writes no companion pack
 * `Improvement` Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page
 * `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs
 * `Improvement` The protocol document (protocol.md) describes the client identity fields of the hello (`client`, `clientVersion`, `ide`) and how AutoJs6 6.8.1+ checks the minimum version by client type, for other clients such as the AutoJs6 JetBrains plugin; the extension's hello now carries `client` and `clientVersion`
 * `Improvement` The protocol document (protocol.md) describes the script lifecycle capability `script.lifecycle` (AutoJs6 6.8.1+): the `script` events AutoJs6 sends when the scripts started by a client's commands begin and end, and the `script.list` request, for other clients such as the AutoJs6 JetBrains plugin; the extension does not use it and behaves as before
+* `Dependency` Upgraded autojs6-companion version 1.1.0 -> 1.2.0
 
 ### v1.3.0
 
@@ -423,4 +425,4 @@ python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
 
-The companion pack commands use the library `autojs6-companion@^1.1.0` from npm, declared in `devDependencies` in `package.json`. Run `npm install` in this repository to install it. `npm run bundle` includes the library in `dist/extension.js`, so users of the packaged VSIX do not need to install the command line tool separately.
+The companion pack commands use the library `autojs6-companion@^1.2.0` from npm, declared in `devDependencies` in `package.json`. Run `npm install` in this repository to install it. `npm run bundle` includes the library in `dist/extension.js`, so users of the packaged VSIX do not need to install the command line tool separately.

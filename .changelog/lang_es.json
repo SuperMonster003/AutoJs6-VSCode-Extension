@@ -27,6 +27,10 @@
         },
         {
           "category": "improvement",
+          "text": "Paquetes complementarios: \"Cancelar\" en la notificación de progreso de un despliegue o una creación ahora detiene la tarea (antes solo dejaba de esperar): se detiene tras el paso en curso, así que una instalación de plugin en curso termina, se espera a una tarea que AutoJs6 ya inició, una descarga en curso se detiene y los pasos no iniciados no se hacen; un despliegue cancelado indica por dispositivo en el panel de salida lo que no se hizo, y volver a desplegar el paquete lo completa; una creación cancelada no escribe el paquete complementario"
+        },
+        {
+          "category": "improvement",
           "text": "Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin"
         },
         {
@@ -40,6 +44,10 @@
         {
           "category": "improvement",
           "text": "El documento del protocolo (protocol.md) describe la capacidad de ciclo de vida de scripts `script.lifecycle` (AutoJs6 6.8.1+): los eventos `script` que AutoJs6 envía cuando los scripts iniciados por los comandos de un cliente empiezan y terminan, y la solicitud `script.list`, para otros clientes como el plugin AutoJs6 para JetBrains; la extensión no la usa y su comportamiento no cambia"
+        },
+        {
+          "category": "dependency",
+          "text": "Actualizado autojs6-companion versión 1.1.0 -> 1.2.0"
         }
       ]
     },

@@ -187,7 +187,7 @@
     - Si le pack contient des paramètres chiffrés, le mot de passe défini à l'exportation est demandé: la saisie est masquée, effacée après usage et jamais écrite dans le panneau de sortie, les journaux ou les paramètres; laissez vide pour ignorer la partie chiffrée
 - Vérifier: "Pack compagnon: vérifier (Companion Pack: Inspect)" contrôle la structure du pack, les sommes de contrôle et les signatures des paquets, et écrit le résultat dans le panneau de sortie "AutoJs6 Companion Pack"
 - Créer: "Pack compagnon: créer (Companion Pack: Make)" coche des plugins de l'index officiel et peut ajouter des paramètres (archive de paramètres exportée sur le téléphone ou pack compagnon), des autorisations, un dossier, un paquet AutoJs6 et un nom; les paquets arm64-v8a sont intégrés par défaut, puis vous choisissez où enregistrer
-- La progression s'affiche dans une notification et le résumé dans le panneau de sortie; "Annuler" arrête seulement l'attente: le déploiement ou la création continue et son résumé arrive quand même dans le panneau de sortie
+- La progression s'affiche dans une notification et le résumé dans le panneau de sortie; après "Annuler", la tâche s'arrête une fois l'étape en cours terminée (une installation en cours se termine, un téléchargement s'arrête): un déploiement liste par appareil dans le panneau de sortie ce qui n'a pas été fait, et déployer de nouveau le complète; une création n'écrit pas de pack
 - Le déploiement utilise le même adb que la connexion ADB (réglable par `autojs6.adb.path`); lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
 - Les mêmes fonctions existent dans l'outil en ligne de commande et bibliothèque `autojs6-companion` (inspect / deploy / build), adapté aux scripts et à la CI
 
@@ -385,10 +385,12 @@ Exemple:
 ###### 2026/11/27
 
 * `Fonctionnalité` Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis "Break on Value Change"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)
+* `Amélioration` Packs compagnons: "Annuler" dans la notification de progression d'un déploiement ou d'une création arrête désormais la tâche (auparavant, seulement l'attente): elle s'arrête après l'étape en cours, donc une installation de plugin en cours se termine, une tâche déjà lancée par AutoJs6 est attendue, un téléchargement en cours s'arrête et les étapes non commencées ne sont pas faites; un déploiement annulé liste par appareil dans le panneau de sortie ce qui n'a pas été fait, et déployer de nouveau le pack le complète; une création annulée n'écrit pas de pack compagnon
 * `Amélioration` Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin
 * `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet
 * `Amélioration` Le document du protocole (protocol.md) décrit les champs d'identité du client dans le hello (`client`, `clientVersion`, `ide`) et la vérification de la version minimale par type de client dans AutoJs6 6.8.1+, pour les autres clients comme le plugin AutoJs6 pour JetBrains; le hello de l'extension contient désormais `client` et `clientVersion`
 * `Amélioration` Le document du protocole (protocol.md) décrit la capacité de cycle de vie des scripts `script.lifecycle` (AutoJs6 6.8.1+): les événements `script` qu'AutoJs6 envoie quand les scripts lancés par les commandes d'un client démarrent et se terminent, et la requête `script.list`, pour les autres clients comme le plugin AutoJs6 pour JetBrains; l'extension ne l'utilise pas et son comportement ne change pas
+* `Dépendance` Mise à niveau de autojs6-companion version 1.1.0 -> 1.2.0
 
 ### v1.3.0
 
@@ -423,4 +425,4 @@ python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
 
-Les commandes de packs compagnons utilisent la bibliothèque `autojs6-companion@^1.1.0` de npm, déclarée dans `devDependencies` de `package.json`. Exécutez `npm install` dans ce dépôt pour l'installer. `npm run bundle` inclut la bibliothèque dans `dist/extension.js`, donc les utilisateurs du VSIX empaqueté n'ont pas besoin d'installer séparément l'outil en ligne de commande.
+Les commandes de packs compagnons utilisent la bibliothèque `autojs6-companion@^1.2.0` de npm, déclarée dans `devDependencies` de `package.json`. Exécutez `npm install` dans ce dépôt pour l'installer. `npm run bundle` inclut la bibliothèque dans `dist/extension.js`, donc les utilisateurs du VSIX empaqueté n'ont pas besoin d'installer séparément l'outil en ligne de commande.

@@ -187,7 +187,7 @@
     - 包裏有加密的設定時會詢問匯出時所設的密碼: 輸入不回顯, 用後即清除, 不寫入輸出面板, 日誌與設定; 留空則跳過加密的部分
 - 檢查: "伴生包: 檢查 (Companion Pack: Inspect)" 核對包的結構, 校驗值與安裝包簽名, 結果寫入輸出面板 "AutoJs6 Companion Pack"
 - 製作: "伴生包: 製作 (Companion Pack: Make)" 從官方插件索引勾選插件, 可再加入設定 (手機上匯出的設定歸檔或伴生包), 權限, 文件夾, AutoJs6 安裝包與名稱, 默認內嵌 arm64-v8a 的安裝包, 最後選擇保存位置
-- 進度顯示在通知中, 匯總寫入輸出面板; 按 "取消" 只停止等待, 部署或製作仍在進行, 結束後匯總照樣寫入輸出面板
+- 進度顯示在通知中, 匯總寫入輸出面板; 按 "取消" 後等當前步驟完成再停止 (進行中的安裝會做完, 下載會停止), 部署時輸出面板按設備列出沒做的項, 再次部署即可補齊, 製作時不寫出伴生包
 - 部署使用與 ADB 連接相同的 adb (可在 `autojs6.adb.path` 指定); 讀取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查伴生包與離線部署
 - 同樣的功能也有命令行工具與庫 `autojs6-companion` (inspect / deploy / build), 適合腳本與持續集成
 
@@ -385,10 +385,12 @@
 ###### 2026/11/27
 
 * `新增` 調試: 數據斷點 (值改變時暫停), 在 "變量" 視圖中右鍵屬性, 數組元素或變量選擇 "Break on Value Change", 值被寫入後腳本停在寫入之後的一句, 可設條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 腳本)
+* `優化` 伴生包: 部署與製作進度通知上的 "取消" 現在會停止任務 (此前只停止等待): 等當前步驟完成後停止, 進行中的插件安裝會做完, AutoJs6 已開始的任務會等它結束, 進行中的下載會停止, 還沒開始的步驟不再做; 部署被取消時輸出面板按設備列出沒做的項, 再次部署即可補齊; 製作被取消時不寫出伴生包
 * `優化` 調試: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 熄屏時亮屏並全屏顯示 (鎖屏時可以直接拒絕, 允許前要先解鎖), 也可以在插件首頁回答
 * `優化` 調試: 出錯提示中的 "了解更多" 開啓項目文檔的 "調試腳本" 指南
 * `優化` 通信協議文檔 (protocol.md) 增補 hello 的客戶端身份字段 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 按客戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 插件等其他客戶端參照; 本擴展的 hello 隨之攜帶 `client` 與 `clientVersion`
 * `優化` 通信協議文檔 (protocol.md) 增補腳本生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由客戶端的命令啓動的腳本開始與結束時 AutoJs6 發送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 插件等其他客戶端參照; 本擴展不使用該能力, 行為不變
+* `依賴` 升級 autojs6-companion 版本 1.1.0 -> 1.2.0
 
 ### v1.3.0
 
@@ -423,4 +425,4 @@ python .python/generate_markdown.py --check
 python -m unittest discover -s .python/tests
 ```
 
-伴生包命令使用 npm 上的程式庫 `autojs6-companion@^1.1.0`, 在 `package.json` 的 `devDependencies` 中宣告. 在本儲存庫執行 `npm install` 即可安裝. `npm run bundle` 將程式庫打包進 `dist/extension.js`, 使用打包後的 VSIX 毋須另行安裝命令列工具.
+伴生包命令使用 npm 上的程式庫 `autojs6-companion@^1.2.0`, 在 `package.json` 的 `devDependencies` 中宣告. 在本儲存庫執行 `npm install` 即可安裝. `npm run bundle` 將程式庫打包進 `dist/extension.js`, 使用打包後的 VSIX 毋須另行安裝命令列工具.

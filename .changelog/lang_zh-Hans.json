@@ -27,6 +27,10 @@
         },
         {
           "category": "improvement",
+          "text": "伴生包: 部署与制作进度通知上的 \"取消\" 现在会停止任务 (此前只停止等待): 等当前步骤完成后停止, 进行中的插件安装会做完, AutoJs6 已开始的任务会等它结束, 进行中的下载会停止, 还没开始的步骤不再做; 部署被取消时输出面板按设备列出没做的项, 再次部署即可补齐; 制作被取消时不写出伴生包"
+        },
+        {
+          "category": "improvement",
           "text": "调试: 等待配对时的提示与 README 常见问题按 3-Probe Debugger 1.0.0 的行为更新: 手机以通知询问, 熄屏时亮屏并全屏显示 (锁屏时可以直接拒绝, 允许前要先解锁), 也可以在插件首页回答"
         },
         {
@@ -40,6 +44,10 @@
         {
           "category": "improvement",
           "text": "通信协议文档 (protocol.md) 增补脚本生命周期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由客户端的命令启动的脚本开始与结束时 AutoJs6 发送的 `script` 事件, 以及请求 `script.list`, 供 AutoJs6 JetBrains 插件等其他客户端参照; 本扩展不使用该能力, 行为不变"
+        },
+        {
+          "category": "dependency",
+          "text": "升级 autojs6-companion 版本 1.1.0 -> 1.2.0"
         }
       ]
     },
