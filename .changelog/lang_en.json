@@ -35,7 +35,7 @@
         },
         {
           "category": "improvement",
-          "text": "Debugging: \"Learn more\" in debugging error messages opens the \"Debug Scripts\" guide of the project docs"
+          "text": "Debugging: \"Learn more\" in debugging error messages opens the \"Debug Scripts\" guide of the project docs; when a newly installed 3-Probe Debugger has not been opened yet, the message says to turn it on in the plugin center of AutoJs6 first"
         },
         {
           "category": "improvement",

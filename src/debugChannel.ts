@@ -76,7 +76,7 @@ export function reasonGuidance(info: Pick<DebugInfo, 'reason' | 'pluginVersion'>
         case 'application_disabled':
             return { message: t('The 3-Probe Debugger app is disabled in the Android settings of {0}. Enable it, then try again', deviceName), actions: [ 'retry', 'learnMore' ] };
         case 'activation_required':
-            return { message: t('3-Probe Debugger on {0} has to be activated first: open it once from the plugin center of AutoJs6, then try again', deviceName), actions: [ 'retry', 'learnMore' ] };
+            return { message: t('3-Probe Debugger on {0} has to be activated first', deviceName) + '. ' + firstOpenHint(), actions: [ 'retry', 'learnMore' ] };
         case 'authorization_required':
             return { message: t('3-Probe Debugger on {0} waits for authorization: allow it in the plugin center of AutoJs6, then try again', deviceName), actions: [ 'retry', 'learnMore' ] };
         case 'incompatible':
@@ -87,6 +87,22 @@ export function reasonGuidance(info: Pick<DebugInfo, 'reason' | 'pluginVersion'>
         default:
             return { message: t('3-Probe Debugger is not available on {0} ({1})', deviceName, info.reason || 'unavailable'), actions: [ 'retry', 'learnMore' ] };
     }
+}
+
+/**
+ * 3-Probe N1: added to the failures where the phone answers but 3-Probe Debugger does not listen (`activation_required`,
+ * every channel failed). A new install stays in the Android stopped state until it is opened once; opening the plugin
+ * center of AutoJs6 ends that state, and the switch there has to be on anyway.
+ * zh-CN: 手机有应答但 3-Probe Debugger 没在监听的失败 (`activation_required`, 所有通道都失败) 附上这一句. 刚安装的
+ * 3-Probe Debugger 在打开一次之前处于 Android 的停止状态; 打开 AutoJs6 的插件中心即可解除, 那里的开关本来也要打开.
+ */
+export function firstOpenHint(): string {
+    return t('A newly installed 3-Probe Debugger has to be opened once on the device first: open the plugin center of AutoJs6 and turn 3-Probe Debugger on there, then try again');
+}
+
+/** Every planned channel failed; `failures` lists `<channel>: <error>` parts. zh-CN: 所有计划的通道都失败; `failures` 列出 `<通道>: <错误>`. */
+export function unreachableGuidance(deviceName: string, failures: string[]): Guidance {
+    return { message: t('Cannot reach 3-Probe Debugger on {0} ({1})', deviceName, failures.join('; ')) + '. ' + firstOpenHint(), actions: [ 'retry', 'learnMore' ] };
 }
 
 /** AutoJs6 that cannot answer `debug.info` (no request support, or no feature `dap`). zh-CN: 无法应答 `debug.info` 的 AutoJs6. */

@@ -4,7 +4,7 @@ import * as events from 'events';
 import * as net from 'net';
 import { DapReader, DapWireError, describeDapMessage, encodeDapMessage, MAX_DAP_MESSAGE_BYTES } from '../dapWire';
 import { closeFrame, describeTunnelFrame, messageFrame, openFrame, readTunnelFrame, TunnelFrameData, TunnelFrameError, truncateUtf8 } from '../debugTunnel';
-import { DeviceRoute, judgeDebugInfo, planChannels, reasonGuidance, childSessionsAllowed, isLoopback } from '../debugChannel';
+import { DeviceRoute, judgeDebugInfo, planChannels, reasonGuidance, childSessionsAllowed, isLoopback, firstOpenHint, unreachableGuidance, hostTooOldGuidance, startFailedGuidance } from '../debugChannel';
 import {
     CONFIGURATION_DEFAULTS,
     currentFileConfiguration,
@@ -177,6 +177,22 @@ test('debug.info verdicts', () => {
     }
     assert.ok(reasonGuidance({ reason: 'incompatible' }, 'P').actions.includes('autojs6Releases'));
     assert.doesNotMatch(reasonGuidance({ reason: 'incompatible' }, 'P').message, / {2}/);
+});
+
+test('3-Probe N1: only the failures where 3-Probe Debugger does not listen ask to open a new install once', () => {
+    const hint = firstOpenHint();
+    assert.match(hint, /newly installed 3-Probe Debugger/);
+    assert.match(hint, /plugin center of AutoJs6/);
+    const stopped = reasonGuidance({ reason: 'activation_required' }, 'Phone').message;
+    assert.equal(stopped, '3-Probe Debugger on Phone has to be activated first. ' + hint);
+    const unreachable = unreachableGuidance('Phone', [ 'adb: connect ECONNREFUSED 127.0.0.1:50000', 'lan: handshake failed' ]);
+    assert.equal(unreachable.message, 'Cannot reach 3-Probe Debugger on Phone (adb: connect ECONNREFUSED 127.0.0.1:50000; lan: handshake failed). ' + hint);
+    assert.deepEqual(unreachable.actions, [ 'retry', 'learnMore' ]);
+    for (const reason of [ 'not_installed', 'application_disabled', 'plugin_disabled', 'authorization_required', 'incompatible', 'unavailable', 'something_new' ]) {
+        assert.ok(!reasonGuidance({ reason, pluginVersion: '1.0.0' }, 'Phone').message.includes(hint), reason);
+    }
+    assert.ok(!hostTooOldGuidance('Phone', '6.7.0').message.includes(hint));
+    assert.ok(!startFailedGuidance('Phone', 'port in use').message.includes(hint));
 });
 
 /* DAP base protocol and tunnel frames (P5.2). */

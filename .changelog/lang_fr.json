@@ -35,7 +35,7 @@
         },
         {
           "category": "improvement",
-          "text": "Débogage: \"En savoir plus\" dans les messages d'erreur de débogage ouvre le guide \"Déboguer des scripts\" de la documentation du projet"
+          "text": "Débogage: \"En savoir plus\" dans les messages d'erreur de débogage ouvre le guide \"Déboguer des scripts\" de la documentation du projet; pour un 3-Probe Debugger fraîchement installé et jamais ouvert, le message indique de l'activer d'abord dans le centre de plugins d'AutoJs6"
         },
         {
           "category": "improvement",

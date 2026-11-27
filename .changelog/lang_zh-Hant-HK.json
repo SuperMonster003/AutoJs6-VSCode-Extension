@@ -35,7 +35,7 @@
         },
         {
           "category": "improvement",
-          "text": "調試: 出錯提示中的 \"了解更多\" 開啓項目文檔的 \"調試腳本\" 指南"
+          "text": "調試: 出錯提示中的 \"了解更多\" 開啓項目文檔的 \"調試腳本\" 指南; 剛安裝的 3-Probe Debugger 還沒打開過時, 提示裏說明先在 AutoJs6 的插件中心打開它的開關"
         },
         {
           "category": "improvement",

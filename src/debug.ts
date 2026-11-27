@@ -16,7 +16,7 @@ import { FileFilter } from './diff';
 import { t } from './i18n';
 import { logDebug, logError } from './logger';
 import { connectTcp, DapTransport, ForwardingDebugAdapter, startTcpPipe, TcpTransport, TunnelTransport } from './debugAdapter';
-import { ChannelPlan, childSessionsAllowed, DebugInfo, DeviceRoute, FEATURE_DAP, Guidance, GuidanceAction, hostTooOldGuidance, isLoopback, judgeDebugInfo, planChannels, startFailedGuidance } from './debugChannel';
+import { ChannelPlan, childSessionsAllowed, DebugInfo, DeviceRoute, FEATURE_DAP, Guidance, GuidanceAction, hostTooOldGuidance, isLoopback, judgeDebugInfo, planChannels, startFailedGuidance, unreachableGuidance } from './debugChannel';
 import {
     AutoJs6DebugConfiguration,
     currentFileConfiguration,
@@ -485,7 +485,7 @@ export class DebugSupport implements vscode.Disposable {
                 failures.push(`${plan.kind}: ${(e as Error).message}`);
             }
         }
-        throw new GuidedError({ message: t('Cannot reach 3-Probe Debugger on {0} ({1})', device.name, failures.join('; ')), actions: [ 'retry', 'learnMore' ] });
+        throw new GuidedError(unreachableGuidance(device.name, failures));
     }
 
     /**

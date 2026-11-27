@@ -35,7 +35,7 @@
         },
         {
           "category": "improvement",
-          "text": "偵錯: 錯誤提示中的 \"了解更多\" 開啟專案文件的 \"偵錯指令碼\" 指南"
+          "text": "偵錯: 錯誤提示中的 \"了解更多\" 開啟專案文件的 \"偵錯指令碼\" 指南; 剛安裝的 3-Probe Debugger 還沒開啟過時, 提示中會說明先在 AutoJs6 的外掛程式中心開啟它的開關"
         },
         {
           "category": "improvement",

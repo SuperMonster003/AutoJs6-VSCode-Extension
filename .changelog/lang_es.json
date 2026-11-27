@@ -35,7 +35,7 @@
         },
         {
           "category": "improvement",
-          "text": "Depuración: \"Más información\" en los mensajes de error de depuración abre la guía \"Depurar scripts\" de la documentación del proyecto"
+          "text": "Depuración: \"Más información\" en los mensajes de error de depuración abre la guía \"Depurar scripts\" de la documentación del proyecto; con un 3-Probe Debugger recién instalado que aún no se ha abierto, el mensaje indica activarlo primero en el centro de plugins de AutoJs6"
         },
         {
           "category": "improvement",
