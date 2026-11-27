@@ -13,6 +13,16 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.4.0
+
+###### 2026/11/27
+
+* `Fonctionnalité` Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis "Break on Value Change"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)
+* `Amélioration` Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin
+* `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet
+* `Amélioration` Le document du protocole (protocol.md) décrit les champs d'identité du client dans le hello (`client`, `clientVersion`, `ide`) et la vérification de la version minimale par type de client dans AutoJs6 6.8.1+, pour les autres clients comme le plugin AutoJs6 pour JetBrains; le hello de l'extension contient désormais `client` et `clientVersion`
+* `Amélioration` Le document du protocole (protocol.md) décrit la capacité de cycle de vie des scripts `script.lifecycle` (AutoJs6 6.8.1+): les événements `script` qu'AutoJs6 envoie quand les scripts lancés par les commandes d'un client démarrent et se terminent, et la requête `script.list`, pour les autres clients comme le plugin AutoJs6 pour JetBrains; l'extension ne l'utilise pas et son comportement ne change pas
+
 # v1.3.0
 
 ###### 2026/11/17
@@ -20,11 +30,6 @@
 * `Note` Les commandes de pack compagnon partagent leur code avec l'outil en ligne de commande `autojs6-companion` et écrivent leurs résumés dans le panneau de sortie "AutoJs6 Companion Pack"; lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
 * `Fonctionnalité` Commande de pack compagnon "Pack compagnon: déployer sur les appareils (Companion Pack: Deploy to Devices)": déploie un pack compagnon (`.aj6pack`) par ADB sur un ou plusieurs appareils, avec la progression et une simulation; le cas courant déploie directement, et les parties à déployer, les versions des plugins, les catégories de paramètres, les paramètres des plugins, les fichiers existants et le paquet AutoJs6 sont sous "Options"; le mot de passe des paramètres chiffrés est saisi masqué et effacé après usage (nécessite AutoJs6 6.8.1+)
 * `Fonctionnalité` "Pack compagnon: vérifier (Companion Pack: Inspect)" contrôle la structure, les sommes de contrôle et les signatures d'un pack compagnon; "Pack compagnon: créer (Companion Pack: Make)" en crée un à partir des plugins de l'index officiel, avec paramètres, autorisations, fichiers et paquet AutoJs6; le menu contextuel des fichiers `.aj6pack` de l'Explorateur les vérifie et les déploie directement
-* `Fonctionnalité` Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis "Break on Value Change"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)
-* `Amélioration` Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin
-* `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet
-* `Amélioration` Le document du protocole (protocol.md) décrit les champs d'identité du client dans le hello (`client`, `clientVersion`, `ide`) et la vérification de la version minimale par type de client dans AutoJs6 6.8.1+, pour les autres clients comme le plugin AutoJs6 pour JetBrains; le hello de l'extension contient désormais `client` et `clientVersion`
-* `Amélioration` Le document du protocole (protocol.md) décrit la capacité de cycle de vie des scripts `script.lifecycle` (AutoJs6 6.8.1+): les événements `script` qu'AutoJs6 envoie quand les scripts lancés par les commandes d'un client démarrent et se terminent, et la requête `script.list`, pour les autres clients comme le plugin AutoJs6 pour JetBrains; l'extension ne l'utilise pas et son comportement ne change pas
 
 # v1.2.0
 

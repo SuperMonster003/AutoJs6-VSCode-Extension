@@ -13,6 +13,16 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.4.0
+
+###### 2026/11/27
+
+* `新增` 偵錯: 資料中斷點 (值改變時暫停), 在 "變數" 檢視中右鍵屬性, 陣列元素或變數選擇 "Break on Value Change", 值被寫入後指令碼停在寫入之後的下一個陳述式, 可設定條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 指令碼)
+* `最佳化` 偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答
+* `最佳化` 偵錯: 錯誤提示中的 "了解更多" 開啟專案文件的 "偵錯指令碼" 指南
+* `最佳化` 通訊協定文件 (protocol.md) 增補 hello 的用戶端身分欄位 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 依用戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能的 hello 隨之攜帶 `client` 與 `clientVersion`
+* `最佳化` 通訊協定文件 (protocol.md) 增補指令碼生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由用戶端的命令啟動的指令碼開始與結束時 AutoJs6 傳送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能不使用此能力, 行為不變
+
 # v1.3.0
 
 ###### 2026/11/17
@@ -20,11 +30,6 @@
 * `提示` 伴生包命令與命令列工具 `autojs6-companion` 使用同一套程式碼, 摘要寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方外掛索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 * `新增` 伴生包命令 "伴生包: 部署到裝置 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台裝置, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 外掛版本, 設定分類, 外掛設定, 同名檔案與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 雜湊值與簽章; "伴生包: 製作 (Companion Pack: Make)" 從官方外掛索引挑選外掛, 加入設定, 權限, 檔案與 AutoJs6 安裝包後製作伴生包; 檔案總管中 `.aj6pack` 檔案的右鍵選單可直接檢查與部署
-* `新增` 偵錯: 資料中斷點 (值改變時暫停), 在 "變數" 檢視中右鍵屬性, 陣列元素或變數選擇 "Break on Value Change", 值被寫入後指令碼停在寫入之後的下一個陳述式, 可設定條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 指令碼)
-* `最佳化` 偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答
-* `最佳化` 偵錯: 錯誤提示中的 "了解更多" 開啟專案文件的 "偵錯指令碼" 指南
-* `最佳化` 通訊協定文件 (protocol.md) 增補 hello 的用戶端身分欄位 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 依用戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能的 hello 隨之攜帶 `client` 與 `clientVersion`
-* `最佳化` 通訊協定文件 (protocol.md) 增補指令碼生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由用戶端的命令啟動的指令碼開始與結束時 AutoJs6 傳送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能不使用此能力, 行為不變
 
 # v1.2.0
 

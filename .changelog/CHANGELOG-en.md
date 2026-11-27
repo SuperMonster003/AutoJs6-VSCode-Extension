@@ -13,6 +13,16 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.4.0
+
+###### 2026/11/27
+
+* `Feature` Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose "Break on Value Change"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)
+* `Improvement` Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page
+* `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs
+* `Improvement` The protocol document (protocol.md) describes the client identity fields of the hello (`client`, `clientVersion`, `ide`) and how AutoJs6 6.8.1+ checks the minimum version by client type, for other clients such as the AutoJs6 JetBrains plugin; the extension's hello now carries `client` and `clientVersion`
+* `Improvement` The protocol document (protocol.md) describes the script lifecycle capability `script.lifecycle` (AutoJs6 6.8.1+): the `script` events AutoJs6 sends when the scripts started by a client's commands begin and end, and the `script.list` request, for other clients such as the AutoJs6 JetBrains plugin; the extension does not use it and behaves as before
+
 # v1.3.0
 
 ###### 2026/11/17
@@ -20,11 +30,6 @@
 * `Hint` The companion pack commands share their code with the command line tool `autojs6-companion` and write their summaries to the output panel "AutoJs6 Companion Pack"; reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline
 * `Feature` Companion pack command "Companion Pack: Deploy to Devices": deploys a companion pack (`.aj6pack`) over ADB to one or more devices, with progress and a dry run; the usual case deploys at once, and the parts to deploy, plugin versions, setting categories, plugin settings, existing files and the AutoJs6 package are under "Options"; the password of sealed settings is typed hidden and cleared after use (requires AutoJs6 6.8.1+)
 * `Feature` "Companion Pack: Inspect" checks the structure, checksums and signatures of a companion pack; "Companion Pack: Make" makes one from plugins of the official plugin index, with settings, permissions, files and an AutoJs6 package; the Explorer context menu of `.aj6pack` files inspects and deploys them directly
-* `Feature` Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose "Break on Value Change"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)
-* `Improvement` Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page
-* `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs
-* `Improvement` The protocol document (protocol.md) describes the client identity fields of the hello (`client`, `clientVersion`, `ide`) and how AutoJs6 6.8.1+ checks the minimum version by client type, for other clients such as the AutoJs6 JetBrains plugin; the extension's hello now carries `client` and `clientVersion`
-* `Improvement` The protocol document (protocol.md) describes the script lifecycle capability `script.lifecycle` (AutoJs6 6.8.1+): the `script` events AutoJs6 sends when the scripts started by a client's commands begin and end, and the `script.list` request, for other clients such as the AutoJs6 JetBrains plugin; the extension does not use it and behaves as before
 
 # v1.2.0
 

@@ -13,6 +13,16 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.4.0
+
+###### 2026/11/27
+
+* `기능` 디버깅: 데이터 중단점 (값이 바뀔 때 일시 중지). "변수" 보기에서 속성, 배열 요소, 변수를 마우스 오른쪽 단추로 클릭해 "Break on Value Change"를 선택하면 값이 쓰인 뒤 쓴 문의 다음 문에서 스크립트가 일시 중지함. 조건과 적중 횟수 설정 가능 (AutoJs6 6.8.1+와 3-Probe Debugger 1.1.0+ 필요, Node.js 스크립트는 해당하지 않음)
+* `개선` 디버깅: 페어링 대기 중 안내와 README 자주 묻는 질문을 3-Probe Debugger 1.0.0 동작에 맞게 갱신. 휴대폰은 알림으로 묻고, 화면이 꺼져 있으면 화면을 켜고 전체 화면으로 표시함 (잠금 상태에서도 거부는 가능, 허용하려면 먼저 잠금 해제). 플러그인 홈 화면에서도 답할 수 있음
+* `개선` 디버깅: 오류 메시지의 "자세히 알아보기"가 프로젝트 문서의 "스크립트 디버깅" 가이드를 엶
+* `개선` 통신 프로토콜 문서 (protocol.md)에 hello 의 클라이언트 식별 필드 (`client`, `clientVersion`, `ide`)와 AutoJs6 6.8.1+ 가 클라이언트 유형별로 최소 버전을 확인하는 규칙 설명 추가 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장의 hello 에 `client` 와 `clientVersion` 추가
+* `개선` 통신 프로토콜 문서 (protocol.md)에 스크립트 수명 주기 기능 `script.lifecycle` (AutoJs6 6.8.1+) 설명 추가: 클라이언트의 명령으로 시작한 스크립트가 시작하고 끝날 때 AutoJs6 가 보내는 `script` 이벤트와 `script.list` 요청 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장은 이 기능을 사용하지 않으며 동작은 그대로
+
 # v1.3.0
 
 ###### 2026/11/17
@@ -20,11 +30,6 @@
 * `안내` 컴패니언 팩 명령은 명령줄 도구 `autojs6-companion`과 같은 코드를 쓰며 요약을 출력 패널 "AutoJs6 Companion Pack"에 기록; 공식 플러그인 색인을 읽으려면 VS Code 1.82 이상이 필요하며, 그 이전 버전에서는 검사와 오프라인 배포만 가능
 * `기능` 컴패니언 팩 명령 "컴패니언 팩: 기기에 배포 (Companion Pack: Deploy to Devices)": ADB로 컴패니언 팩 (`.aj6pack`)을 한 대 또는 여러 대의 기기에 배포하며 진행 상황 표시와 시험 실행을 지원; 보통은 바로 배포하고, 배포할 부분, 플러그인 버전, 설정 범주, 플러그인 설정, 기존 파일, AutoJs6 패키지는 "옵션"에 모음; 암호화된 설정의 비밀번호는 보이지 않게 입력하고 사용 후 지움 (AutoJs6 6.8.1+ 필요)
 * `기능` "컴패니언 팩: 검사 (Companion Pack: Inspect)"로 컴패니언 팩의 구조, 체크섬과 서명을 확인; "컴패니언 팩: 만들기 (Companion Pack: Make)"로 공식 플러그인 색인에서 플러그인을 고르고 설정, 권한, 파일과 AutoJs6 패키지를 더해 컴패니언 팩을 만듦; 탐색기에서 `.aj6pack` 파일의 마우스 오른쪽 메뉴로 바로 검사하고 배포할 수 있음
-* `기능` 디버깅: 데이터 중단점 (값이 바뀔 때 일시 중지). "변수" 보기에서 속성, 배열 요소, 변수를 마우스 오른쪽 단추로 클릭해 "Break on Value Change"를 선택하면 값이 쓰인 뒤 쓴 문의 다음 문에서 스크립트가 일시 중지함. 조건과 적중 횟수 설정 가능 (AutoJs6 6.8.1+와 3-Probe Debugger 1.1.0+ 필요, Node.js 스크립트는 해당하지 않음)
-* `개선` 디버깅: 페어링 대기 중 안내와 README 자주 묻는 질문을 3-Probe Debugger 1.0.0 동작에 맞게 갱신. 휴대폰은 알림으로 묻고, 화면이 꺼져 있으면 화면을 켜고 전체 화면으로 표시함 (잠금 상태에서도 거부는 가능, 허용하려면 먼저 잠금 해제). 플러그인 홈 화면에서도 답할 수 있음
-* `개선` 디버깅: 오류 메시지의 "자세히 알아보기"가 프로젝트 문서의 "스크립트 디버깅" 가이드를 엶
-* `개선` 통신 프로토콜 문서 (protocol.md)에 hello 의 클라이언트 식별 필드 (`client`, `clientVersion`, `ide`)와 AutoJs6 6.8.1+ 가 클라이언트 유형별로 최소 버전을 확인하는 규칙 설명 추가 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장의 hello 에 `client` 와 `clientVersion` 추가
-* `개선` 통신 프로토콜 문서 (protocol.md)에 스크립트 수명 주기 기능 `script.lifecycle` (AutoJs6 6.8.1+) 설명 추가: 클라이언트의 명령으로 시작한 스크립트가 시작하고 끝날 때 AutoJs6 가 보내는 `script` 이벤트와 `script.list` 요청 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장은 이 기능을 사용하지 않으며 동작은 그대로
 
 # v1.2.0
 

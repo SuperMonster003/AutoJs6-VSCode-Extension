@@ -18,21 +18,9 @@
     "adjustment": "Ajuste"
   },
   "$data": {
-    "v1.3.0": {
-      "released_date": "2026/11/17",
+    "v1.4.0": {
+      "released_date": "2026/11/27",
       "entries": [
-        {
-          "category": "hint",
-          "text": "Los comandos de paquetes complementarios comparten código con la herramienta de línea de comandos `autojs6-companion` y escriben sus resúmenes en el panel de salida \"AutoJs6 Companion Pack\"; leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión"
-        },
-        {
-          "category": "feature",
-          "text": "Comando de paquetes complementarios \"Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)\": despliega un paquete complementario (`.aj6pack`) por ADB en uno o varios dispositivos, con progreso y simulacro; el caso habitual despliega directamente, y las partes a desplegar, las versiones de los plugins, las categorías de ajustes, los ajustes de plugins, los archivos existentes y el paquete de AutoJs6 están en \"Opciones\"; la contraseña de los ajustes cifrados se escribe oculta y se borra tras usarla (requiere AutoJs6 6.8.1+)"
-        },
-        {
-          "category": "feature",
-          "text": "\"Paquete complementario: comprobar (Companion Pack: Inspect)\" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; \"Paquete complementario: crear (Companion Pack: Make)\" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente"
-        },
         {
           "category": "feature",
           "text": "Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija \"Break on Value Change\"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)"
@@ -52,6 +40,23 @@
         {
           "category": "improvement",
           "text": "El documento del protocolo (protocol.md) describe la capacidad de ciclo de vida de scripts `script.lifecycle` (AutoJs6 6.8.1+): los eventos `script` que AutoJs6 envía cuando los scripts iniciados por los comandos de un cliente empiezan y terminan, y la solicitud `script.list`, para otros clientes como el plugin AutoJs6 para JetBrains; la extensión no la usa y su comportamiento no cambia"
+        }
+      ]
+    },
+    "v1.3.0": {
+      "released_date": "2026/11/17",
+      "entries": [
+        {
+          "category": "hint",
+          "text": "Los comandos de paquetes complementarios comparten código con la herramienta de línea de comandos `autojs6-companion` y escriben sus resúmenes en el panel de salida \"AutoJs6 Companion Pack\"; leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión"
+        },
+        {
+          "category": "feature",
+          "text": "Comando de paquetes complementarios \"Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)\": despliega un paquete complementario (`.aj6pack`) por ADB en uno o varios dispositivos, con progreso y simulacro; el caso habitual despliega directamente, y las partes a desplegar, las versiones de los plugins, las categorías de ajustes, los ajustes de plugins, los archivos existentes y el paquete de AutoJs6 están en \"Opciones\"; la contraseña de los ajustes cifrados se escribe oculta y se borra tras usarla (requiere AutoJs6 6.8.1+)"
+        },
+        {
+          "category": "feature",
+          "text": "\"Paquete complementario: comprobar (Companion Pack: Inspect)\" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; \"Paquete complementario: crear (Companion Pack: Make)\" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente"
         }
       ]
     },

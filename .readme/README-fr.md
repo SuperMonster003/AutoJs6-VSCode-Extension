@@ -380,6 +380,16 @@ Exemple:
 
 ## Journal des modifications
 
+### v1.4.0
+
+###### 2026/11/27
+
+* `Fonctionnalité` Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis "Break on Value Change"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)
+* `Amélioration` Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin
+* `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet
+* `Amélioration` Le document du protocole (protocol.md) décrit les champs d'identité du client dans le hello (`client`, `clientVersion`, `ide`) et la vérification de la version minimale par type de client dans AutoJs6 6.8.1+, pour les autres clients comme le plugin AutoJs6 pour JetBrains; le hello de l'extension contient désormais `client` et `clientVersion`
+* `Amélioration` Le document du protocole (protocol.md) décrit la capacité de cycle de vie des scripts `script.lifecycle` (AutoJs6 6.8.1+): les événements `script` qu'AutoJs6 envoie quand les scripts lancés par les commandes d'un client démarrent et se terminent, et la requête `script.list`, pour les autres clients comme le plugin AutoJs6 pour JetBrains; l'extension ne l'utilise pas et son comportement ne change pas
+
 ### v1.3.0
 
 ###### 2026/11/17
@@ -387,11 +397,6 @@ Exemple:
 * `Note` Les commandes de pack compagnon partagent leur code avec l'outil en ligne de commande `autojs6-companion` et écrivent leurs résumés dans le panneau de sortie "AutoJs6 Companion Pack"; lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
 * `Fonctionnalité` Commande de pack compagnon "Pack compagnon: déployer sur les appareils (Companion Pack: Deploy to Devices)": déploie un pack compagnon (`.aj6pack`) par ADB sur un ou plusieurs appareils, avec la progression et une simulation; le cas courant déploie directement, et les parties à déployer, les versions des plugins, les catégories de paramètres, les paramètres des plugins, les fichiers existants et le paquet AutoJs6 sont sous "Options"; le mot de passe des paramètres chiffrés est saisi masqué et effacé après usage (nécessite AutoJs6 6.8.1+)
 * `Fonctionnalité` "Pack compagnon: vérifier (Companion Pack: Inspect)" contrôle la structure, les sommes de contrôle et les signatures d'un pack compagnon; "Pack compagnon: créer (Companion Pack: Make)" en crée un à partir des plugins de l'index officiel, avec paramètres, autorisations, fichiers et paquet AutoJs6; le menu contextuel des fichiers `.aj6pack` de l'Explorateur les vérifie et les déploie directement
-* `Fonctionnalité` Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis "Break on Value Change"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)
-* `Amélioration` Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin
-* `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet
-* `Amélioration` Le document du protocole (protocol.md) décrit les champs d'identité du client dans le hello (`client`, `clientVersion`, `ide`) et la vérification de la version minimale par type de client dans AutoJs6 6.8.1+, pour les autres clients comme le plugin AutoJs6 pour JetBrains; le hello de l'extension contient désormais `client` et `clientVersion`
-* `Amélioration` Le document du protocole (protocol.md) décrit la capacité de cycle de vie des scripts `script.lifecycle` (AutoJs6 6.8.1+): les événements `script` qu'AutoJs6 envoie quand les scripts lancés par les commandes d'un client démarrent et se terminent, et la requête `script.list`, pour les autres clients comme le plugin AutoJs6 pour JetBrains; l'extension ne l'utilise pas et son comportement ne change pas
 
 ### v1.2.0
 
@@ -405,43 +410,6 @@ Exemple:
 * `Fonctionnalité` Les scripts enfants peuvent rejoindre la même session de débogage ou avoir leurs propres sessions (`childSessions`), et l'on peut s'attacher aux scripts qui appellent `debugging.waitForAttach()`
 * `Fonctionnalité` Commande "Choisir l'appareil de débogage (Select Device for Debugging)", ainsi que des messages et actions lorsque le plugin est absent, désactivé ou incompatible
 * `Amélioration` Le document du protocole (protocol.md) décrit les requêtes de débogage à distance (`debug.info`, `debug.start`) et les trames du tunnel
-
-### v1.1.0
-
-###### 2026/09/16
-
-* `Fonctionnalité` Vue "AutoJs6" de la barre d'activité: liste "Appareils (Devices)" et arborescence "Fichiers de l'appareil (Device Files)", permettant de parcourir/ouvrir/modifier/téléverser/télécharger/renommer/supprimer les fichiers et d'exécuter les scripts de l'appareil (nécessite AutoJs6 6.8.0+)
-* `Fonctionnalité` La vue des fichiers de l'appareil permet de téléverser plusieurs dossiers locaux, de conserver les sous-répertoires et répertoires vides, de fusionner les répertoires homonymes et d'écraser les fichiers homonymes, avec indication de progression et annulation
-* `Fonctionnalité` Système de fichiers distant `autojs6fs://`: les fichiers de l'appareil peuvent être ouverts directement dans l'éditeur et enregistrés sur l'appareil; la commande "Parcourir les fichiers de l'appareil" permet d'ajouter un répertoire de l'appareil à l'espace de travail
-* `Fonctionnalité` Connexion par code QR: "Mode serveur | Code QR" affiche le code QR de cet ordinateur; le mode client de AutoJs6 6.8.0+ se connecte automatiquement après le scan _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `Fonctionnalité` Les battements de coeur applicatifs du protocole de communication v2: (ping/pong) détectent les connexions à moitié ouvertes; reconnexion automatique après une déconnexion inattendue d'une connexion initiée par l'extension (réseau local/ADB) _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_
-* `Fonctionnalité` Sessions de reconnexion automatique: tentatives avec temporisation exponentielle après une déconnexion inattendue (5 minutes par défaut, avec nombre de tentatives / fenêtre temporelle / intervalle maximal configurables), et rétablissement de la dernière connexion au redémarrage de VSCode (`autojs6.connection.restoreOnStartup`); ajout des commandes "Reconnecter le dernier appareil (Reconnect)" et "Arrêter la reconnexion automatique (Cancel Reconnect)", avec progression dans la barre d'état
-* `Fonctionnalité` Notification de déconnexion `bye`: une déconnexion explicite d'un côté avertit l'autre, qui ne tente plus de reconnexion automatique ni de restauration au démarrage; la fermeture de VSCode envoie `bye(shutdown)` pour permettre à AutoJs6 (6.8.0+) de se reconnecter automatiquement plus tard
-* `Fonctionnalité` Confirmation d'appairage: un appareil inconnu se connectant en mode client entraîne la demande "Autoriser et mémoriser / Autoriser cette fois / Refuser"; un jeton à usage unique permet d'approuver automatiquement les appareils connectés par code QR. Ajout de la commande "Gérer les appareils approuvés (Manage Trusted Devices)" et du paramètre `autojs6.server.confirmUnknownDevices` (AutoJs6 6.8.0+ affiche "En attente de confirmation côté VSCode")
-* `Fonctionnalité` Découverte sur le réseau local (mDNS): la liste de connexion "Mode client | Réseau local" affiche automatiquement les appareils AutoJs6 6.8.0+ du réseau local dont le mode serveur et la "Découverte sur le réseau local" sont activés; désactivable avec `autojs6.discovery.enabled`
-* `Fonctionnalité` Transfert par blocs des fichiers volumineux: les lectures et écritures de fichiers de l'appareil dépassant 1 MiB sont transférées par blocs de 1 MiB, avec progression et possibilité d'annulation (AutoJs6 6.8.0+)
-* `Fonctionnalité` Commande "Récupérer les modifications du projet depuis l'appareil (Pull Project from Device)": comparaison du projet sur l'appareil avec le projet local, liste des fichiers ajoutés / modifiés sur l'appareil, aperçu des différences fichier par fichier puis sélection des fichiers à récupérer (AutoJs6 6.8.0+ compare avec `md5` de `fs.list`; les versions antérieures comparent le contenu)
-* `Fonctionnalité` Internationalisation: les textes de l'interface suivent la langue d'affichage de VSCode (chinois simplifié / English); les commandes et descriptions des paramètres sont également localisées (vscode.l10n)
-* `Fonctionnalité` Indicateur d'appareils dans la barre d'état (cliquer pour choisir rapidement un appareil et exécuter, enregistrer, consulter ses journaux, le déconnecter, etc.)
-* `Fonctionnalité` Paramètres (`autojs6.*`): port d'écoute, adresse et port du service de commandes HTTP, chemin adb, délais de connexion/négociation/battements de coeur, reconnexion automatique, comportement du panneau de journaux, conservation des chemins relatifs à l'enregistrement, etc.
-* `Fonctionnalité` Les adresses de connexion acceptent les noms de domaine et les ports personnalisés (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_
-* `Fonctionnalité` Commande "Resynchroniser entièrement le projet (Resync Project)", forçant le remplacement complet du projet sur l'appareil _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `Correction` Correction de l'échec d'activation de l'extension lorsque le port 6347/10347 est occupé (par exemple avec plusieurs fenêtres VSCode), qui provoquait "not found" pour toutes les commandes _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_
-* `Correction` Correction de la non-détection des appareils sous Linux / macOS due à l'analyse de la sortie de `adb devices` avec les fins de ligne Windows; ajout de la détection automatique du chemin adb (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, répertoires d'installation courants) et du paramètre `autojs6.adb.path` _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_
-* `Correction` Correction du drapeau `override` inversé dans la synchronisation incrémentale et des barres obliques inverses de `deletedFiles` sous Windows empêchant la suppression de fichiers sur l'appareil (nécessite AutoJs6 6.8.0+) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `Correction` Correction de la sélection du mauvais éditeur par les commandes "Arrêter le script courant" et "Enregistrer" lorsque le panneau de sortie a le focus
-* `Correction` Correction des exceptions dues à l'accès à une connexion détruite après expiration de la négociation ou déconnexion
-* `Correction` Correction de l'absence de gestion du panneau de sortie après déconnexion: les journaux sont conservés par défaut avec une indication de déconnexion; `autojs6.log.disposeChannelOnDisconnect` permet de le supprimer automatiquement _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_
-* `Correction` Correction de la redirection de port qui n'était pas supprimée après la déconnexion de ADB
-* `Correction` Correction du faux message occasionnel "Impossible de se reconnecter ..., les tentatives ont été arrêtées" après une déconnexion inattendue (auparavant, abandon après 5 tentatives fixes, soit environ 31 s); le message d'échec apparaît désormais une seule fois à la fin de la fenêtre de reconnexion et propose "Réessayer" / "Ne plus restaurer automatiquement"
-* `Amélioration` Le chemin relatif à l'espace de travail est transmis lors de l'enregistrement/de l'exécution d'un fichier, et AutoJs6 6.8.0+ conserve l'arborescence dans son répertoire de travail _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_
-* `Amélioration` Le service de commandes HTTP écoute désormais uniquement sur `127.0.0.1` par défaut (auparavant `0.0.0.0`), pour empêcher d'autres hôtes du réseau local de déclencher des commandes sur cet ordinateur
-* `Amélioration` La liste des interfaces réseau filtre les cartes virtuelles telles que Hyper-V / VirtualBox / Docker / WSL, et affiche en priorité l'interface de la passerelle par défaut _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `Amélioration` Réduction de la densité des modules du code QR de connexion (contenu plus court, faible correction d'erreurs) et ajout d'un curseur de taille pour faciliter la mise au point lors du scan avec AutoJs6
-* `Amélioration` Le parcours de synchronisation du projet ignore directement les répertoires `ignore` (comme `node_modules`), et la sortie de débogage des octets du paquet complet est supprimée
-* `Amélioration` Séparation du code en modules de protocole/appareils/interface/fichiers distants/codes QR, et ajout de tests unitaires en Node.js pur (`npm test`)
-* `Amélioration` Empaquetage avec esbuild, réduisant la taille de vsix de 9.6 MB à environ 1 MB; remplacement des dépendances `pinyin` / `systeminformation` par `tiny-pinyin` et la détection via la table de routage du système
-* `Amélioration` Ajout des explications sur les ports et de la documentation du protocole `protocol.md` dans README _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
 [Journal complet](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-fr.md)
 

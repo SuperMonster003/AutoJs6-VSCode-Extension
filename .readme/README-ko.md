@@ -380,6 +380,16 @@
 
 ## 변경 기록
 
+### v1.4.0
+
+###### 2026/11/27
+
+* `기능` 디버깅: 데이터 중단점 (값이 바뀔 때 일시 중지). "변수" 보기에서 속성, 배열 요소, 변수를 마우스 오른쪽 단추로 클릭해 "Break on Value Change"를 선택하면 값이 쓰인 뒤 쓴 문의 다음 문에서 스크립트가 일시 중지함. 조건과 적중 횟수 설정 가능 (AutoJs6 6.8.1+와 3-Probe Debugger 1.1.0+ 필요, Node.js 스크립트는 해당하지 않음)
+* `개선` 디버깅: 페어링 대기 중 안내와 README 자주 묻는 질문을 3-Probe Debugger 1.0.0 동작에 맞게 갱신. 휴대폰은 알림으로 묻고, 화면이 꺼져 있으면 화면을 켜고 전체 화면으로 표시함 (잠금 상태에서도 거부는 가능, 허용하려면 먼저 잠금 해제). 플러그인 홈 화면에서도 답할 수 있음
+* `개선` 디버깅: 오류 메시지의 "자세히 알아보기"가 프로젝트 문서의 "스크립트 디버깅" 가이드를 엶
+* `개선` 통신 프로토콜 문서 (protocol.md)에 hello 의 클라이언트 식별 필드 (`client`, `clientVersion`, `ide`)와 AutoJs6 6.8.1+ 가 클라이언트 유형별로 최소 버전을 확인하는 규칙 설명 추가 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장의 hello 에 `client` 와 `clientVersion` 추가
+* `개선` 통신 프로토콜 문서 (protocol.md)에 스크립트 수명 주기 기능 `script.lifecycle` (AutoJs6 6.8.1+) 설명 추가: 클라이언트의 명령으로 시작한 스크립트가 시작하고 끝날 때 AutoJs6 가 보내는 `script` 이벤트와 `script.list` 요청 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장은 이 기능을 사용하지 않으며 동작은 그대로
+
 ### v1.3.0
 
 ###### 2026/11/17
@@ -387,11 +397,6 @@
 * `안내` 컴패니언 팩 명령은 명령줄 도구 `autojs6-companion`과 같은 코드를 쓰며 요약을 출력 패널 "AutoJs6 Companion Pack"에 기록; 공식 플러그인 색인을 읽으려면 VS Code 1.82 이상이 필요하며, 그 이전 버전에서는 검사와 오프라인 배포만 가능
 * `기능` 컴패니언 팩 명령 "컴패니언 팩: 기기에 배포 (Companion Pack: Deploy to Devices)": ADB로 컴패니언 팩 (`.aj6pack`)을 한 대 또는 여러 대의 기기에 배포하며 진행 상황 표시와 시험 실행을 지원; 보통은 바로 배포하고, 배포할 부분, 플러그인 버전, 설정 범주, 플러그인 설정, 기존 파일, AutoJs6 패키지는 "옵션"에 모음; 암호화된 설정의 비밀번호는 보이지 않게 입력하고 사용 후 지움 (AutoJs6 6.8.1+ 필요)
 * `기능` "컴패니언 팩: 검사 (Companion Pack: Inspect)"로 컴패니언 팩의 구조, 체크섬과 서명을 확인; "컴패니언 팩: 만들기 (Companion Pack: Make)"로 공식 플러그인 색인에서 플러그인을 고르고 설정, 권한, 파일과 AutoJs6 패키지를 더해 컴패니언 팩을 만듦; 탐색기에서 `.aj6pack` 파일의 마우스 오른쪽 메뉴로 바로 검사하고 배포할 수 있음
-* `기능` 디버깅: 데이터 중단점 (값이 바뀔 때 일시 중지). "변수" 보기에서 속성, 배열 요소, 변수를 마우스 오른쪽 단추로 클릭해 "Break on Value Change"를 선택하면 값이 쓰인 뒤 쓴 문의 다음 문에서 스크립트가 일시 중지함. 조건과 적중 횟수 설정 가능 (AutoJs6 6.8.1+와 3-Probe Debugger 1.1.0+ 필요, Node.js 스크립트는 해당하지 않음)
-* `개선` 디버깅: 페어링 대기 중 안내와 README 자주 묻는 질문을 3-Probe Debugger 1.0.0 동작에 맞게 갱신. 휴대폰은 알림으로 묻고, 화면이 꺼져 있으면 화면을 켜고 전체 화면으로 표시함 (잠금 상태에서도 거부는 가능, 허용하려면 먼저 잠금 해제). 플러그인 홈 화면에서도 답할 수 있음
-* `개선` 디버깅: 오류 메시지의 "자세히 알아보기"가 프로젝트 문서의 "스크립트 디버깅" 가이드를 엶
-* `개선` 통신 프로토콜 문서 (protocol.md)에 hello 의 클라이언트 식별 필드 (`client`, `clientVersion`, `ide`)와 AutoJs6 6.8.1+ 가 클라이언트 유형별로 최소 버전을 확인하는 규칙 설명 추가 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장의 hello 에 `client` 와 `clientVersion` 추가
-* `개선` 통신 프로토콜 문서 (protocol.md)에 스크립트 수명 주기 기능 `script.lifecycle` (AutoJs6 6.8.1+) 설명 추가: 클라이언트의 명령으로 시작한 스크립트가 시작하고 끝날 때 AutoJs6 가 보내는 `script` 이벤트와 `script.list` 요청 (AutoJs6 JetBrains 플러그인 등 다른 클라이언트용); 확장은 이 기능을 사용하지 않으며 동작은 그대로
 
 ### v1.2.0
 
@@ -405,43 +410,6 @@
 * `기능` 하위 스크립트를 같은 디버그 세션에 포함하거나 자체 디버그 세션 (`childSessions`)으로 분리 가능하며, `debugging.waitForAttach()`를 호출한 스크립트에도 연결 가능
 * `기능` "디버그 기기 선택 (Select Device for Debugging)" 명령, 그리고 플러그인 미설치, 비활성화, 호환되지 않음 등의 경우 안내와 조치 버튼
 * `개선` 통신 프로토콜 문서 (protocol.md)에 원격 디버깅 요청 (`debug.info`, `debug.start`)과 터널 프레임 설명 추가
-
-### v1.1.0
-
-###### 2026/09/16
-
-* `기능` 작업 표시줄의 "AutoJs6" 보기: "기기 (Devices)" 목록 및 "기기 파일 (Device Files)" 트리. 기기 파일 탐색/열기/편집/업로드/다운로드/이름 변경/삭제 및 기기 스크립트 실행 지원 (AutoJs6 6.8.0+ 필요)
-* `기능` 기기 파일 보기에서 로컬 폴더 업로드 지원 (여러 개 선택 가능). 하위 디렉터리와 빈 디렉터리를 유지하며, 같은 이름의 디렉터리는 병합하고 같은 이름의 파일은 덮어쓰기. 진행 상황 표시 및 취소 지원
-* `기능` 원격 파일 시스템 `autojs6fs://`. 기기 파일을 편집기에서 직접 열고 기기에 저장 가능. "기기 파일 탐색" 명령으로 기기 디렉터리를 작업 영역에 추가 가능
-* `기능` QR 코드 연결: "서버 모드 | QR 코드"에서 컴퓨터의 연결용 QR 코드를 표시하고, AutoJs6 6.8.0+ 클라이언트 모드에서 스캔하면 자동 연결 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `기능` 통신 프로토콜 v2: 애플리케이션 계층 하트비트 (ping/pong)로 반쯤 끊긴 연결을 감지하고, 확장 기능에서 시작한 연결 (LAN/ADB)이 예기치 않게 끊어지면 자동 재연결 _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_
-* `기능` 자동 재연결 세션: 예기치 않은 연결 해제 후 지수 백오프로 재연결 지속 (기본 5분, 횟수 / 제한 시간 / 최대 간격 설정 가능). VSCode 재시작 후 마지막 연결 자동 복원 (`autojs6.connection.restoreOnStartup`); "마지막 기기에 다시 연결 (Reconnect)" 및 "자동 재연결 중지 (Cancel Reconnect)" 명령을 추가하고, 상태 표시줄에 재연결 진행 상황 표시
-* `기능` 연결 해제 알림 `bye`: 한쪽에서 명시적으로 연결을 끊으면 상대에게 알리고, 상대는 자동으로 재연결하거나 시작 시 복원하지 않음. VSCode 종료 시에는 `bye(shutdown)`을 전송하여 AutoJs6 (6.8.0+)가 나중에 자동으로 재연결할 수 있도록 함
-* `기능` 페어링 확인: 알 수 없는 기기가 클라이언트 모드로 연결하면 먼저 "허용하고 기억 / 이번만 허용 / 거부" 확인. QR 코드로 연결한 기기는 일회용 토큰으로 자동 신뢰. "신뢰할 수 있는 기기 관리 (Manage Trusted Devices)" 명령 및 `autojs6.server.confirmUnknownDevices` 설정 추가 (AutoJs6 6.8.0+에 "VSCode 측 확인 대기 중" 표시)
-* `기능` LAN 검색 (mDNS): "클라이언트 모드 | 로컬 네트워크" 연결 목록에 LAN에서 서버 모드와 "LAN 검색"을 켠 AutoJs6 6.8.0+ 기기를 자동으로 표시. `autojs6.discovery.enabled`로 비활성화 가능
-* `기능` 대용량 파일 분할 전송: 기기 파일 읽기 및 쓰기가 1 MiB를 초과하면 1 MiB 단위로 분할 전송하고, 취소 가능한 진행 상황 표시 (AutoJs6 6.8.0+)
-* `기능` "기기에서 프로젝트 변경 사항 가져오기 (Pull Project from Device)" 명령: 기기의 프로젝트 사본과 로컬 프로젝트를 비교하여 기기에서 추가 / 수정된 파일을 나열하고, 파일별 차이를 미리 본 후 선택하여 로컬로 가져오기 지원 (AutoJs6 6.8.0+는 `fs.list`의 `md5`로 비교, 이전 버전은 내용으로 비교)
-* `기능` 국제화: 화면 문구가 VSCode 표시 언어를 따르며 (간체 중국어 / English), 명령 및 설정 설명도 현지화 (vscode.l10n)
-* `기능` 상태 표시줄 기기 표시기 (클릭하여 기기를 빠르게 선택하고 실행/저장/로그 보기/연결 끊기 등 수행)
-* `기능` 설정 항목 (`autojs6.*`): 수신 포트, HTTP 명령 서비스 주소 및 포트, adb 경로, 연결/핸드셰이크/하트비트 시간 초과, 자동 재연결, 로그 패널 동작, 저장 시 상대 경로 유지 등
-* `기능` 연결 주소에 도메인 이름 및 사용자 지정 포트 지원 (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_
-* `기능` "프로젝트 전체 다시 동기화 (Resync Project)" 명령으로 기기의 프로젝트 전체 강제 덮어쓰기 _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `수정` 포트 6347/10347이 사용 중이면 (여러 VSCode 창을 동시에 연 경우 등) 확장 기능 활성화에 실패하여 모든 명령에 "not found"가 표시되던 문제 수정 _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_
-* `수정` Linux / macOS에서 `adb devices` 결과를 Windows 줄바꿈 문자로 분석하여 기기를 인식하지 못하던 문제 수정. adb 경로 자동 탐지 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 일반적인 설치 디렉터리) 및 `autojs6.adb.path` 설정 추가 _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_
-* `수정` 프로젝트 증분 동기화의 `override` 플래그가 반전된 문제 및 Windows에서 `deletedFiles`에 역슬래시가 포함되어 기기의 파일을 삭제하지 못하던 문제 수정 (AutoJs6 6.8.0+ 필요) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `수정` 출력 패널에 포커스가 있을 때 "현재 스크립트 중지" 및 "저장" 명령이 잘못된 편집기를 가져오던 문제 수정
-* `수정` 핸드셰이크 시간 초과 또는 연결 해제 후 폐기된 연결에 접근하면 예외가 발생하던 문제 수정
-* `수정` 기기 연결 해제 후 출력 패널을 처리하지 않던 문제 수정: 기본적으로 로그를 유지하고 연결 끊김으로 표시하며, `autojs6.log.disposeChannelOnDisconnect`로 자동 제거 가능 _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_
-* `수정` ADB 연결 해제 후 포트 전달을 제거하지 않던 문제 수정
-* `수정` 예기치 않은 연결 해제 후 간헐적으로 "다시 연결할 수 없음 ..., 재시도 중지"가 잘못 표시되던 문제 수정 (기존에는 고정 5회, 약 31 s 후 중단). 실패 알림은 재연결 제한 시간이 끝난 후 한 번만 표시하고, "다시 시도" / "더 이상 자동 복원하지 않음" 제공
-* `개선` 파일 저장/실행 시 작업 영역 기준 상대 경로를 전달하여, AutoJs6 6.8.0+가 디렉터리 구조에 맞게 작업 디렉터리에 저장 _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_
-* `개선` HTTP 명령 서비스가 기본적으로 `127.0.0.1`에서만 수신하도록 변경 (기존 `0.0.0.0`). LAN의 다른 호스트가 로컬 명령을 실행하지 못하도록 방지
-* `개선` 네트워크 인터페이스 목록에서 Hyper-V / VirtualBox / Docker / WSL 등의 가상 어댑터를 제외하고, 기본 게이트웨이 인터페이스 우선 표시 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `개선` 연결용 QR 코드의 모듈 밀도를 낮추고 (짧은 페이로드, 낮은 오류 정정 수준) 크기 슬라이더를 제공하여 AutoJs6 스캔 시 초점 맞추기 개선
-* `개선` 프로젝트 동기화 탐색 시 `ignore` 디렉터리 (`node_modules` 등)를 바로 건너뛰고, 전체 패키지 바이트 디버그 출력 제거
-* `개선` 코드 구조를 프로토콜/기기/화면/원격 파일/QR 코드 등의 모듈로 분리하고, 순수 Node.js 단위 테스트 (`npm test`) 추가
-* `개선` esbuild로 패키징하여 vsix 크기를 9.6 MB에서 약 1 MB로 축소. `pinyin` / `systeminformation` 의존성을 `tiny-pinyin` 및 시스템 라우팅 테이블 탐지로 대체
-* `개선` README에 포트 설명 및 프로토콜 문서 `protocol.md` 추가 _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
 [전체 변경 기록](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ko.md)
 

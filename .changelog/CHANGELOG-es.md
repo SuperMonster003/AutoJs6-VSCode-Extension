@@ -13,6 +13,16 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.4.0
+
+###### 2026/11/27
+
+* `Función` Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija "Break on Value Change"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)
+* `Mejora` Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin
+* `Mejora` Depuración: "Más información" en los mensajes de error de depuración abre la guía "Depurar scripts" de la documentación del proyecto
+* `Mejora` El documento del protocolo (protocol.md) describe los campos de identidad del cliente en el hello (`client`, `clientVersion`, `ide`) y cómo AutoJs6 6.8.1+ comprueba la versión mínima según el tipo de cliente, para otros clientes como el plugin AutoJs6 para JetBrains; el hello de la extensión incluye ahora `client` y `clientVersion`
+* `Mejora` El documento del protocolo (protocol.md) describe la capacidad de ciclo de vida de scripts `script.lifecycle` (AutoJs6 6.8.1+): los eventos `script` que AutoJs6 envía cuando los scripts iniciados por los comandos de un cliente empiezan y terminan, y la solicitud `script.list`, para otros clientes como el plugin AutoJs6 para JetBrains; la extensión no la usa y su comportamiento no cambia
+
 # v1.3.0
 
 ###### 2026/11/17
@@ -20,11 +30,6 @@
 * `Nota` Los comandos de paquetes complementarios comparten código con la herramienta de línea de comandos `autojs6-companion` y escriben sus resúmenes en el panel de salida "AutoJs6 Companion Pack"; leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión
 * `Función` Comando de paquetes complementarios "Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)": despliega un paquete complementario (`.aj6pack`) por ADB en uno o varios dispositivos, con progreso y simulacro; el caso habitual despliega directamente, y las partes a desplegar, las versiones de los plugins, las categorías de ajustes, los ajustes de plugins, los archivos existentes y el paquete de AutoJs6 están en "Opciones"; la contraseña de los ajustes cifrados se escribe oculta y se borra tras usarla (requiere AutoJs6 6.8.1+)
 * `Función` "Paquete complementario: comprobar (Companion Pack: Inspect)" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; "Paquete complementario: crear (Companion Pack: Make)" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente
-* `Función` Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija "Break on Value Change"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)
-* `Mejora` Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin
-* `Mejora` Depuración: "Más información" en los mensajes de error de depuración abre la guía "Depurar scripts" de la documentación del proyecto
-* `Mejora` El documento del protocolo (protocol.md) describe los campos de identidad del cliente en el hello (`client`, `clientVersion`, `ide`) y cómo AutoJs6 6.8.1+ comprueba la versión mínima según el tipo de cliente, para otros clientes como el plugin AutoJs6 para JetBrains; el hello de la extensión incluye ahora `client` y `clientVersion`
-* `Mejora` El documento del protocolo (protocol.md) describe la capacidad de ciclo de vida de scripts `script.lifecycle` (AutoJs6 6.8.1+): los eventos `script` que AutoJs6 envía cuando los scripts iniciados por los comandos de un cliente empiezan y terminan, y la solicitud `script.list`, para otros clientes como el plugin AutoJs6 para JetBrains; la extensión no la usa y su comportamiento no cambia
 
 # v1.2.0
 

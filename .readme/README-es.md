@@ -380,6 +380,16 @@ Ejemplo:
 
 ## Registro de cambios
 
+### v1.4.0
+
+###### 2026/11/27
+
+* `Función` Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija "Break on Value Change"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)
+* `Mejora` Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin
+* `Mejora` Depuración: "Más información" en los mensajes de error de depuración abre la guía "Depurar scripts" de la documentación del proyecto
+* `Mejora` El documento del protocolo (protocol.md) describe los campos de identidad del cliente en el hello (`client`, `clientVersion`, `ide`) y cómo AutoJs6 6.8.1+ comprueba la versión mínima según el tipo de cliente, para otros clientes como el plugin AutoJs6 para JetBrains; el hello de la extensión incluye ahora `client` y `clientVersion`
+* `Mejora` El documento del protocolo (protocol.md) describe la capacidad de ciclo de vida de scripts `script.lifecycle` (AutoJs6 6.8.1+): los eventos `script` que AutoJs6 envía cuando los scripts iniciados por los comandos de un cliente empiezan y terminan, y la solicitud `script.list`, para otros clientes como el plugin AutoJs6 para JetBrains; la extensión no la usa y su comportamiento no cambia
+
 ### v1.3.0
 
 ###### 2026/11/17
@@ -387,11 +397,6 @@ Ejemplo:
 * `Nota` Los comandos de paquetes complementarios comparten código con la herramienta de línea de comandos `autojs6-companion` y escriben sus resúmenes en el panel de salida "AutoJs6 Companion Pack"; leer el índice oficial de plugins requiere VS Code 1.82 o posterior, las versiones anteriores solo comprueban y despliegan sin conexión
 * `Función` Comando de paquetes complementarios "Paquete complementario: desplegar en dispositivos (Companion Pack: Deploy to Devices)": despliega un paquete complementario (`.aj6pack`) por ADB en uno o varios dispositivos, con progreso y simulacro; el caso habitual despliega directamente, y las partes a desplegar, las versiones de los plugins, las categorías de ajustes, los ajustes de plugins, los archivos existentes y el paquete de AutoJs6 están en "Opciones"; la contraseña de los ajustes cifrados se escribe oculta y se borra tras usarla (requiere AutoJs6 6.8.1+)
 * `Función` "Paquete complementario: comprobar (Companion Pack: Inspect)" revisa la estructura, las sumas de comprobación y las firmas de un paquete complementario; "Paquete complementario: crear (Companion Pack: Make)" crea uno con plugins del índice oficial, ajustes, permisos, archivos y un paquete de AutoJs6; el menú contextual de los archivos `.aj6pack` del Explorador los comprueba y despliega directamente
-* `Función` Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija "Break on Value Change"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)
-* `Mejora` Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin
-* `Mejora` Depuración: "Más información" en los mensajes de error de depuración abre la guía "Depurar scripts" de la documentación del proyecto
-* `Mejora` El documento del protocolo (protocol.md) describe los campos de identidad del cliente en el hello (`client`, `clientVersion`, `ide`) y cómo AutoJs6 6.8.1+ comprueba la versión mínima según el tipo de cliente, para otros clientes como el plugin AutoJs6 para JetBrains; el hello de la extensión incluye ahora `client` y `clientVersion`
-* `Mejora` El documento del protocolo (protocol.md) describe la capacidad de ciclo de vida de scripts `script.lifecycle` (AutoJs6 6.8.1+): los eventos `script` que AutoJs6 envía cuando los scripts iniciados por los comandos de un cliente empiezan y terminan, y la solicitud `script.list`, para otros clientes como el plugin AutoJs6 para JetBrains; la extensión no la usa y su comportamiento no cambia
 
 ### v1.2.0
 
@@ -405,43 +410,6 @@ Ejemplo:
 * `Función` Los scripts hijos pueden unirse a la misma sesión de depuración o tener sesiones propias (`childSessions`), y es posible adjuntarse a scripts que llaman a `debugging.waitForAttach()`
 * `Función` Comando "Seleccionar dispositivo de depuración (Select Device for Debugging)", además de mensajes y acciones cuando el plugin no está instalado, está desactivado o es incompatible
 * `Mejora` El documento del protocolo (protocol.md) describe las solicitudes de depuración remota (`debug.info`, `debug.start`) y las tramas del túnel
-
-### v1.1.0
-
-###### 2026/09/16
-
-* `Función` Vista "AutoJs6" de la barra de actividad: lista "Dispositivos (Devices)" y árbol "Archivos del dispositivo (Device Files)", para explorar, abrir, editar, subir, descargar, renombrar y eliminar archivos del dispositivo y ejecutar scripts (requiere AutoJs6 6.8.0+)
-* `Función` La vista de archivos del dispositivo permite subir varias carpetas locales, conservar subdirectorios y directorios vacíos, combinar directorios homónimos y sobrescribir archivos homónimos, con indicación del progreso y cancelación
-* `Función` El sistema de archivos remoto `autojs6fs://` permite abrir archivos del dispositivo directamente en el editor y guardarlos de nuevo en el dispositivo; el comando "Explorar archivos del dispositivo" añade un directorio del dispositivo al área de trabajo
-* `Función` Conexión por QR: "Modo servidor | Código QR" muestra el código de conexión del ordenador, y el modo cliente de AutoJs6 6.8.0+ se conecta automáticamente tras escanearlo _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `Función` Protocolo de comunicación v2: las comprobaciones de actividad de la capa de aplicación (ping/pong) detectan conexiones semiabiertas; las conexiones iniciadas por la extensión (red local/ADB) se reconectan automáticamente tras desconexiones inesperadas _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_
-* `Función` Sesiones de reconexión automática: reintentos con espera exponencial tras una desconexión inesperada (por defecto durante 5 minutos, con número de intentos, ventana de tiempo e intervalo máximo configurables); VSCode restaura la última conexión al reiniciarse (`autojs6.connection.restoreOnStartup`). Añadidos los comandos "Volver a conectar el último dispositivo (Reconnect)" y "Detener reconexión automática (Cancel Reconnect)", con progreso en la barra de estado
-* `Función` Aviso de desconexión `bye`: una desconexión explícita de cualquiera de los lados informa al otro, que deja de reconectarse automáticamente y de restaurar la conexión al iniciar; al cerrarse, VSCode envía `bye(shutdown)` para que AutoJs6 (6.8.0+) pueda reconectarse más tarde
-* `Función` Confirmación de emparejamiento: al aceptar un dispositivo desconocido en modo cliente, pregunta "Permitir y recordar / Permitir una vez / Rechazar"; los dispositivos conectados por QR obtienen confianza automática mediante un token de un solo uso. Añadidos el comando "Administrar dispositivos de confianza (Manage Trusted Devices)" y el ajuste `autojs6.server.confirmUnknownDevices` (AutoJs6 6.8.0+ muestra "Esperando confirmación de VSCode")
-* `Función` Detección en red local (mDNS): la lista de "Modo cliente | Red local" muestra automáticamente los dispositivos AutoJs6 6.8.0+ con modo servidor y "Detección en red local" activados; se puede desactivar mediante `autojs6.discovery.enabled`
-* `Función` Transferencia por bloques de archivos grandes: las lecturas y escrituras de archivos del dispositivo que superan 1 MiB se transfieren en bloques de 1 MiB, con progreso y posibilidad de cancelación (AutoJs6 6.8.0+)
-* `Función` Comando "Obtener cambios del proyecto desde el dispositivo (Pull Project from Device)": compara la copia del proyecto del dispositivo con la local, enumera los archivos nuevos o modificados del dispositivo y permite previsualizar las diferencias de cada archivo antes de seleccionarlos para traerlos al equipo (AutoJs6 6.8.0+ compara mediante el `md5` de `fs.list`; las versiones anteriores comparan el contenido)
-* `Función` Internacionalización: el texto de la interfaz sigue el idioma de visualización de VSCode (chino simplificado / English); los comandos y las descripciones de ajustes también están localizados (vscode.l10n)
-* `Función` Indicador de dispositivos en la barra de estado, que permite seleccionar rápidamente un dispositivo para ejecutar, guardar, ver registros, desconectar y otras operaciones
-* `Función` Ajustes (`autojs6.*`): puerto de escucha, dirección y puerto del servicio de comandos HTTP, ruta de adb, tiempos de espera de conexión, negociación y comprobación de actividad, reconexión automática, comportamiento de los paneles de registros y conservación de rutas relativas al guardar, entre otros
-* `Función` Las direcciones de conexión admiten nombres de dominio y puertos personalizados (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_
-* `Función` El comando "Volver a sincronizar el proyecto completo (Resync Project)" fuerza la sobrescritura completa del proyecto del dispositivo _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `Corrección` Corregido el fallo de activación cuando el puerto 6347/10347 está ocupado (por ejemplo, al abrir varias ventanas de VSCode), que provocaba que todos los comandos mostraran "not found" _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_
-* `Corrección` Corregida la detección de dispositivos en Linux / macOS cuando se analizaba el resultado de `adb devices` con saltos de línea de Windows; añadidas la detección automática de la ruta de adb (`ANDROID_HOME`, `ANDROID_SDK_ROOT` y directorios habituales de instalación) y la configuración `autojs6.adb.path` _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_
-* `Corrección` Corregidos el indicador `override` invertido en la sincronización incremental del proyecto y la imposibilidad de eliminar archivos del dispositivo cuando `deletedFiles` contiene barras invertidas en Windows (requiere AutoJs6 6.8.0+) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `Corrección` Corregida la selección del editor incorrecto por los comandos "Detener script actual" y "Guardar" cuando el foco está en el panel de salida
-* `Corrección` Corregidas las excepciones al acceder a conexiones destruidas tras un tiempo de espera de negociación agotado o una desconexión
-* `Corrección` Corregida la falta de gestión del panel de salida tras desconectar un dispositivo: por defecto conserva los registros y marca la desconexión, o se elimina automáticamente mediante `autojs6.log.disposeChannelOnDisconnect` _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_
-* `Corrección` Corregida la falta de eliminación del reenvío de puertos al cerrar una conexión ADB
-* `Corrección` Corregido el aviso falso ocasional "No se puede volver a conectar ..., se han detenido los reintentos" tras una desconexión inesperada (antes se abandonaba tras 5 intentos, unos 31 s); ahora el aviso aparece una sola vez al terminar la ventana de reconexión, con "Reintentar" / "No restaurar automáticamente"
-* `Mejora` Al guardar o ejecutar archivos se incluye la ruta relativa al área de trabajo; AutoJs6 6.8.0+ conserva la estructura de directorios en el directorio de trabajo _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_
-* `Mejora` El servicio de comandos HTTP escucha de forma predeterminada solo en `127.0.0.1` (antes `0.0.0.0`), para evitar que otros equipos de la red local invoquen comandos locales
-* `Mejora` La lista de interfaces de red filtra adaptadores virtuales como Hyper-V / VirtualBox / Docker / WSL y prioriza la interfaz de la puerta de enlace predeterminada _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `Mejora` Reducida la densidad de módulos del código QR de conexión (carga más corta y menor nivel de corrección de errores) y añadido un control deslizante de tamaño para facilitar el enfoque al escanear desde AutoJs6
-* `Mejora` La sincronización del proyecto omite directamente los directorios `ignore` (como `node_modules`) durante el recorrido; eliminada la salida de depuración de todos los bytes del paquete
-* `Mejora` Código dividido en módulos de protocolo, dispositivos, interfaz, archivos remotos, QR y otros; añadidas pruebas unitarias en Node.js puro (`npm test`)
-* `Mejora` Empaquetado con esbuild, que reduce el tamaño de vsix de 9.6 MB a aproximadamente 1 MB; sustituidas las dependencias `pinyin` / `systeminformation` por `tiny-pinyin` y la detección mediante la tabla de rutas del sistema
-* `Mejora` Añadidas explicaciones de puertos y el documento de protocolo `protocol.md` a README _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
 [Registro completo](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-es.md)
 

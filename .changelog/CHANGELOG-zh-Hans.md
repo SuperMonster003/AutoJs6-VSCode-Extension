@@ -13,6 +13,16 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.4.0
+
+###### 2026/11/27
+
+* `新增` 调试: 数据断点 (值改变时暂停), 在 "变量" 视图中右键属性, 数组元素或变量选择 "Break on Value Change", 值被写入后脚本停在写入之后的一句, 可设条件与命中次数 (需要 AutoJs6 6.8.1+ 与 3-Probe Debugger 1.1.0+, 不适用于 Node.js 脚本)
+* `优化` 调试: 等待配对时的提示与 README 常见问题按 3-Probe Debugger 1.0.0 的行为更新: 手机以通知询问, 熄屏时亮屏并全屏显示 (锁屏时可以直接拒绝, 允许前要先解锁), 也可以在插件首页回答
+* `优化` 调试: 出错提示中的 "了解更多" 打开项目文档的 "调试脚本" 指南
+* `优化` 通信协议文档 (protocol.md) 增补 hello 的客户端身份字段 (`client`, `clientVersion`, `ide`) 与 AutoJs6 6.8.1+ 按客户端类型检查最低版本的规则, 供 AutoJs6 JetBrains 插件等其他客户端参照; 本扩展的 hello 随之携带 `client` 与 `clientVersion`
+* `优化` 通信协议文档 (protocol.md) 增补脚本生命周期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由客户端的命令启动的脚本开始与结束时 AutoJs6 发送的 `script` 事件, 以及请求 `script.list`, 供 AutoJs6 JetBrains 插件等其他客户端参照; 本扩展不使用该能力, 行为不变
+
 # v1.3.0
 
 ###### 2026/11/17
@@ -20,11 +30,6 @@
 * `提示` 伴生包命令与命令行工具 `autojs6-companion` 使用同一套代码, 汇总写入输出面板 "AutoJs6 Companion Pack"; 读取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能检查与离线部署
 * `新增` 伴生包命令 "伴生包: 部署到设备 (Companion Pack: Deploy to Devices)": 经 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台设备, 显示进度, 可演练; 常用的直接部署, 部署哪些部分, 插件版本, 设置分类, 插件设置, 同名文件与 AutoJs6 安装包放在 "选项" 中; 加密设置的密码不回显输入, 用后即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 检查 (Companion Pack: Inspect)" 核对伴生包的结构, 校验值与签名; "伴生包: 制作 (Companion Pack: Make)" 从官方插件索引挑选插件, 加入设置, 权限, 文件与 AutoJs6 安装包后制作伴生包; 资源管理器中 `.aj6pack` 文件的右键菜单可直接检查与部署
-* `新增` 调试: 数据断点 (值改变时暂停), 在 "变量" 视图中右键属性, 数组元素或变量选择 "Break on Value Change", 值被写入后脚本停在写入之后的一句, 可设条件与命中次数 (需要 AutoJs6 6.8.1+ 与 3-Probe Debugger 1.1.0+, 不适用于 Node.js 脚本)
-* `优化` 调试: 等待配对时的提示与 README 常见问题按 3-Probe Debugger 1.0.0 的行为更新: 手机以通知询问, 熄屏时亮屏并全屏显示 (锁屏时可以直接拒绝, 允许前要先解锁), 也可以在插件首页回答
-* `优化` 调试: 出错提示中的 "了解更多" 打开项目文档的 "调试脚本" 指南
-* `优化` 通信协议文档 (protocol.md) 增补 hello 的客户端身份字段 (`client`, `clientVersion`, `ide`) 与 AutoJs6 6.8.1+ 按客户端类型检查最低版本的规则, 供 AutoJs6 JetBrains 插件等其他客户端参照; 本扩展的 hello 随之携带 `client` 与 `clientVersion`
-* `优化` 通信协议文档 (protocol.md) 增补脚本生命周期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由客户端的命令启动的脚本开始与结束时 AutoJs6 发送的 `script` 事件, 以及请求 `script.list`, 供 AutoJs6 JetBrains 插件等其他客户端参照; 本扩展不使用该能力, 行为不变
 
 # v1.2.0
 

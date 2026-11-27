@@ -380,6 +380,16 @@
 
 ## 更新日誌
 
+### v1.4.0
+
+###### 2026/11/27
+
+* `新增` 偵錯: 資料中斷點 (值改變時暫停), 在 "變數" 檢視中右鍵屬性, 陣列元素或變數選擇 "Break on Value Change", 值被寫入後指令碼停在寫入之後的下一個陳述式, 可設定條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 指令碼)
+* `最佳化` 偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答
+* `最佳化` 偵錯: 錯誤提示中的 "了解更多" 開啟專案文件的 "偵錯指令碼" 指南
+* `最佳化` 通訊協定文件 (protocol.md) 增補 hello 的用戶端身分欄位 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 依用戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能的 hello 隨之攜帶 `client` 與 `clientVersion`
+* `最佳化` 通訊協定文件 (protocol.md) 增補指令碼生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由用戶端的命令啟動的指令碼開始與結束時 AutoJs6 傳送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能不使用此能力, 行為不變
+
 ### v1.3.0
 
 ###### 2026/11/17
@@ -387,11 +397,6 @@
 * `提示` 伴生包命令與命令列工具 `autojs6-companion` 使用同一套程式碼, 摘要寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方外掛索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 * `新增` 伴生包命令 "伴生包: 部署到裝置 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台裝置, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 外掛版本, 設定分類, 外掛設定, 同名檔案與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 雜湊值與簽章; "伴生包: 製作 (Companion Pack: Make)" 從官方外掛索引挑選外掛, 加入設定, 權限, 檔案與 AutoJs6 安裝包後製作伴生包; 檔案總管中 `.aj6pack` 檔案的右鍵選單可直接檢查與部署
-* `新增` 偵錯: 資料中斷點 (值改變時暫停), 在 "變數" 檢視中右鍵屬性, 陣列元素或變數選擇 "Break on Value Change", 值被寫入後指令碼停在寫入之後的下一個陳述式, 可設定條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 指令碼)
-* `最佳化` 偵錯: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 螢幕關閉時點亮螢幕並全螢幕顯示 (鎖定時可以直接拒絕, 允許前要先解鎖), 也可以在外掛首頁回答
-* `最佳化` 偵錯: 錯誤提示中的 "了解更多" 開啟專案文件的 "偵錯指令碼" 指南
-* `最佳化` 通訊協定文件 (protocol.md) 增補 hello 的用戶端身分欄位 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 依用戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能的 hello 隨之攜帶 `client` 與 `clientVersion`
-* `最佳化` 通訊協定文件 (protocol.md) 增補指令碼生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由用戶端的命令啟動的指令碼開始與結束時 AutoJs6 傳送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 外掛等其他用戶端參照; 本擴充功能不使用此能力, 行為不變
 
 ### v1.2.0
 
@@ -405,43 +410,6 @@
 * `新增` 子指令碼可併入同一除錯工作階段或使用獨立的除錯工作階段 (`childSessions`), 也可附加到呼叫了 `debugging.waitForAttach()` 的指令碼
 * `新增` "選擇除錯裝置 (Select Device for Debugging)" 命令, 以及外掛未安裝, 未啟用或版本不相容等情況的提示與操作入口
 * `最佳化` 通訊協定文件 (protocol.md) 增補遠端除錯的請求 (`debug.info`, `debug.start`) 與通道訊框說明
-
-### v1.1.0
-
-###### 2026/09/16
-
-* `新增` 活動欄 "AutoJs6" 檢視: "裝置 (Devices)" 列表與 "裝置檔案 (Device Files)" 樹, 支援瀏覽/開啟/編輯/上傳/下載/重新命名/刪除裝置檔案及執行裝置指令碼 (需 AutoJs6 6.8.0+)
-* `新增` 裝置檔案檢視支援上傳本地資料夾 (可多選), 保留子目錄與空目錄, 合併同名目錄並覆蓋同名檔案, 支援進度提示與取消
-* `新增` 遠端檔案系統 `autojs6fs://`, 裝置檔案可直接在編輯器中開啟並儲存回裝置; "瀏覽裝置檔案" 命令可將裝置目錄加入工作區
-* `新增` 二維碼連線: "服務端模式 | 二維碼" 顯示本機連線二維碼, AutoJs6 6.8.0+ 客戶端模式掃碼後自動連線 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `新增` 通訊協議 v2: 應用層心跳 (ping/pong) 檢測半死連線, 外掛主動連線 (區域網/ADB) 意外斷開後自動重連 _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_
-* `新增` 自動重連會話: 意外斷開後按指數退避持續重連 (預設 5 分鐘, 可配置次數 / 時間窗 / 最大間隔), VSCode 重啟後自動恢復上次連線 (`autojs6.connection.restoreOnStartup`); 新增 "重新連線上次的裝置 (Reconnect)" 與 "停止自動重連 (Cancel Reconnect)" 命令, 狀態列顯示重連進度
-* `新增` 斷開通告 `bye`: 任一方顯式斷開連線時告知對端, 對端不再自動重連也不再於啟動時恢復; VSCode 關閉時傳送 `bye(shutdown)` 以便 AutoJs6 (6.8.0+) 稍後自動重連
-* `新增` 配對確認: 未知裝置以客戶端模式接入時先詢問 "允許並記住 / 僅本次允許 / 拒絕", 掃描二維碼連線的裝置憑一次性令牌自動信任; 新增 "管理已信任裝置 (Manage Trusted Devices)" 命令與 `autojs6.server.confirmUnknownDevices` 配置 (AutoJs6 6.8.0+ 會顯示 "等待 VSCode 端確認" 提示)
-* `新增` 區域網發現 (mDNS): "客戶端模式 | 區域網" 連線列表自動列出區域網內開啟了服務端模式及 "區域網發現" 的 AutoJs6 6.8.0+ 裝置, 可透過 `autojs6.discovery.enabled` 關閉
-* `新增` 大檔案分塊傳輸: 裝置檔案讀寫超過 1 MiB 時按 1 MiB 分塊傳輸並顯示可取消的進度 (AutoJs6 6.8.0+)
-* `新增` "從裝置拉取專案變更 (Pull Project from Device)" 命令: 比較裝置上的專案副本與本地專案, 列出裝置端新增 / 修改的檔案, 支援逐檔案差異預覽後勾選拉回本地 (AutoJs6 6.8.0+ 透過 `fs.list` 的 `md5` 比較, 舊版按內容比較)
-* `新增` 國際化: 介面文案跟隨 VSCode 顯示語言 (簡體中文 / English), 命令與配置說明亦已本地化 (vscode.l10n)
-* `新增` 狀態列裝置指示器 (點選可快速選擇裝置執行執行/儲存/檢視日誌/斷開等操作)
-* `新增` 配置項 (`autojs6.*`): 監聽埠, HTTP 命令服務地址與埠, adb 路徑, 連線/握手/心跳超時, 自動重連, 日誌面板行為, 儲存時保留相對路徑等
-* `新增` 連線地址支援域名與自定義埠 (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_
-* `新增` "重新完整同步專案 (Resync Project)" 命令, 強制全量覆蓋裝置上的專案 _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `修復` 埠 6347/10347 被佔用 (如同時開啟多個 VSCode 視窗) 時外掛啟用失敗, 導致所有命令 "not found" 的問題 _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_
-* `修復` Linux / macOS 下 `adb devices` 結果按 Windows 換行符解析導致無法識別裝置的問題; 增加 adb 路徑自動探測 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 常見安裝目錄) 與 `autojs6.adb.path` 配置 _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_
-* `修復` 專案增量同步 `override` 標誌取反以及 Windows 下 `deletedFiles` 含反斜槓導致裝置端檔案無法刪除的問題 (需配合 AutoJs6 6.8.0+) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `修復` 焦點位於輸出面板時 "停止當前指令碼" 與 "儲存" 命令取到錯誤編輯器的問題
-* `修復` 握手超時或斷開後訪問已銷燬連線丟擲異常的問題
-* `修復` 裝置斷開後輸出面板未處理的問題: 預設保留日誌並標記斷開, 可透過 `autojs6.log.disposeChannelOnDisconnect` 自動移除 _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_
-* `修復` ADB 連線斷開後未移除埠轉發的問題
-* `修復` 意外斷開後偶發 "無法重新連線 ..., 已停止重試" 誤報的問題 (原固定 5 次約 31 s 後即放棄); 失敗提示改為在重連視窗結束後僅出現一次並提供 "重試" / "不再自動恢復"
-* `最佳化` 儲存/執行檔案時攜帶相對工作區路徑, AutoJs6 6.8.0+ 按目錄結構儲存到工作目錄 _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_
-* `最佳化` HTTP 命令服務預設僅監聽 `127.0.0.1` (原為 `0.0.0.0`), 避免區域網內其他主機觸發本機命令
-* `最佳化` 網路介面列表過濾 Hyper-V / VirtualBox / Docker / WSL 等虛擬網絡卡並優先展示預設閘道器介面 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `最佳化` 連線二維碼降低模組密度 (更短載荷, 低糾錯等級) 並提供尺寸滑塊, 便於 AutoJs6 掃碼對焦
-* `最佳化` 專案同步遍歷時直接跳過 `ignore` 目錄 (如 `node_modules`), 移除整包位元組除錯輸出
-* `最佳化` 程式碼結構拆分為協議/裝置/介面/遠端檔案/二維碼等模組, 增加純 Node.js 單元測試 (`npm test`)
-* `最佳化` 使用 esbuild 打包, vsix 體積由 9.6 MB 縮減至約 1 MB; 以 `tiny-pinyin` 與系統路由表探測替代 `pinyin` / `systeminformation` 依賴
-* `最佳化` README 補充埠說明與協議文件 `protocol.md` _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
 
 [完整更新日誌](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-zh-Hant-TW.md)
 

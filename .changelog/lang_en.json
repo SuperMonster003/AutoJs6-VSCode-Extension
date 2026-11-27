@@ -18,21 +18,9 @@
     "adjustment": "Adjustment"
   },
   "$data": {
-    "v1.3.0": {
-      "released_date": "2026/11/17",
+    "v1.4.0": {
+      "released_date": "2026/11/27",
       "entries": [
-        {
-          "category": "hint",
-          "text": "The companion pack commands share their code with the command line tool `autojs6-companion` and write their summaries to the output panel \"AutoJs6 Companion Pack\"; reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline"
-        },
-        {
-          "category": "feature",
-          "text": "Companion pack command \"Companion Pack: Deploy to Devices\": deploys a companion pack (`.aj6pack`) over ADB to one or more devices, with progress and a dry run; the usual case deploys at once, and the parts to deploy, plugin versions, setting categories, plugin settings, existing files and the AutoJs6 package are under \"Options\"; the password of sealed settings is typed hidden and cleared after use (requires AutoJs6 6.8.1+)"
-        },
-        {
-          "category": "feature",
-          "text": "\"Companion Pack: Inspect\" checks the structure, checksums and signatures of a companion pack; \"Companion Pack: Make\" makes one from plugins of the official plugin index, with settings, permissions, files and an AutoJs6 package; the Explorer context menu of `.aj6pack` files inspects and deploys them directly"
-        },
         {
           "category": "feature",
           "text": "Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose \"Break on Value Change\"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)"
@@ -52,6 +40,23 @@
         {
           "category": "improvement",
           "text": "The protocol document (protocol.md) describes the script lifecycle capability `script.lifecycle` (AutoJs6 6.8.1+): the `script` events AutoJs6 sends when the scripts started by a client's commands begin and end, and the `script.list` request, for other clients such as the AutoJs6 JetBrains plugin; the extension does not use it and behaves as before"
+        }
+      ]
+    },
+    "v1.3.0": {
+      "released_date": "2026/11/17",
+      "entries": [
+        {
+          "category": "hint",
+          "text": "The companion pack commands share their code with the command line tool `autojs6-companion` and write their summaries to the output panel \"AutoJs6 Companion Pack\"; reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline"
+        },
+        {
+          "category": "feature",
+          "text": "Companion pack command \"Companion Pack: Deploy to Devices\": deploys a companion pack (`.aj6pack`) over ADB to one or more devices, with progress and a dry run; the usual case deploys at once, and the parts to deploy, plugin versions, setting categories, plugin settings, existing files and the AutoJs6 package are under \"Options\"; the password of sealed settings is typed hidden and cleared after use (requires AutoJs6 6.8.1+)"
+        },
+        {
+          "category": "feature",
+          "text": "\"Companion Pack: Inspect\" checks the structure, checksums and signatures of a companion pack; \"Companion Pack: Make\" makes one from plugins of the official plugin index, with settings, permissions, files and an AutoJs6 package; the Explorer context menu of `.aj6pack` files inspects and deploys them directly"
         }
       ]
     },

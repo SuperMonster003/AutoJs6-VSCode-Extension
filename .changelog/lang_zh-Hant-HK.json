@@ -18,21 +18,9 @@
     "adjustment": "調整"
   },
   "$data": {
-    "v1.3.0": {
-      "released_date": "2026/11/17",
+    "v1.4.0": {
+      "released_date": "2026/11/27",
       "entries": [
-        {
-          "category": "hint",
-          "text": "伴生包命令與命令行工具 `autojs6-companion` 使用同一套代碼, 匯總寫入輸出面板 \"AutoJs6 Companion Pack\"; 讀取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署"
-        },
-        {
-          "category": "feature",
-          "text": "伴生包命令 \"伴生包: 部署到設備 (Companion Pack: Deploy to Devices)\": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台設備, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 插件版本, 設定分類, 插件設定, 同名文件與 AutoJs6 安裝包放在 \"選項\" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)"
-        },
-        {
-          "category": "feature",
-          "text": "\"伴生包: 檢查 (Companion Pack: Inspect)\" 核對伴生包的結構, 校驗值與簽名; \"伴生包: 製作 (Companion Pack: Make)\" 從官方插件索引挑選插件, 加入設定, 權限, 文件與 AutoJs6 安裝包後製作伴生包; 資源管理器中 `.aj6pack` 文件的右鍵菜單可直接檢查與部署"
-        },
         {
           "category": "feature",
           "text": "調試: 數據斷點 (值改變時暫停), 在 \"變量\" 視圖中右鍵屬性, 數組元素或變量選擇 \"Break on Value Change\", 值被寫入後腳本停在寫入之後的一句, 可設條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 腳本)"
@@ -52,6 +40,23 @@
         {
           "category": "improvement",
           "text": "通信協議文檔 (protocol.md) 增補腳本生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由客戶端的命令啓動的腳本開始與結束時 AutoJs6 發送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 插件等其他客戶端參照; 本擴展不使用該能力, 行為不變"
+        }
+      ]
+    },
+    "v1.3.0": {
+      "released_date": "2026/11/17",
+      "entries": [
+        {
+          "category": "hint",
+          "text": "伴生包命令與命令行工具 `autojs6-companion` 使用同一套代碼, 匯總寫入輸出面板 \"AutoJs6 Companion Pack\"; 讀取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署"
+        },
+        {
+          "category": "feature",
+          "text": "伴生包命令 \"伴生包: 部署到設備 (Companion Pack: Deploy to Devices)\": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台設備, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 插件版本, 設定分類, 插件設定, 同名文件與 AutoJs6 安裝包放在 \"選項\" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)"
+        },
+        {
+          "category": "feature",
+          "text": "\"伴生包: 檢查 (Companion Pack: Inspect)\" 核對伴生包的結構, 校驗值與簽名; \"伴生包: 製作 (Companion Pack: Make)\" 從官方插件索引挑選插件, 加入設定, 權限, 文件與 AutoJs6 安裝包後製作伴生包; 資源管理器中 `.aj6pack` 文件的右鍵菜單可直接檢查與部署"
         }
       ]
     },
