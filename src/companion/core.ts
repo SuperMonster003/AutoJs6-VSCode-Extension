@@ -8,7 +8,7 @@
  * 由 `withPassword` 清零 (R4).
  */
 
-import type { BuildOptions, BuildReport, CompanionEvent, DeployOptions, DeployReport, InspectReport, LatestRelease, PackManifest } from 'autojs6-companion';
+import type { BuildOptions, BuildReport, CompanionEvent, DeployOptions, DeployReport, DeviceReport, InspectReport, LatestRelease, PackManifest } from 'autojs6-companion';
 import type { CompanionLibrary } from './library';
 import { t } from '../i18n';
 
@@ -258,6 +258,8 @@ export function describeEvent(event: CompanionEvent): string | null {
                     return t('failed');
                 case 'planned':
                     return t('planned');
+                case 'cancelled':
+                    return t('cancelled');
                 default:
                     return null;
             }
@@ -307,6 +309,12 @@ export function deploySummary(report: DeployReport): Summary {
     if (report.dryRun) {
         return { level: s.failed > 0 ? 'warning' : 'info', text: t('Dry run: the plan for {0} device(s) is in the output; nothing on the devices changed.', s.devices) };
     }
+    if (s.cancelled) {
+        return {
+            level: s.failed > 0 ? 'error' : 'warning',
+            text: t('Deployment cancelled: {0} done, {1} cancelled, {2} incomplete, {3} failed ({4} s). See the output for what was left out; deploy the pack again to complete it.', s.done, s.cancelled, s.incomplete, s.failed, seconds),
+        };
+    }
     if (s.failed > 0) {
         return { level: 'error', text: t('Deployment ended: {0} done, {1} incomplete, {2} failed ({3} s). See the output for the reasons.', s.done, s.incomplete, s.failed, seconds) };
     }
@@ -314,6 +322,50 @@ export function deploySummary(report: DeployReport): Summary {
         return { level: 'warning', text: t('Deployment ended: {0} done, {1} incomplete ({2} s). See the output for what is left.', s.done, s.incomplete, seconds) };
     }
     return { level: 'info', text: t('Deployment done on {0} device(s) ({1} s).', s.done, seconds) };
+}
+
+/** An item of `undone` that was left out because of a cancel (since library 1.2.0). zh-CN: undone 中因取消而没做的项 (库 1.2.0 起). */
+const CANCELLED_ITEM = /^(.+): CANCELLED$/;
+
+/**
+ * What a cancel left out on [device], in words: the items of its `undone` ending with `: CANCELLED` (AutoJs6, a plugin,
+ * a permission, and the steps with no item of their own: the device, the plugins, the permissions, the apply step).
+ * zh-CN: 取消使 [device] 上没做的项 (文字): 其 undone 中以 `: CANCELLED` 结尾的项 (AutoJs6, 插件, 权限, 以及没有单独条目的步骤:
+ * 整台设备, 全部插件, 全部权限, 应用步骤).
+ */
+export function cancelledItems(device: DeviceReport): string[] {
+    const items: string[] = [];
+    for (const entry of device.undone) {
+        const what = CANCELLED_ITEM.exec(entry)?.[1];
+        if (what === undefined) continue;
+        if (what === 'AutoJs6') items.push(t('install AutoJs6'));
+        else if (what.startsWith('plugin ')) items.push(t('install {0}', what.slice('plugin '.length)));
+        else if (what.startsWith('permission ')) items.push(t('grant {0}', permissionLabel(what.slice('permission '.length))));
+        else if (what === 'device') items.push(t('everything on this device'));
+        else if (what === 'plugins') items.push(t('install the plugins'));
+        else if (what === 'permissions') items.push(t('grant the permissions'));
+        else if (what === 'apply') items.push(t('apply the settings, permissions and files of the pack in AutoJs6'));
+        else items.push(what);
+    }
+    return items;
+}
+
+/**
+ * The lines telling what a cancel left out, device by device, or none when nothing was left out.
+ * zh-CN: 逐台设备说明取消后没做的项; 没有遗漏时为空.
+ */
+export function cancelledLines(report: DeployReport): string[] {
+    const devices = report.devices.map(d => ({ serial: d.serial, items: cancelledItems(d) })).filter(d => d.items.length > 0);
+    if (devices.length === 0) return [];
+    return [
+        t('Left out because of the cancel (deploy the pack again to complete them; what was done stays done):'),
+        ...devices.map(d => `  ${d.serial}: ${d.items.join('; ')}`),
+    ];
+}
+
+/** Whether [error] is the `CancelledError` of the library (a build cancelled before the pack was written). zh-CN: 是否为库的 CancelledError (制作在写包前被取消). */
+export function isCancelled(lib: CompanionLibrary, error: unknown): boolean {
+    return error instanceof lib.CancelledError || (error as { name?: unknown } | null)?.name === 'CancelledError';
 }
 
 export function buildSummary(report: BuildReport): Summary {

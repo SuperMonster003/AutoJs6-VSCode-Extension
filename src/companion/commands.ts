@@ -4,12 +4,14 @@
  * line; this file is the VS Code side: pickers, the options menu (the usual choices first, the rest one level down),
  * the progress notification and the output channel, whose summaries are the library's English text (Q19 A).
  * The password of sealed settings is read without echo, passed as a Buffer and zeroed; it never reaches the output,
- * the logs or the settings (R4). The library cannot cancel a deployment or a build (1.1.0), so "Cancel" only stops
- * waiting; the work goes on and its summary still comes to the output (T48).
+ * the logs or the settings (R4). "Cancel" on the progress notification aborts the `signal` of the library (1.2.0,
+ * companion roadmap T53): the step under way finishes, the steps not begun are left out, and the output tells what
+ * was left out; a "Stopping" notification shows the progress until the work ends (T54).
  * zh-CN: 伴生包命令 (伴生包路线图 P9.3 / P9.4): "伴生包: 检查", "伴生包: 部署到设备", "伴生包: 制作". 实际工作由 autojs6-companion
  * 库完成, 与命令行同一份代码; 本文件是 VS Code 一侧: 选择器, 选项菜单 (常用的在前, 其余放到下一层), 进度通知与输出面板, 汇总用库的
- * 英文文本 (Q19 A). 加密设置的口令不回显输入, 以 Buffer 传入后清零, 不进入输出面板, 日志与设置 (R4). 库 (1.1.0) 不能取消部署与
- * 制作, 所以 "取消" 只停止等待; 工作继续进行, 结束后汇总照样写入输出面板 (T48).
+ * 英文文本 (Q19 A). 加密设置的口令不回显输入, 以 Buffer 传入后清零, 不进入输出面板, 日志与设置 (R4). 进度通知上的 "取消" 中止
+ * 传给库的 `signal` (库 1.2.0, 伴生包路线图 T53): 进行中的步骤做完, 还没开始的步骤不再做, 输出面板写明没做的项; 工作结束前由
+ * "正在停止" 通知继续显示进度 (T54).
  */
 
 import * as path from 'path';
@@ -21,8 +23,8 @@ import { logError } from '../logger';
 import { showErrorWithAction, showPick } from '../ui';
 import { companionEnvironment, CompanionLibrary, hasFetch, loadCompanion } from './library';
 import {
-    BuildChoices, buildSummary, checkBuildChoices, defaultBuildChoices, defaultDeployChoices, DeployChoices, deploySummary, describeBuildChoices,
-    describeDeployChoices, fileChoiceLabel, inspectSummary, KNOWN_ABIS, needsPassword, PackFacts, permissionLabel, pluginItems, pluginSourceLabel,
+    BuildChoices, buildSummary, cancelledLines, checkBuildChoices, defaultBuildChoices, defaultDeployChoices, DeployChoices, deploySummary, describeBuildChoices,
+    describeDeployChoices, fileChoiceLabel, inspectSummary, isCancelled, KNOWN_ABIS, needsPassword, PackFacts, permissionLabel, pluginItems, pluginSourceLabel,
     PluginSource, ProgressBoard, readPackFacts, shortName, Summary, toBuildOptions, toDeployOptions, withPassword,
 } from './core';
 
@@ -48,11 +50,22 @@ interface Choice<T> extends vscode.QuickPickItem {
     value: T;
 }
 
+/** The deployment or build under way. zh-CN: 正在进行的部署或制作. */
+interface Running {
+    what: string;
+    controller: AbortController;
+    /** Called once when a cancel is asked for. zh-CN: 请求取消时调用一次. */
+    onCancel: (() => void) | null;
+}
+
 export class CompanionCommands implements vscode.Disposable {
     private readonly output: vscode.OutputChannel;
-    private running: string | null = null;
+    private running: Running | null = null;
+    private readonly events = new vscode.EventEmitter<CompanionEvent>();
     /** What was written to the output, kept for the device integration tests only. zh-CN: 输出内容的副本, 只在设备集成测试中保留. */
     readonly transcript: string[] | null = process.env.AJ6_ITEST_RESULT ? [] : null;
+    /** The library's events of the deployment or build under way (used by the device integration tests). zh-CN: 正在进行的部署或制作的库事件 (设备集成测试使用). */
+    readonly onEvent = this.events.event;
 
     constructor(private readonly adb: AdbAccess) {
         this.output = vscode.window.createOutputChannel('AutoJs6 Companion Pack');
@@ -70,7 +83,22 @@ export class CompanionCommands implements vscode.Disposable {
     }
 
     dispose() {
+        this.running?.controller.abort();
+        this.events.dispose();
         this.output.dispose();
+    }
+
+    /**
+     * Asks the deployment or build under way to stop after the current step, as "Cancel" of its notification does;
+     * false when nothing runs or a cancel was asked for already.
+     * zh-CN: 请求正在进行的部署或制作在当前步骤完成后停止, 与其通知上的 "取消" 相同; 没有任务或已经请求过时返回 false.
+     */
+    cancel(): boolean {
+        const running = this.running;
+        if (!running || running.controller.signal.aborted) return false;
+        running.controller.abort();
+        running.onCancel?.();
+        return true;
     }
 
     /* Commands. zh-CN: 命令. */
@@ -168,7 +196,8 @@ export class CompanionCommands implements vscode.Disposable {
 
     /** Deploys with progress; resolves when the deployment ends, also after "Cancel". zh-CN: 带进度地部署; 部署结束时才完成 (点了 "取消" 也一样). */
     async runDeploy(choices: DeployChoices, passwordText?: string, knownFacts?: PackFacts): Promise<DeployReport | null> {
-        if (!this.claim(t('deploying {0}', path.basename(choices.pack)))) return null;
+        const signal = this.claim(t('deploying {0}', path.basename(choices.pack)));
+        if (!signal) return null;
         try {
             const lib = await loadCompanion();
             const adb = this.adbExecutable();
@@ -186,14 +215,17 @@ export class CompanionCommands implements vscode.Disposable {
                 onEvent: e => listener?.(e),
                 progress: (serial, line) => this.append(`${serial}: ${line}`),
             });
-            const work = withPassword(passwordText, password => lib.deploy(toDeployOptions(choices, password), env));
+            const work = withPassword(passwordText, password => lib.deploy({ ...toDeployOptions(choices, password), signal }, env));
             passwordText = undefined;
+            const name = path.basename(choices.pack);
             const report = await this.follow(
-                choices.dryRun ? t('Planning the deployment of {0}', path.basename(choices.pack)) : t('Deploying {0}', path.basename(choices.pack)),
+                choices.dryRun ? t('Planning the deployment of {0}', name) : t('Deploying {0}', name),
+                t('Stopping the deployment of {0} after the current step', name),
                 board, l => (listener = l), work,
-                t('Stopped waiting. The deployment goes on (devices are not interrupted); its summary will be written here when it ends.'),
+                t('Cancel requested. The deployment stops after the current step: an install under way finishes, and a task AutoJs6 has started is waited for; the steps not begun are left out.'),
             );
             this.append(lib.renderDeployText(report));
+            for (const line of cancelledLines(report)) this.append(line);
             const summary = deploySummary(report);
             this.notify(summary, t('Show Output')).then(choice => choice && this.output.show(true));
             return report;
@@ -207,22 +239,31 @@ export class CompanionCommands implements vscode.Disposable {
 
     /** Makes a pack with progress; resolves when the build ends. zh-CN: 带进度地制作伴生包; 制作结束时才完成. */
     async runBuild(choices: BuildChoices, output: string): Promise<BuildReport | null> {
-        if (!this.claim(t('making {0}', path.basename(output)))) return null;
+        const signal = this.claim(t('making {0}', path.basename(output)));
+        if (!signal) return null;
+        let lib: CompanionLibrary | null = null;
         try {
-            const lib = await loadCompanion();
+            lib = await loadCompanion();
             const board = new ProgressBoard([]);
             this.header(t('Make {0}', output));
             this.append(describeBuildChoices(choices));
             let listener: ((event: CompanionEvent) => void) | null = null;
             const env = companionEnvironment(lib, { onEvent: e => listener?.(e) });
+            const name = path.basename(output);
             const report = await this.follow(
-                t('Making {0}', path.basename(output)), board, l => (listener = l),
-                lib.build(toBuildOptions(choices, output), env),
-                t('Stopped waiting. The pack is still being made; its summary will be written here when it ends.'),
+                t('Making {0}', name), t('Stopping the making of {0} after the current step', name), board, l => (listener = l),
+                lib.build({ ...toBuildOptions(choices, output), signal }, env),
+                t('Cancel requested. A download under way stops; the pack is not written, unless it is being written already.'),
             );
             this.append(lib.renderBuildText(report));
             return report;
         } catch (e) {
+            if (lib && isCancelled(lib, e)) {
+                const text = t('Making {0} was cancelled; the pack was not written (finished downloads stay in the package store).', path.basename(output));
+                this.append(text);
+                this.notify({ level: 'info', text }, t('Show Output')).then(choice => choice && this.output.show(true));
+                return null;
+            }
             await this.showError(e);
             return null;
         } finally {
@@ -546,39 +587,66 @@ export class CompanionCommands implements vscode.Disposable {
     }
 
     /**
-     * Shows the progress of [work] until it ends or "Cancel" is pressed; then waits for the end without the
-     * notification. [attach] receives the listener of the library's events.
-     * zh-CN: 显示 [work] 的进度, 直到结束或点了 "取消"; 之后不再显示通知, 仍等待其结束. [attach] 接收库事件的监听器.
+     * Shows the progress of [work] until it ends. "Cancel" (or [cancel]) aborts the signal of the work and writes
+     * [requested] to the output; as the step under way finishes first, the notification then becomes [stopping] (not
+     * cancellable) until the work ends (T54). [attach] receives the listener of the library's events.
+     * zh-CN: 显示 [work] 的进度直到结束. "取消" (或 [cancel]) 中止工作的 signal 并把 [requested] 写入输出面板; 进行中的步骤要先
+     * 做完, 所以之后通知换成 [stopping] (不可取消), 直到工作结束 (T54). [attach] 接收库事件的监听器.
      */
-    private async follow<T>(title: string, board: ProgressBoard, attach: (listener: (event: CompanionEvent) => void) => void, work: Promise<T>, stopped: string): Promise<T> {
-        await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title, cancellable: true }, (progress, token) => {
-            let reported = 0;
-            attach(event => {
-                if (!board.accept(event)) return;
-                const fraction = board.fraction() * 100;
-                progress.report({ message: board.message(), increment: fraction > reported ? fraction - reported : undefined });
-                reported = Math.max(reported, fraction);
-            });
-            return new Promise<void>(resolve => {
-                work.then(() => resolve(), () => resolve());
-                token.onCancellationRequested(() => {
-                    this.append(stopped);
-                    vscode.window.showInformationMessage(stopped);
-                    resolve();
-                });
-            });
+    private async follow<T>(title: string, stopping: string, board: ProgressBoard, attach: (listener: (event: CompanionEvent) => void) => void, work: Promise<T>, requested: string): Promise<T> {
+        const running = this.running!;
+        let settled = false;
+        const ended = work.then(() => {
+            settled = true;
+        }, () => {
+            settled = true;
         });
+        let show: ((message: string, fraction: number) => void) | null = null;
+        attach(event => {
+            this.events.fire(event);
+            if (board.accept(event)) show?.(board.message(), board.fraction());
+        });
+        const cancelled = new Promise<void>(resolve => {
+            running.onCancel = () => {
+                this.append(requested);
+                resolve();
+            };
+            // Asked for before the work started. zh-CN: 在工作开始前就请求了取消.
+            if (running.controller.signal.aborted) running.onCancel();
+        });
+        const reporter = (progress: vscode.Progress<{ message?: string; increment?: number }>) => {
+            let reported = 0;
+            return (message: string, fraction: number) => {
+                const percent = fraction * 100;
+                progress.report({ message, increment: percent > reported ? percent - reported : undefined });
+                reported = Math.max(reported, percent);
+            };
+        };
+        await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title, cancellable: true }, (progress, token) => {
+            show = reporter(progress);
+            token.onCancellationRequested(() => this.cancel());
+            return Promise.race([ ended, cancelled ]);
+        });
+        if (!settled) {
+            await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: stopping, cancellable: false }, progress => {
+                show = reporter(progress);
+                show(board.message(), board.fraction());
+                return ended;
+            });
+        }
+        show = null;
         return work;
     }
 
-    private claim(what: string): boolean {
+    /** The signal of the new task, or null while another one runs. zh-CN: 新任务的 signal; 另一个任务还在进行时为 null. */
+    private claim(what: string): AbortSignal | null {
         if (this.running !== null) {
-            vscode.window.showWarningMessage(t('A companion pack task is still running ({0}); try again when it ends.', this.running), t('Show Output'))
+            vscode.window.showWarningMessage(t('A companion pack task is still running ({0}); try again when it ends.', this.running.what), t('Show Output'))
                 .then(choice => choice && this.output.show(true));
-            return false;
+            return null;
         }
-        this.running = what;
-        return true;
+        this.running = { what, controller: new AbortController(), onCancel: null };
+        return this.running.controller.signal;
     }
 
     private header(text: string) {

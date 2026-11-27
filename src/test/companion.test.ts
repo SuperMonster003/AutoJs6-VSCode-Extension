@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
-import type { BuildReport, CompanionEvent, DeployReport, InspectReport, LatestRelease } from 'autojs6-companion';
+import type { BuildReport, CompanionEvent, DeployReport, DeviceReport, InspectReport, LatestRelease } from 'autojs6-companion';
 import { setLanguage } from '../i18n';
-import { hasFetch, loadCompanion } from '../companion/library';
+import { companionEnvironment, hasFetch, loadCompanion } from '../companion/library';
 import {
-    buildSummary, checkBuildChoices, defaultBuildChoices, defaultDeployChoices, deploySummary, describeDeployChoices, describeEvent, inspectSummary, needsPassword,
+    buildSummary, cancelledItems, cancelledLines, checkBuildChoices, defaultBuildChoices, defaultDeployChoices, deploySummary, describeDeployChoices, describeEvent, inspectSummary, isCancelled, needsPassword,
     PackFacts, permissionLabel, pluginItems, ProgressBoard, readPackFacts, shortName, toBuildOptions, toDeployOptions, withPassword,
 } from '../companion/core';
 
@@ -96,6 +98,39 @@ test('companion: the progress line follows the events of each device', () => {
     assert.equal(describeEvent({ type: 'task', serial: 's1', message: null, taskId: 't', state: 'RUNNING', phase: 'settings' } as CompanionEvent), 'AutoJs6 is applying the pack (settings)');
 });
 
+test('companion: a cancelled device counts as ended; the cancel event itself does not change the line (T54)', () => {
+    const board = new ProgressBoard([ 's1', 's2' ]);
+    const ev = (e: Record<string, unknown>) => board.accept({ serial: null, message: null, ...e } as unknown as CompanionEvent);
+    ev({ type: 'device', serial: 's1', status: 'started' });
+    assert.equal(ev({ type: 'cancel', message: 'cancelling: the steps under way finish, the others are left out' }), false);
+    assert.equal(board.message(), '0 of 2 devices ended · s1: preparing');
+    ev({ type: 'device', serial: 's1', status: 'cancelled' });
+    ev({ type: 'device', serial: 's2', status: 'done' });
+    assert.equal(board.fraction(), 1);
+    assert.equal(board.message(), '2 of 2 devices ended · s2: done');
+    assert.equal(describeEvent({ type: 'device', serial: 's1', message: null, status: 'cancelled' } as CompanionEvent), 'cancelled');
+});
+
+test('companion: what a cancel left out is listed device by device, in words (T53)', () => {
+    const device = (serial: string, undone: string[]) => ({ serial, undone } as unknown as DeviceReport);
+    const left = device('emulator-5554', [
+        'plugin pinyin4j: CANCELLED', 'permission post_notifications: CANCELLED', 'permission accessibility_service: CANCELLED',
+        'apply: CANCELLED', 'plugin mcp.server: FAILED', 'files: 1 not written (CONFLICT)',
+    ]);
+    assert.deepEqual(cancelledItems(left), [ 'install pinyin4j', 'grant Post notifications', 'grant Accessibility service', 'apply the settings, permissions and files of the pack in AutoJs6' ]);
+    assert.deepEqual(cancelledItems(device('s2', [ 'AutoJs6: CANCELLED', 'plugins: CANCELLED', 'permissions: CANCELLED', 'apply: CANCELLED' ])),
+        [ 'install AutoJs6', 'install the plugins', 'grant the permissions', 'apply the settings, permissions and files of the pack in AutoJs6' ]);
+    assert.deepEqual(cancelledItems(device('s3', [ 'device: CANCELLED' ])), [ 'everything on this device' ]);
+    assert.deepEqual(cancelledItems(device('s4', [ 'something new: CANCELLED' ])), [ 'something new' ], 'items of later library versions are kept as they are');
+    const report = { devices: [ left, device('s5', [ 'plugin x: FAILED' ]), device('s3', [ 'device: CANCELLED' ]) ] } as unknown as DeployReport;
+    assert.deepEqual(cancelledLines(report), [
+        'Left out because of the cancel (deploy the pack again to complete them; what was done stays done):',
+        '  emulator-5554: install pinyin4j; grant Post notifications; grant Accessibility service; apply the settings, permissions and files of the pack in AutoJs6',
+        '  s3: everything on this device',
+    ]);
+    assert.deepEqual(cancelledLines({ devices: [ device('s5', [ 'plugin x: FAILED' ]) ] } as unknown as DeployReport), []);
+});
+
 test('companion: summaries pick their level from the result', () => {
     const deploy = (summary: Partial<DeployReport['summary']>, dryRun = false) => deploySummary({
         dryRun, durationMs: 12_340, summary: { devices: 2, done: 0, incomplete: 0, failed: 0, planned: 0, ...summary },
@@ -104,6 +139,12 @@ test('companion: summaries pick their level from the result', () => {
     assert.equal(deploy({ done: 1, incomplete: 1 }).level, 'warning');
     assert.equal(deploy({ done: 1, failed: 1 }).level, 'error');
     assert.equal(deploy({ planned: 2 }, true).level, 'info');
+    assert.deepEqual(deploy({ done: 1, cancelled: 1 }), {
+        level: 'warning',
+        text: 'Deployment cancelled: 1 done, 1 cancelled, 0 incomplete, 0 failed (12.3 s). See the output for what was left out; deploy the pack again to complete it.',
+    });
+    assert.equal(deploy({ cancelled: 1, failed: 1 }).level, 'error');
+    assert.deepEqual(deploy({ done: 2, cancelled: 0 }), { level: 'info', text: 'Deployment done on 2 device(s) (12.3 s).' }, 'a cancel that left nothing out changes nothing');
     const inspect = (problems: number, warnings: number) => inspectSummary({ file: 'a.aj6pack', result: { problems: new Array(problems).fill({}), warnings: new Array(warnings).fill({}) } } as InspectReport);
     assert.equal(inspect(0, 0).level, 'info');
     assert.equal(inspect(0, 1).level, 'warning');
@@ -181,4 +222,32 @@ test('companion: the library loads, inspects the sample pack and tells its setti
     assert.equal(facts.settings?.sealed, false);
     const text = lib.renderText(report);
     assert.match(text, /valid-full\.aj6pack/);
+});
+
+test('companion: a build cancelled before the pack is written throws CancelledError and writes nothing (library 1.2.0, T53)', async () => {
+    const lib = await loadCompanion();
+    const [ major, minor ] = lib.VERSION.split('.').map(Number);
+    assert.ok(major > 1 || minor >= 2, `library ${lib.VERSION} has cancelling`);
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'aj6-companion-cancel-'));
+    try {
+        const files = path.join(work, 'files');
+        fs.mkdirSync(files);
+        fs.writeFileSync(path.join(files, 'main.js'), 'toast(1);');
+        const output = path.join(work, 'cancelled.aj6pack');
+        const controller = new AbortController();
+        const events: string[] = [];
+        const env = companionEnvironment(lib, { onEvent: e => events.push(e.type) });
+        controller.abort();
+        const choices = defaultBuildChoices([], [ 'x86_64' ]);
+        choices.filesDir = files;
+        const error = await lib.build({ ...toBuildOptions(choices, output), signal: controller.signal }, env).then(() => null, (e: unknown) => e);
+        assert.ok(error, 'the build was refused');
+        assert.equal(isCancelled(lib, error), true);
+        assert.equal(lib.exitCodeOf(error), 32);
+        assert.deepEqual(events, [ 'cancel' ]);
+        assert.deepEqual(fs.readdirSync(work), [ 'files' ], 'no pack and no temporary file');
+        assert.equal(isCancelled(lib, new Error('other')), false);
+    } finally {
+        fs.rmSync(work, { recursive: true, force: true });
+    }
 });
