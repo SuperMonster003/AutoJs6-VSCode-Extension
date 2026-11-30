@@ -382,9 +382,10 @@ Example:
 
 ### v1.4.0
 
-###### 2026/11/27
+###### 2026/11/30
 
 * `Feature` Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose "Break on Value Change"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)
+* `Fix` Fix the device being taken for unresponsive and disconnected while a large project is run or saved over a slow connection (a transfer of more than about 25 seconds), or when the extension process of VSCode is busy for more than 10 seconds
 * `Improvement` Companion packs: "Cancel" on the progress notification of a deployment or a build now stops the task (it used to stop waiting only): it stops after the current step, so a plugin install under way finishes, a task AutoJs6 has started is waited for, a download under way stops, and the steps not begun are left out; a cancelled deployment lists what was left out per device in the output panel, and deploying the pack again completes it; a cancelled build writes no companion pack
 * `Improvement` Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page
 * `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs; when a newly installed 3-Probe Debugger has not been opened yet, the message says to turn it on in the plugin center of AutoJs6 first

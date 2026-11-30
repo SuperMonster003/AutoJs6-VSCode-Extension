@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as net from 'net';
 import * as os from 'os';
 import * as path from 'path';
+import { performance } from 'perf_hooks';
 import { logDebug, logError } from './logger';
 import { ProjectObserver } from './sync';
 import {
@@ -48,7 +49,7 @@ export interface ConnectionOptions {
     handshakeTimeout: number;
     /** Idle time before a ping is sent (ms), 0 disables. zh-CN: 空闲多久后发送 ping, 0 禁用. */
     heartbeatInterval: number;
-    /** Time to wait for any inbound data after a ping (ms). zh-CN: ping 后等待任意入站数据的时长. */
+    /** Time to wait for any inbound data after a ping was written (ms). zh-CN: ping 写出后等待任意入站数据的时长. */
     heartbeatTimeout: number;
     /** Reconnect after an unexpected disconnect when the extension is the connecting side. zh-CN: 插件主动连接意外断开后自动重连. */
     autoReconnect: boolean;
@@ -113,6 +114,34 @@ export interface DeviceCommandParam {
     '\xa0cmd\xa0': string;
     [key: string]: any;
 }
+
+/** A frame on its way to the socket. zh-CN: 正在交给套接字的帧. */
+interface OutgoingFrame {
+    data: Buffer;
+    /** Bytes handed to the socket so far. zh-CN: 已交给套接字的字节数. */
+    offset: number;
+    /** Called once the socket took the whole frame. zh-CN: 套接字收走整个帧之后调用. */
+    onWritten?: () => void;
+}
+
+interface Ping {
+    queuedAt: number;
+    /** When the socket took it; null while it waits behind other frames. zh-CN: 套接字收走它的时刻; 排在其他帧之后时为 null. */
+    writtenAt: number | null;
+}
+
+/**
+ * Largest piece of a frame handed to the socket at once. A whole frame would disappear in the buffers of the system (on
+ * Windows at any size), which hides whether the device is still taking it.
+ * zh-CN: 一次交给套接字的最大片段. 整个帧一次交出会直接进入系统缓冲 (在 Windows 上不论多大), 看不出设备是否仍在收走它.
+ */
+const WRITE_SLICE = 64 * 1024;
+
+/**
+ * While a large frame arrives, a ping goes out this often (ms, at most; see `onArriving`).
+ * zh-CN: 接收一个大帧的途中发送 ping 的间隔 (毫秒, 上限; 见 `onArriving`).
+ */
+const RECEIVING_PING_INTERVAL = 5_000;
 
 interface PendingRequest {
     resolve: (value: any) => void;
@@ -200,6 +229,16 @@ export class Device extends events.EventEmitter {
     private lastInbound = Date.now();
     private closeReason = '';
     private pingCount = 0;
+    private readonly outgoing: OutgoingFrame[] = [];
+    private isWriting = false;
+    private isEnding = false;
+    /** When the socket last took bytes. zh-CN: 套接字最近一次收走字节的时刻. */
+    private lastTaken = performance.now();
+    /** The ping that still waits behind other frames. zh-CN: 仍排在其他帧之后的 ping. */
+    private queuedPing: Ping | null = null;
+    /** Since when the frame that is arriving is under way. zh-CN: 正在接收的帧从何时开始到达. */
+    private arrivingSince: number | null = null;
+    private lastPing = 0;
 
     constructor(socket: net.Socket, type: ConnectionType, target: ConnectionTarget | null, options: ConnectionOptionsProvider = () => DEFAULT_CONNECTION_OPTIONS) {
         super();
@@ -283,6 +322,7 @@ export class Device extends events.EventEmitter {
             }
             throw e;
         }
+        this.onArriving(frames.length > 0);
         for (const frame of frames) {
             if (frame.type !== FRAME_TYPE_JSON) {
                 logDebug(`ignored bytes frame of ${frame.payload.length} bytes`);
@@ -296,6 +336,26 @@ export class Device extends events.EventEmitter {
                 continue;
             }
             this.onMessage(message);
+        }
+    }
+
+    /**
+     * The device is busy sending while a large frame arrives on a slow network, and its own ping waits behind that frame:
+     * the pings from here are what it sees of this side meanwhile (3-Probe Q240, T330).
+     * zh-CN: 在慢速网络上接收一个大帧期间, 设备正忙于发送, 它自己的 ping 排在该帧之后: 其间它只能凭本端的 ping 看到本端的动静 (3-Probe Q240, T330).
+     */
+    private onArriving(isComplete: boolean) {
+        const now = performance.now();
+        if (this.parser.pending === 0) {
+            this.arrivingSince = null;
+            return;
+        }
+        if (isComplete || this.arrivingSince === null) {
+            this.arrivingSince = now;
+        }
+        const interval = this.heartbeatTimer ? Math.min(RECEIVING_PING_INTERVAL, this.options().heartbeatInterval / 3) : 0;
+        if (interval > 0 && !this.queuedPing && now - Math.max(this.arrivingSince, this.lastPing) >= interval) {
+            this.sendPing();
         }
     }
 
@@ -455,14 +515,49 @@ export class Device extends events.EventEmitter {
             if (!this.isConnected || this.heartbeatTimeoutTimer) return;
             const idle = Date.now() - this.lastInbound;
             if (idle < this.options().heartbeatInterval) return; // Recent traffic proves liveness. zh-CN: 近期有数据即视为存活.
-            this.pingCount += 1;
-            this.sendJson({ type: MessageType.PING, data: { ts: Date.now() } });
-            this.heartbeatTimeoutTimer = setTimeout(() => {
+            this.awaitAnswer(this.queuedPing ?? this.sendPing());
+        }, tick);
+    }
+
+    private sendPing(): Ping {
+        const ping: Ping = { queuedAt: performance.now(), writtenAt: null };
+        this.pingCount += 1;
+        this.lastPing = ping.queuedAt;
+        this.queuedPing = ping;
+        this.sendJson({ type: MessageType.PING, data: { ts: Date.now() } }, () => {
+            ping.writtenAt = performance.now();
+            this.queuedPing = null;
+        });
+        return ping;
+    }
+
+    /**
+     * Closes the connection when nothing arrives for `heartbeatTimeout` after the ping. The device cannot answer it before
+     * it has read what was sent earlier, and one large frame (a project archive) takes longer than that on a slow network.
+     * The time therefore counts from when the ping was written and, while it waits behind other frames, from when the
+     * device last took bytes of them. Nothing else that is sent counts: a device that stopped reading or answering is
+     * closed as before (3-Probe Q240, T329).
+     * zh-CN: ping 之后 `heartbeatTimeout` 内没有任何入站数据则关闭连接. 设备要先读完此前发出的内容才能应答, 而一个大帧 (项目归档) 在慢速网络上要更久.
+     * 因此从 ping 写出时开始计时; 它还排在其他帧之后时, 从设备最近一次收走这些帧的字节算起. 发出的其他内容都不算: 停止读取或不再应答的设备照旧被关闭
+     * (3-Probe Q240, T329).
+     */
+    private awaitAnswer(ping: Ping, timeout = this.options().heartbeatTimeout, delay = timeout) {
+        const timer = setTimeout(() => {
+            // Data that came while the event loop was busy is read before this runs, and clears the timer.
+            // zh-CN: 事件循环繁忙期间到达的数据会在此之前读取, 并清除该定时器.
+            setImmediate(() => {
+                if (this.heartbeatTimeoutTimer !== timer) return;
+                const waited = performance.now() - (ping.writtenAt ?? Math.max(ping.queuedAt, this.lastTaken));
+                if (waited < timeout) {
+                    this.awaitAnswer(ping, timeout, timeout - waited);
+                    return;
+                }
                 logError(`heartbeat timed out (${this})`);
                 this.closeReason = CLOSE_REASON.HEARTBEAT;
                 this.destroy();
-            }, this.options().heartbeatTimeout);
-        }, tick);
+            });
+        }, delay);
+        this.heartbeatTimeoutTimer = timer;
     }
 
     private clearHeartbeatTimeout() {
@@ -484,19 +579,47 @@ export class Device extends events.EventEmitter {
             p.reject(new DeviceError(`connection closed (${this})`, this));
         });
         this.pending.clear();
+        this.outgoing.length = 0;
         this.connectionTarget?.cleanup?.();
     }
 
-    private write(buffer: Buffer): boolean {
-        if (!this.socket || this.socket.destroyed) {
+    private write(data: Buffer, onWritten?: () => void): boolean {
+        if (!this.socket || this.socket.destroyed || this.isEnding) {
             logDebug(`write skipped, socket closed (${this})`);
             return false;
         }
-        this.socket.write(buffer);
+        this.outgoing.push({ data, offset: 0, onWritten });
+        this.pump();
         return true;
     }
 
-    sendJson(message: Message): boolean {
+    /** Hands the next slice to the socket once it took the one before. zh-CN: 套接字收走上一片之后, 交出下一片. */
+    private pump() {
+        const socket = this.socket;
+        if (this.isWriting || !socket || socket.destroyed) {
+            return;
+        }
+        const frame = this.outgoing[0];
+        if (!frame) {
+            if (this.isEnding) socket.end();
+            return;
+        }
+        const slice = frame.data.subarray(frame.offset, frame.offset + WRITE_SLICE);
+        frame.offset += slice.length;
+        this.isWriting = true;
+        socket.write(slice, (e) => {
+            this.isWriting = false;
+            if (e) return; // 'error' and 'close' follow. zh-CN: 随后是 'error' 与 'close'.
+            this.lastTaken = performance.now();
+            if (frame.offset >= frame.data.length) {
+                this.outgoing.shift();
+                frame.onWritten?.();
+            }
+            this.pump();
+        });
+    }
+
+    sendJson(message: Message, onWritten?: () => void): boolean {
         if (message.id === undefined && message.type !== MessageType.PONG) {
             message.id = this.nextId++;
         }
@@ -507,7 +630,7 @@ export class Device extends events.EventEmitter {
         } else {
             logDebug(`>> ${this}:`, message.type === MessageType.COMMAND ? { ...message, data: { ...message.data, script: undefined } } : message);
         }
-        return this.write(encodeJsonFrame(message));
+        return this.write(encodeJsonFrame(message), onWritten);
     }
 
     /** Sends a DAP tunnel frame (roadmap P5.2). zh-CN: 发送 DAP 隧道帧. */
@@ -596,7 +719,8 @@ export class Device extends events.EventEmitter {
         if (!socket || socket.destroyed) return;
         const fallback = setTimeout(() => socket.destroy(), 500);
         socket.once('close', () => clearTimeout(fallback));
-        socket.end();
+        this.isEnding = true;
+        this.pump();
     }
 
     private destroy() {

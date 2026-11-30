@@ -15,9 +15,10 @@
 
 # v1.4.0
 
-###### 2026/11/27
+###### 2026/11/30
 
 * `Fonctionnalité` Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis "Break on Value Change"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)
+* `Correction` Correction de l'appareil considéré à tort comme ne répondant plus et déconnecté lors de l'exécution ou de l'enregistrement d'un projet volumineux sur une connexion lente (transfert de plus d'environ 25 secondes), ou lorsque le processus d'extensions de VSCode est occupé pendant plus de 10 secondes
 * `Amélioration` Packs compagnons: "Annuler" dans la notification de progression d'un déploiement ou d'une création arrête désormais la tâche (auparavant, seulement l'attente): elle s'arrête après l'étape en cours, donc une installation de plugin en cours se termine, une tâche déjà lancée par AutoJs6 est attendue, un téléchargement en cours s'arrête et les étapes non commencées ne sont pas faites; un déploiement annulé liste par appareil dans le panneau de sortie ce qui n'a pas été fait, et déployer de nouveau le pack le complète; une création annulée n'écrit pas de pack compagnon
 * `Amélioration` Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin
 * `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet; pour un 3-Probe Debugger fraîchement installé et jamais ouvert, le message indique de l'activer d'abord dans le centre de plugins d'AutoJs6

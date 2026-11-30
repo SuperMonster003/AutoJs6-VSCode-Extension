@@ -382,9 +382,10 @@ Ejemplo:
 
 ### v1.4.0
 
-###### 2026/11/27
+###### 2026/11/30
 
 * `Función` Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija "Break on Value Change"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)
+* `Corrección` Corregida la desconexión del dispositivo, dado por inactivo por error, al ejecutar o guardar un proyecto grande con una conexión lenta (transferencia de más de unos 25 segundos), o cuando el proceso de extensiones de VSCode está ocupado más de 10 segundos
 * `Mejora` Paquetes complementarios: "Cancelar" en la notificación de progreso de un despliegue o una creación ahora detiene la tarea (antes solo dejaba de esperar): se detiene tras el paso en curso, así que una instalación de plugin en curso termina, se espera a una tarea que AutoJs6 ya inició, una descarga en curso se detiene y los pasos no iniciados no se hacen; un despliegue cancelado indica por dispositivo en el panel de salida lo que no se hizo, y volver a desplegar el paquete lo completa; una creación cancelada no escribe el paquete complementario
 * `Mejora` Depuración: la indicación mientras se espera el emparejamiento y las preguntas frecuentes del README siguen el comportamiento de 3-Probe Debugger 1.0.0: el teléfono pregunta con una notificación, con la pantalla apagada la enciende y pregunta a pantalla completa (Denegar funciona en la pantalla de bloqueo, para permitir hay que desbloquear antes), y también se puede responder en la página de inicio del plugin
 * `Mejora` Depuración: "Más información" en los mensajes de error de depuración abre la guía "Depurar scripts" de la documentación del proyecto; con un 3-Probe Debugger recién instalado que aún no se ha abierto, el mensaje indica activarlo primero en el centro de plugins de AutoJs6
