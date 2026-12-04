@@ -176,7 +176,7 @@
 - Data breakpoints (pause when a value changes; needs 3-Probe Debugger 1.1.0+, scripts running on Rhino only)
     - While the script is paused, right-click an object property, an array element or a variable in the Variables view and choose "Break on Value Change"; when it is written, the script pauses at the statement after the write, and the description of the "Paused on data breakpoint" reason tells the new value and the line of the write
     - Right-click a data breakpoint in the Breakpoints view: "Edit Condition" sets a condition (the written value is `$newValue`), "Edit Hit Count" a hit count (counted in writes); up to 32 per script, not kept after the debug session ends
-    - Getter / setter properties, built-in properties such as `length` of an array, constants, Java objects and the like cannot be watched, and their context menu lacks the item; a data breakpoint stops working when the function of its local variable returns (unless that function defines nested functions), its property is deleted or its array gets shorter, and VSCode does not grey it out: hover it to see why (details in the project docs: [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))
+    - Getter / setter properties, built-in properties such as `length` of an array, constants, Java objects and the like cannot be watched, and their context menu lacks the item; a data breakpoint stops working when the function of its local variable returns (unless that function defines nested functions), its property is deleted or its array gets shorter, and VSCode does not grey it out: hover it to see why (details in the project docs: [Debug Scripts](https://supermonster003.github.io/AutoJs6-Documentation/#/debugScripts?id=数据断点))
 
 7. Companion packs (AutoJs6 6.8.1+)
 
@@ -367,9 +367,9 @@ Example:
 
 ******
 
-* [AutoJs6](http://autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6](https://github.com/SuperMonster003/AutoJs6) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `JavaScript automation for Android (derived project)`
-* [AutoJs6-TypeScript-Declarations](http://dts-project.autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6-TypeScript-Declarations](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `AutoJs6 declarations (code completion)`
 * [Auto.js-VSCode-Extension](https://github.com/hyb1996/Auto.js-VSCode-Extension) { author: [hyb1996](https://github.com/hyb1996) }
     - `Auto.js development extension for VSCode`

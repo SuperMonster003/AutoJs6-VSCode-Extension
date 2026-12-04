@@ -9,7 +9,7 @@
     "icon": "assets/images/autojs6_material.png",
     "repository": {
         "type": "github",
-        "url": "http://vscext-project.autojs6.com"
+        "url": "https://github.com/SuperMonster003/AutoJs6-VSCode-Extension"
     },
     "engines": {
         "vscode": "^1.75.0"

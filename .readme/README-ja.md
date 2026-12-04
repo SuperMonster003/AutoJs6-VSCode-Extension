@@ -176,7 +176,7 @@
 - データブレークポイント (値が変わったときに一時停止. 3-Probe Debugger 1.1.0+ が必要, Rhino で動くスクリプトのみ)
     - スクリプトの一時停止中に "変数" ビューでオブジェクトのプロパティ, 配列の要素, 変数を右クリックして "Break on Value Change" を選ぶ. それが書き込まれると, 書き込んだ文の次の文で一時停止し, 一時停止の理由 "Paused on data breakpoint" の説明に新しい値と書き込んだ行が表示される
     - "ブレークポイント" ビューでデータブレークポイントを右クリックし, "Edit Condition" で条件 (書き込まれた値は `$newValue`), "Edit Hit Count" でヒットカウント (書き込みの回数で数える) を設定. スクリプトごとに最大 32 個, デバッグセッションの終了後は残らない
-    - getter / setter プロパティ, 配列の `length` などの組み込みプロパティ, 定数, Java オブジェクトなどは監視できず, 右クリックメニューにその項目は出ない. ローカル変数の関数が戻ったとき (その関数が入れ子の関数を定義している場合を除く), プロパティが削除されたときや配列が短くなったときにデータブレークポイントは無効になる. VSCode はグレー表示しないが, ポインターを置くと理由が表示される (詳しくはプロジェクトドキュメントの [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))
+    - getter / setter プロパティ, 配列の `length` などの組み込みプロパティ, 定数, Java オブジェクトなどは監視できず, 右クリックメニューにその項目は出ない. ローカル変数の関数が戻ったとき (その関数が入れ子の関数を定義している場合を除く), プロパティが削除されたときや配列が短くなったときにデータブレークポイントは無効になる. VSCode はグレー表示しないが, ポインターを置くと理由が表示される (詳しくはプロジェクトドキュメントの [Debug Scripts](https://supermonster003.github.io/AutoJs6-Documentation/#/debugScripts?id=数据断点))
 
 7. コンパニオンパック (AutoJs6 6.8.1+)
 
@@ -367,9 +367,9 @@
 
 ******
 
-* [AutoJs6](http://autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6](https://github.com/SuperMonster003/AutoJs6) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `Android 向け JavaScript 自動化ツール (派生プロジェクト)`
-* [AutoJs6-TypeScript-Declarations](http://dts-project.autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6-TypeScript-Declarations](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `AutoJs6 型宣言ファイル (コード補完)`
 * [Auto.js-VSCode-Extension](https://github.com/hyb1996/Auto.js-VSCode-Extension) { author: [hyb1996](https://github.com/hyb1996) }
     - `Auto.js VSCode 開発用拡張機能`

@@ -176,7 +176,7 @@
 - نقاط توقف البيانات (الإيقاف المؤقت عند تغير قيمة; تتطلب 3-Probe Debugger 1.1.0+, ولسكربتات Rhino فقط)
     - أثناء إيقاف السكربت مؤقتا, انقر بزر الماوس الأيمن على خاصية كائن أو عنصر مصفوفة أو متغير في عرض "المتغيرات" واختر "Break on Value Change"; وعند الكتابة فيه يتوقف السكربت عند العبارة التالية للكتابة, ويعرض وصف سبب "Paused on data breakpoint" القيمة الجديدة وسطر الكتابة
     - انقر بزر الماوس الأيمن على نقطة توقف بيانات في عرض "نقاط التوقف": يضبط "Edit Condition" شرطا (القيمة المكتوبة هي `$newValue`), ويضبط "Edit Hit Count" عدد مرات الوصول (محسوبا بعدد مرات الكتابة); حتى 32 لكل سكربت, ولا تحفظ بعد انتهاء جلسة التصحيح
-    - لا يمكن مراقبة خصائص getter / setter والخصائص المضمنة مثل `length` للمصفوفة والثوابت وكائنات Java ونحوها, ولا يظهر هذا العنصر في قائمة السياق الخاصة بها; وتتوقف نقطة توقف البيانات عن العمل عندما تعود دالة متغيرها المحلي (إلا إذا كانت تعرف دوال متداخلة) أو تحذف خاصيتها أو تقصر مصفوفتها, ولا يجعلها VSCode رمادية: مرر المؤشر فوقها لمعرفة السبب (التفاصيل في وثائق المشروع: [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))
+    - لا يمكن مراقبة خصائص getter / setter والخصائص المضمنة مثل `length` للمصفوفة والثوابت وكائنات Java ونحوها, ولا يظهر هذا العنصر في قائمة السياق الخاصة بها; وتتوقف نقطة توقف البيانات عن العمل عندما تعود دالة متغيرها المحلي (إلا إذا كانت تعرف دوال متداخلة) أو تحذف خاصيتها أو تقصر مصفوفتها, ولا يجعلها VSCode رمادية: مرر المؤشر فوقها لمعرفة السبب (التفاصيل في وثائق المشروع: [Debug Scripts](https://supermonster003.github.io/AutoJs6-Documentation/#/debugScripts?id=数据断点))
 
 7. الحزم المرافقة (AutoJs6 6.8.1+)
 
@@ -367,9 +367,9 @@
 
 ******
 
-* [AutoJs6](http://autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6](https://github.com/SuperMonster003/AutoJs6) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `أداة أتمتة JavaScript لمنصة أندرويد (مشروع مشتق)`
-* [AutoJs6-TypeScript-Declarations](http://dts-project.autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6-TypeScript-Declarations](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `ملفات تصريحات AutoJs6 (الإكمال الذكي للكود)`
 * [Auto.js-VSCode-Extension](https://github.com/hyb1996/Auto.js-VSCode-Extension) { author: [hyb1996](https://github.com/hyb1996) }
     - `إضافة تطوير Auto.js لـ VSCode`

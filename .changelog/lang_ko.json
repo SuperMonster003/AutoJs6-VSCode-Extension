@@ -126,11 +126,11 @@
         },
         {
           "category": "feature",
-          "text": "QR 코드 연결: \"서버 모드 | QR 코드\"에서 컴퓨터의 연결용 QR 코드를 표시하고, AutoJs6 6.8.0+ 클라이언트 모드에서 스캔하면 자동 연결 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_"
+          "text": "QR 코드 연결: \"서버 모드 | QR 코드\"에서 컴퓨터의 연결용 QR 코드를 표시하고, AutoJs6 6.8.0+ 클라이언트 모드에서 스캔하면 자동 연결 _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_"
         },
         {
           "category": "feature",
-          "text": "통신 프로토콜 v2: 애플리케이션 계층 하트비트 (ping/pong)로 반쯤 끊긴 연결을 감지하고, 확장 기능에서 시작한 연결 (LAN/ADB)이 예기치 않게 끊어지면 자동 재연결 _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_"
+          "text": "통신 프로토콜 v2: 애플리케이션 계층 하트비트 (ping/pong)로 반쯤 끊긴 연결을 감지하고, 확장 기능에서 시작한 연결 (LAN/ADB)이 예기치 않게 끊어지면 자동 재연결 _[`issue #3`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/3)_ _[`issue #13`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/13)_"
         },
         {
           "category": "feature",
@@ -170,23 +170,23 @@
         },
         {
           "category": "feature",
-          "text": "연결 주소에 도메인 이름 및 사용자 지정 포트 지원 (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_"
+          "text": "연결 주소에 도메인 이름 및 사용자 지정 포트 지원 (`host:port`, `[ipv6]:port`) _[`issue #20`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/20)_"
         },
         {
           "category": "feature",
-          "text": "\"프로젝트 전체 다시 동기화 (Resync Project)\" 명령으로 기기의 프로젝트 전체 강제 덮어쓰기 _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_"
+          "text": "\"프로젝트 전체 다시 동기화 (Resync Project)\" 명령으로 기기의 프로젝트 전체 강제 덮어쓰기 _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_"
         },
         {
           "category": "fix",
-          "text": "포트 6347/10347이 사용 중이면 (여러 VSCode 창을 동시에 연 경우 등) 확장 기능 활성화에 실패하여 모든 명령에 \"not found\"가 표시되던 문제 수정 _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_"
+          "text": "포트 6347/10347이 사용 중이면 (여러 VSCode 창을 동시에 연 경우 등) 확장 기능 활성화에 실패하여 모든 명령에 \"not found\"가 표시되던 문제 수정 _[`issue #14`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/14)_ _[`issue #15`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/15)_"
         },
         {
           "category": "fix",
-          "text": "Linux / macOS에서 `adb devices` 결과를 Windows 줄바꿈 문자로 분석하여 기기를 인식하지 못하던 문제 수정. adb 경로 자동 탐지 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 일반적인 설치 디렉터리) 및 `autojs6.adb.path` 설정 추가 _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_"
+          "text": "Linux / macOS에서 `adb devices` 결과를 Windows 줄바꿈 문자로 분석하여 기기를 인식하지 못하던 문제 수정. adb 경로 자동 탐지 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 일반적인 설치 디렉터리) 및 `autojs6.adb.path` 설정 추가 _[`issue #35`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/35)_"
         },
         {
           "category": "fix",
-          "text": "프로젝트 증분 동기화의 `override` 플래그가 반전된 문제 및 Windows에서 `deletedFiles`에 역슬래시가 포함되어 기기의 파일을 삭제하지 못하던 문제 수정 (AutoJs6 6.8.0+ 필요) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_"
+          "text": "프로젝트 증분 동기화의 `override` 플래그가 반전된 문제 및 Windows에서 `deletedFiles`에 역슬래시가 포함되어 기기의 파일을 삭제하지 못하던 문제 수정 (AutoJs6 6.8.0+ 필요) _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_"
         },
         {
           "category": "fix",
@@ -198,7 +198,7 @@
         },
         {
           "category": "fix",
-          "text": "기기 연결 해제 후 출력 패널을 처리하지 않던 문제 수정: 기본적으로 로그를 유지하고 연결 끊김으로 표시하며, `autojs6.log.disposeChannelOnDisconnect`로 자동 제거 가능 _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_"
+          "text": "기기 연결 해제 후 출력 패널을 처리하지 않던 문제 수정: 기본적으로 로그를 유지하고 연결 끊김으로 표시하며, `autojs6.log.disposeChannelOnDisconnect`로 자동 제거 가능 _[`issue #30`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/30)_"
         },
         {
           "category": "fix",
@@ -210,7 +210,7 @@
         },
         {
           "category": "improvement",
-          "text": "파일 저장/실행 시 작업 영역 기준 상대 경로를 전달하여, AutoJs6 6.8.0+가 디렉터리 구조에 맞게 작업 디렉터리에 저장 _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_"
+          "text": "파일 저장/실행 시 작업 영역 기준 상대 경로를 전달하여, AutoJs6 6.8.0+가 디렉터리 구조에 맞게 작업 디렉터리에 저장 _[`issue #37`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/37)_"
         },
         {
           "category": "improvement",
@@ -218,7 +218,7 @@
         },
         {
           "category": "improvement",
-          "text": "네트워크 인터페이스 목록에서 Hyper-V / VirtualBox / Docker / WSL 등의 가상 어댑터를 제외하고, 기본 게이트웨이 인터페이스 우선 표시 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_"
+          "text": "네트워크 인터페이스 목록에서 Hyper-V / VirtualBox / Docker / WSL 등의 가상 어댑터를 제외하고, 기본 게이트웨이 인터페이스 우선 표시 _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_"
         },
         {
           "category": "improvement",
@@ -238,7 +238,7 @@
         },
         {
           "category": "improvement",
-          "text": "README에 포트 설명 및 프로토콜 문서 `protocol.md` 추가 _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_"
+          "text": "README에 포트 설명 및 프로토콜 문서 `protocol.md` 추가 _[`issue #10`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/10)_"
         }
       ]
     },
@@ -268,11 +268,11 @@
       "entries": [
         {
           "category": "fix",
-          "text": "버전 판단 오류로 서버 모드에서 연결하지 못하던 문제 수정 _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_"
+          "text": "버전 판단 오류로 서버 모드에서 연결하지 못하던 문제 수정 _[`issue #27`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/27)_"
         },
         {
           "category": "improvement",
-          "text": "새 프로젝트에서 `dts-link` 스크립트 작업으로 [AutoJs6 타입 선언 파일](http://dts-project.autojs6.com/)의 심볼릭 링크 자동 생성 지원 _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_"
+          "text": "새 프로젝트에서 `dts-link` 스크립트 작업으로 [AutoJs6 타입 선언 파일](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations/)의 심볼릭 링크 자동 생성 지원 _[`issue #8`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/8)_"
         }
       ]
     },
@@ -281,7 +281,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "VSCode 편집기 메뉴 모음의 프로젝트 실행 및 저장 버튼이 동작하지 않던 문제 수정 (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](http://vscext-project.autojs6.com/issues/26)_ _[`issue #24`](http://vscext-project.autojs6.com/issues/24)_ _[`issue #23`](http://vscext-project.autojs6.com/issues/23)_"
+          "text": "VSCode 편집기 메뉴 모음의 프로젝트 실행 및 저장 버튼이 동작하지 않던 문제 수정 (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/26)_ _[`issue #24`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/24)_ _[`issue #23`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/23)_"
         }
       ]
     },
@@ -362,7 +362,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "서버가 보내는 메시지 길이가 10진수 네 자리를 초과하면 길이 데이터가 잘리던 문제 수정 _[`issue #7`](http://vscext-project.autojs6.com/issues/7)_ _[`issue #9`](http://vscext-project.autojs6.com/issues/9)_"
+          "text": "서버가 보내는 메시지 길이가 10진수 네 자리를 초과하면 길이 데이터가 잘리던 문제 수정 _[`issue #7`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/7)_ _[`issue #9`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/9)_"
         }
       ]
     },
@@ -371,7 +371,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "HTTP 프로토콜로 매개변수를 전달하여 확장 기능 명령 실행 지원 _[`issue #6`](http://vscext-project.autojs6.com/issues/6)_"
+          "text": "HTTP 프로토콜로 매개변수를 전달하여 확장 기능 명령 실행 지원 _[`issue #6`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/6)_"
         },
         {
           "category": "feature",
@@ -379,7 +379,7 @@
         },
         {
           "category": "fix",
-          "text": "기기에 파일을 저장하거나 프로젝트를 실행 또는 저장하지 못하던 문제 수정 _[`issue #5`](http://vscext-project.autojs6.com/issues/5)_"
+          "text": "기기에 파일을 저장하거나 프로젝트를 실행 또는 저장하지 못하던 문제 수정 _[`issue #5`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/5)_"
         },
         {
           "category": "improvement",
@@ -404,7 +404,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "AutoJs6에서 한 번에 생성한 로그가 길면 정상적으로 이어 붙이지 못하던 문제 수정 _[`issue #4`](http://vscext-project.autojs6.com/issues/4)_"
+          "text": "AutoJs6에서 한 번에 생성한 로그가 길면 정상적으로 이어 붙이지 못하던 문제 수정 _[`issue #4`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/4)_"
         },
         {
           "category": "fix",

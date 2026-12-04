@@ -54,8 +54,8 @@
 * `Feature` The "AutoJs6" activity-bar view contains a "Devices (Devices)" list and "Device Files (Device Files)" tree for browsing, opening, editing, uploading, downloading, renaming and deleting device files and running scripts (requires AutoJs6 6.8.0+)
 * `Feature` Upload multiple local folders from the device-files view, preserving subdirectories and empty directories, merging matching directories and overwriting matching files, with progress and cancellation
 * `Feature` The `autojs6fs://` remote filesystem opens device files directly in the editor and saves them back; "Browse Device Files" adds a device directory to the workspace
-* `Feature` QR connections: "Server | QR Code" displays this computer's connection code, and AutoJs6 6.8.0+ client mode connects after scanning _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `Feature` Protocol v2: application-level heartbeats (ping/pong) detect half-open connections; extension-initiated LAN/ADB connections reconnect after unexpected disconnection _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_
+* `Feature` QR connections: "Server | QR Code" displays this computer's connection code, and AutoJs6 6.8.0+ client mode connects after scanning _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_
+* `Feature` Protocol v2: application-level heartbeats (ping/pong) detect half-open connections; extension-initiated LAN/ADB connections reconnect after unexpected disconnection _[`issue #3`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/3)_ _[`issue #13`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/13)_
 * `Feature` Reconnection sessions use exponential backoff after unexpected disconnection, for 5 minutes by default with configurable attempts/window/maximum interval; VSCode restores the last connection after restarting (`autojs6.connection.restoreOnStartup`). Add "Reconnect last device (Reconnect)" and "Stop automatic reconnection (Cancel Reconnect)", with status-bar progress
 * `Feature` Disconnection notice `bye`: either side informs the peer of explicit disconnection, preventing reconnection and startup restoration; VSCode sends `bye(shutdown)` on shutdown so AutoJs6 (6.8.0+) can reconnect later
 * `Feature` Pairing confirmation offers "Allow and remember / Allow once / Deny" for unknown client-mode devices; QR connections use a one-time token for automatic trust. Add "Manage trusted devices (Manage Trusted Devices)" and `autojs6.server.confirmUnknownDevices`; AutoJs6 6.8.0+ shows "Waiting for VSCode confirmation"
@@ -65,24 +65,24 @@
 * `Feature` Localization follows the VSCode display language (Simplified Chinese / English), including command titles and setting descriptions (vscode.l10n)
 * `Feature` Status-bar device indicator for quickly selecting run, save, logs or disconnect actions
 * `Feature` Settings (`autojs6.*`) cover listening ports, HTTP command-service address/port, adb path, connection/handshake/heartbeat timeouts, reconnection, log panels and relative save paths
-* `Feature` Connection addresses accept hostnames and custom ports (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_
-* `Feature` "Resynchronize entire project (Resync Project)" forces a complete overwrite of the device project _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `Fix` Fix activation failures when port 6347/10347 is occupied, such as with multiple VSCode windows, causing all commands to report "not found" _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_
-* `Fix` Fix device discovery on Linux / macOS when parsing `adb devices` with Windows line endings; add adb autodetection (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, common installation paths) and `autojs6.adb.path` _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_
-* `Fix` Fix the inverted `override` flag during incremental sync and failed device deletion when `deletedFiles` contains backslashes on Windows (requires matching AutoJs6 6.8.0+) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
+* `Feature` Connection addresses accept hostnames and custom ports (`host:port`, `[ipv6]:port`) _[`issue #20`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/20)_
+* `Feature` "Resynchronize entire project (Resync Project)" forces a complete overwrite of the device project _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_
+* `Fix` Fix activation failures when port 6347/10347 is occupied, such as with multiple VSCode windows, causing all commands to report "not found" _[`issue #14`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/14)_ _[`issue #15`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/15)_
+* `Fix` Fix device discovery on Linux / macOS when parsing `adb devices` with Windows line endings; add adb autodetection (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, common installation paths) and `autojs6.adb.path` _[`issue #35`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/35)_
+* `Fix` Fix the inverted `override` flag during incremental sync and failed device deletion when `deletedFiles` contains backslashes on Windows (requires matching AutoJs6 6.8.0+) _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_
 * `Fix` Fix "Stop current script" and "Save" selecting the wrong editor when focus is in the output panel
 * `Fix` Fix exceptions from accessing disposed connections after handshake timeout or disconnection
-* `Fix` Handle output panels after device disconnection: retain and mark them disconnected by default, or remove automatically with `autojs6.log.disposeChannelOnDisconnect` _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_
+* `Fix` Handle output panels after device disconnection: retain and mark them disconnected by default, or remove automatically with `autojs6.log.disposeChannelOnDisconnect` _[`issue #30`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/30)_
 * `Fix` Remove port forwarding when an ADB connection closes
 * `Fix` Fix occasional false "Cannot reconnect ..., stopped retrying" messages after unexpected disconnection (previously stopped after 5 attempts, about 31 s); show failure once at the end of the reconnection window with "Retry" / "Do not restore automatically"
-* `Improvement` Include workspace-relative paths when saving/running files; AutoJs6 6.8.0+ preserves the directory structure in its working directory _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_
+* `Improvement` Include workspace-relative paths when saving/running files; AutoJs6 6.8.0+ preserves the directory structure in its working directory _[`issue #37`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/37)_
 * `Improvement` The HTTP command service listens only on `127.0.0.1` by default (previously `0.0.0.0`), preventing other LAN hosts from invoking local commands
-* `Improvement` Filter virtual interfaces such as Hyper-V / VirtualBox / Docker / WSL, and prioritize the default-gateway interface _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
+* `Improvement` Filter virtual interfaces such as Hyper-V / VirtualBox / Docker / WSL, and prioritize the default-gateway interface _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_
 * `Improvement` Reduce QR-code density through a shorter payload and lower error correction, and add a size slider to help AutoJs6 focus when scanning
 * `Improvement` Skip `ignore` directories such as `node_modules` directly during project traversal and remove full-package byte debug dumps
 * `Improvement` Separate protocol/device/UI/remote-file/QR modules and add pure Node.js unit tests (`npm test`)
 * `Improvement` Bundle with esbuild, reducing vsix from 9.6 MB to about 1 MB; replace `pinyin` / `systeminformation` with `tiny-pinyin` and system routing-table discovery
-* `Improvement` Add port explanations and the `protocol.md` protocol document to README _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
+* `Improvement` Add port explanations and the `protocol.md` protocol document to README _[`issue #10`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/10)_
 
 # v1.0.13
 
@@ -97,14 +97,14 @@
 
 ###### 2025/04/14
 
-* `Fix` Fix server-mode connection failures caused by incorrect version checks _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `Improvement` New projects can use the `dts-link` script task to create a symlink to [AutoJs6 declarations](http://dts-project.autojs6.com/) automatically _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
+* `Fix` Fix server-mode connection failures caused by incorrect version checks _[`issue #27`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/27)_
+* `Improvement` New projects can use the `dts-link` script task to create a symlink to [AutoJs6 declarations](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations/) automatically _[`issue #8`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/8)_
 
 # v1.0.11
 
 ###### 2025/04/14
 
-* `Fix` Fix the Run Project and Save Project editor-menu buttons in VSCode (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](http://vscext-project.autojs6.com/issues/26)_ _[`issue #24`](http://vscext-project.autojs6.com/issues/24)_ _[`issue #23`](http://vscext-project.autojs6.com/issues/23)_
+* `Fix` Fix the Run Project and Save Project editor-menu buttons in VSCode (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/26)_ _[`issue #24`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/24)_ _[`issue #23`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/23)_
 
 # v1.0.10
 
@@ -143,15 +143,15 @@
 
 ###### 2023/07/21
 
-* `Fix` Fix truncated length data when the length of a message sent by the server requires more than four decimal digits _[`issue #7`](http://vscext-project.autojs6.com/issues/7)_ _[`issue #9`](http://vscext-project.autojs6.com/issues/9)_
+* `Fix` Fix truncated length data when the length of a message sent by the server requires more than four decimal digits _[`issue #7`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/7)_ _[`issue #9`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/9)_
 
 # v1.0.5
 
 ###### 2023/07/06
 
-* `Feature` Execute extension commands with arguments over HTTP _[`issue #6`](http://vscext-project.autojs6.com/issues/6)_
+* `Feature` Execute extension commands with arguments over HTTP _[`issue #6`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/6)_
 * `Feature` Display the last connection time for previously connected clients
-* `Fix` Fix saving files to devices and running/saving projects _[`issue #5`](http://vscext-project.autojs6.com/issues/5)_
+* `Fix` Fix saving files to devices and running/saving projects _[`issue #5`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/5)_
 * `Improvement` Add detailed descriptions to the command picker to explain available connection methods
 * `Improvement` Check versions in both directions between the VSCode extension and AutoJs6, reporting abnormal results
 * `Improvement` Detect and report repeated connections to the same device using the same method
@@ -161,7 +161,7 @@
 
 ###### 2022/02/05
 
-* `Fix` Fix joining large log messages generated by AutoJs6 _[`issue #4`](http://vscext-project.autojs6.com/issues/4)_
+* `Fix` Fix joining large log messages generated by AutoJs6 _[`issue #4`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/4)_
 * `Fix` Fix focus moving automatically to the output panel (OUTPUT) when a new device connects
 
 # v1.0.3

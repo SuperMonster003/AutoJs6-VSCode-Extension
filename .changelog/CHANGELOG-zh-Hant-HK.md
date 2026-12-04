@@ -54,8 +54,8 @@
 * `新增` 活動欄 "AutoJs6" 視圖: "設備 (Devices)" 列表與 "設備文件 (Device Files)" 樹, 支持瀏覽/打開/編輯/上傳/下載/重命名/刪除設備文件及運行設備腳本 (需 AutoJs6 6.8.0+)
 * `新增` 設備文件視圖支持上傳本地文件夾 (可多選), 保留子目錄與空目錄, 合併同名目錄並覆蓋同名文件, 支持進度提示與取消
 * `新增` 遠程文件系統 `autojs6fs://`, 設備文件可直接在編輯器中打開並保存回設備; "瀏覽設備文件" 命令可將設備目錄加入工作區
-* `新增` 二維碼連接: "服務端模式 | 二維碼" 顯示本機連接二維碼, AutoJs6 6.8.0+ 客户端模式掃碼後自動連接 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `新增` 通信協議 v2: 應用層心跳 (ping/pong) 檢測半死連接, 插件主動連接 (局域網/ADB) 意外斷開後自動重連 _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_
+* `新增` 二維碼連接: "服務端模式 | 二維碼" 顯示本機連接二維碼, AutoJs6 6.8.0+ 客户端模式掃碼後自動連接 _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_
+* `新增` 通信協議 v2: 應用層心跳 (ping/pong) 檢測半死連接, 插件主動連接 (局域網/ADB) 意外斷開後自動重連 _[`issue #3`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/3)_ _[`issue #13`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/13)_
 * `新增` 自動重連會話: 意外斷開後按指數退避持續重連 (默認 5 分鐘, 可配置次數 / 時間窗 / 最大間隔), VSCode 重啓後自動恢復上次連接 (`autojs6.connection.restoreOnStartup`); 新增 "重新連接上次的設備 (Reconnect)" 與 "停止自動重連 (Cancel Reconnect)" 命令, 狀態欄顯示重連進度
 * `新增` 斷開通告 `bye`: 任一方顯式斷開連接時告知對端, 對端不再自動重連也不再於啓動時恢復; VSCode 關閉時發送 `bye(shutdown)` 以便 AutoJs6 (6.8.0+) 稍後自動重連
 * `新增` 配對確認: 未知設備以客户端模式接入時先詢問 "允許並記住 / 僅本次允許 / 拒絕", 掃描二維碼連接的設備憑一次性令牌自動信任; 新增 "管理已信任設備 (Manage Trusted Devices)" 命令與 `autojs6.server.confirmUnknownDevices` 配置 (AutoJs6 6.8.0+ 會顯示 "等待 VSCode 端確認" 提示)
@@ -65,24 +65,24 @@
 * `新增` 國際化: 界面文案跟隨 VSCode 顯示語言 (簡體中文 / English), 命令與配置説明亦已本地化 (vscode.l10n)
 * `新增` 狀態欄設備指示器 (點擊可快速選擇設備執行運行/保存/查看日誌/斷開等操作)
 * `新增` 配置項 (`autojs6.*`): 監聽端口, HTTP 命令服務地址與端口, adb 路徑, 連接/握手/心跳超時, 自動重連, 日誌面板行為, 保存時保留相對路徑等
-* `新增` 連接地址支持域名與自定義端口 (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_
-* `新增` "重新完整同步項目 (Resync Project)" 命令, 強制全量覆蓋設備上的項目 _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `修復` 端口 6347/10347 被佔用 (如同時打開多個 VSCode 窗口) 時插件激活失敗, 導致所有命令 "not found" 的問題 _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_
-* `修復` Linux / macOS 下 `adb devices` 結果按 Windows 換行符解析導致無法識別設備的問題; 增加 adb 路徑自動探測 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 常見安裝目錄) 與 `autojs6.adb.path` 配置 _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_
-* `修復` 項目增量同步 `override` 標誌取反以及 Windows 下 `deletedFiles` 含反斜槓導致設備端文件無法刪除的問題 (需配合 AutoJs6 6.8.0+) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
+* `新增` 連接地址支持域名與自定義端口 (`host:port`, `[ipv6]:port`) _[`issue #20`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/20)_
+* `新增` "重新完整同步項目 (Resync Project)" 命令, 強制全量覆蓋設備上的項目 _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_
+* `修復` 端口 6347/10347 被佔用 (如同時打開多個 VSCode 窗口) 時插件激活失敗, 導致所有命令 "not found" 的問題 _[`issue #14`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/14)_ _[`issue #15`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/15)_
+* `修復` Linux / macOS 下 `adb devices` 結果按 Windows 換行符解析導致無法識別設備的問題; 增加 adb 路徑自動探測 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 常見安裝目錄) 與 `autojs6.adb.path` 配置 _[`issue #35`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/35)_
+* `修復` 項目增量同步 `override` 標誌取反以及 Windows 下 `deletedFiles` 含反斜槓導致設備端文件無法刪除的問題 (需配合 AutoJs6 6.8.0+) _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_
 * `修復` 焦點位於輸出面板時 "停止當前腳本" 與 "保存" 命令取到錯誤編輯器的問題
 * `修復` 握手超時或斷開後訪問已銷燬連接拋出異常的問題
-* `修復` 設備斷開後輸出面板未處理的問題: 默認保留日誌並標記斷開, 可通過 `autojs6.log.disposeChannelOnDisconnect` 自動移除 _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_
+* `修復` 設備斷開後輸出面板未處理的問題: 默認保留日誌並標記斷開, 可通過 `autojs6.log.disposeChannelOnDisconnect` 自動移除 _[`issue #30`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/30)_
 * `修復` ADB 連接斷開後未移除端口轉發的問題
 * `修復` 意外斷開後偶發 "無法重新連接 ..., 已停止重試" 誤報的問題 (原固定 5 次約 31 s 後即放棄); 失敗提示改為在重連窗口結束後僅出現一次並提供 "重試" / "不再自動恢復"
-* `優化` 保存/運行文件時攜帶相對工作區路徑, AutoJs6 6.8.0+ 按目錄結構保存到工作目錄 _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_
+* `優化` 保存/運行文件時攜帶相對工作區路徑, AutoJs6 6.8.0+ 按目錄結構保存到工作目錄 _[`issue #37`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/37)_
 * `優化` HTTP 命令服務默認僅監聽 `127.0.0.1` (原為 `0.0.0.0`), 避免局域網內其他主機觸發本機命令
-* `優化` 網絡接口列表過濾 Hyper-V / VirtualBox / Docker / WSL 等虛擬網卡並優先展示默認網關接口 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
+* `優化` 網絡接口列表過濾 Hyper-V / VirtualBox / Docker / WSL 等虛擬網卡並優先展示默認網關接口 _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_
 * `優化` 連接二維碼降低模塊密度 (更短載荷, 低糾錯等級) 並提供尺寸滑塊, 便於 AutoJs6 掃碼對焦
 * `優化` 項目同步遍歷時直接跳過 `ignore` 目錄 (如 `node_modules`), 移除整包字節調試輸出
 * `優化` 代碼結構拆分為協議/設備/界面/遠程文件/二維碼等模塊, 增加純 Node.js 單元測試 (`npm test`)
 * `優化` 使用 esbuild 打包, vsix 體積由 9.6 MB 縮減至約 1 MB; 以 `tiny-pinyin` 與系統路由表探測替代 `pinyin` / `systeminformation` 依賴
-* `優化` README 補充端口説明與協議文檔 `protocol.md` _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
+* `優化` README 補充端口説明與協議文檔 `protocol.md` _[`issue #10`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/10)_
 
 # v1.0.13
 
@@ -97,14 +97,14 @@
 
 ###### 2025/04/14
 
-* `修復` 服務端模式因版本判斷失誤導致無法連接的問題 _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `優化` 新建項目支持使用 `dts-link` 腳本任務自動創建 [AutoJs6 聲明文件](http://dts-project.autojs6.com/) 軟鏈接 _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
+* `修復` 服務端模式因版本判斷失誤導致無法連接的問題 _[`issue #27`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/27)_
+* `優化` 新建項目支持使用 `dts-link` 腳本任務自動創建 [AutoJs6 聲明文件](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations/) 軟鏈接 _[`issue #8`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/8)_
 
 # v1.0.11
 
 ###### 2025/04/14
 
-* `修復` VSCode 編輯器菜單欄運行項目及保存項目按鈕功能失效的問題 (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](http://vscext-project.autojs6.com/issues/26)_ _[`issue #24`](http://vscext-project.autojs6.com/issues/24)_ _[`issue #23`](http://vscext-project.autojs6.com/issues/23)_
+* `修復` VSCode 編輯器菜單欄運行項目及保存項目按鈕功能失效的問題 (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/26)_ _[`issue #24`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/24)_ _[`issue #23`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/23)_
 
 # v1.0.10
 
@@ -143,15 +143,15 @@
 
 ###### 2023/07/21
 
-* `修復` 服務端發送消息長度超過四位十進制數時長度數據被截斷的問題 _[`issue #7`](http://vscext-project.autojs6.com/issues/7)_ _[`issue #9`](http://vscext-project.autojs6.com/issues/9)_
+* `修復` 服務端發送消息長度超過四位十進制數時長度數據被截斷的問題 _[`issue #7`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/7)_ _[`issue #9`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/9)_
 
 # v1.0.5
 
 ###### 2023/07/06
 
-* `新增` 支持通過 HTTP 協議攜帶參數執行插件命令 _[`issue #6`](http://vscext-project.autojs6.com/issues/6)_
+* `新增` 支持通過 HTTP 協議攜帶參數執行插件命令 _[`issue #6`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/6)_
 * `新增` 已建立連接的歷史客户端支持顯示最近連接時間
-* `修復` 無法保存文件到設備以及無法運行或保存項目的問題 _[`issue #5`](http://vscext-project.autojs6.com/issues/5)_
+* `修復` 無法保存文件到設備以及無法運行或保存項目的問題 _[`issue #5`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/5)_
 * `優化` 插件命令選擇窗口增加詳細説明便於用户瞭解並選擇合適的連接方式
 * `優化` 實現 VSCode 插件與 AutoJs6 的雙向版本檢測並提示異常檢測結果
 * `優化` 支持同一設備使用同一方式重複連接的行為檢測及提示
@@ -161,7 +161,7 @@
 
 ###### 2022/02/05
 
-* `修復` 當 AutoJs6 單次生成日誌長度較大時無法正常拼接的問題 _[`issue #4`](http://vscext-project.autojs6.com/issues/4)_
+* `修復` 當 AutoJs6 單次生成日誌長度較大時無法正常拼接的問題 _[`issue #4`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/4)_
 * `修復` 新設備建立連接後焦點自動轉移至輸出面板 (OUTPUT) 的問題
 
 # v1.0.3

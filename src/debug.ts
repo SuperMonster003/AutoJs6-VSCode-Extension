@@ -59,7 +59,7 @@ interface SessionPlan {
 export const NODE_INSPECTOR_EVENT = 'autojs6.nodeInspector';
 
 /** The "Debug Scripts" guide of the project docs. zh-CN: 项目文档的 "调试脚本" 指南. */
-const DEBUG_DOCS_URL = 'https://docs.autojs6.com/#/debugScripts';
+const DEBUG_DOCS_URL = 'https://supermonster003.github.io/AutoJs6-Documentation/#/debugScripts';
 const AUTOJS6_RELEASES_URL = 'https://github.com/SuperMonster003/AutoJs6/releases/';
 const REMEMBERED_DEVICE_KEY = 'autojs6.debug.deviceId';
 /** The list of phones with a saved pairing key (names and dates only; the keys are in the secret storage). zh-CN: 保存了配对密钥的手机列表 (只有名称与日期; 密钥在机密存储里). */

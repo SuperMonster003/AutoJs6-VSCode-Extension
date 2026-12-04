@@ -254,5 +254,5 @@
   "vscode244": "資料中斷點 (值改變時暫停, 需要 3-Probe Debugger 1.1.0+, 僅限在 Rhino 上執行的指令碼)",
   "vscode245": "指令碼暫停時, 在 \"變數\" 檢視中右鍵物件的屬性, 陣列元素或變數, 選擇 \"Break on Value Change\"; 之後它被寫入時, 指令碼停在寫入之後的下一個陳述式, 暫停原因 \"Paused on data breakpoint\" 的說明寫明新值與寫入所在的行",
   "vscode246": "在 \"中斷點\" 檢視中右鍵資料中斷點, 用 \"Edit Condition\" 設定條件 (可用 `$newValue` 取得寫入的值), 用 \"Edit Hit Count\" 設定叫用次數 (依寫入次數計算); 每個指令碼至多 32 個, 偵錯工作階段結束後不保留",
-  "vscode247": "getter / setter 屬性, 陣列的 `length` 等內建屬性, 常數與 Java 物件等不能監看, 右鍵選單中沒有該項; 區域變數所在的函式傳回 (函式中有巢狀函式時除外), 屬性被刪除或陣列縮短後資料中斷點失效, VSCode 不會將它變灰, 暫留可看到說明 (詳見專案文件 [除錯指令碼](https://docs.autojs6.com/#/debugScripts?id=数据断点))"
+  "vscode247": "getter / setter 屬性, 陣列的 `length` 等內建屬性, 常數與 Java 物件等不能監看, 右鍵選單中沒有該項; 區域變數所在的函式傳回 (函式中有巢狀函式時除外), 屬性被刪除或陣列縮短後資料中斷點失效, VSCode 不會將它變灰, 暫留可看到說明 (詳見專案文件 [除錯指令碼](https://supermonster003.github.io/AutoJs6-Documentation/#/debugScripts?id=数据断点))"
 }

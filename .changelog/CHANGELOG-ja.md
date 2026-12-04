@@ -54,8 +54,8 @@
 * `機能` アクティビティバーの "AutoJs6" ビュー: "デバイス (Devices)" 一覧と "デバイスファイル (Device Files)" ツリー. デバイスファイルの参照/開く/編集/アップロード/ダウンロード/名前の変更/削除とデバイススクリプトの実行に対応 (AutoJs6 6.8.0+ が必要)
 * `機能` デバイスファイルビューでローカルフォルダーのアップロードに対応 (複数選択可能). サブディレクトリと空のディレクトリを保持し, 同名ディレクトリを統合して同名ファイルを上書き. 進行状況の表示とキャンセルに対応
 * `機能` リモートファイルシステム `autojs6fs://`. デバイスファイルをエディターで直接開き, デバイスに保存可能. "デバイスファイルを参照" コマンドでデバイスのディレクトリをワークスペースに追加可能
-* `機能` QR コード接続: "サーバーモード | QR コード" でコンピューターの接続用 QR コードを表示し, AutoJs6 6.8.0+ のクライアントモードで読み取ると自動接続 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `機能` 通信プロトコル v2: アプリケーション層のハートビート (ping/pong) で半切断状態を検出し, 拡張機能から開始した接続 (LAN/ADB) が予期せず切断された場合に自動再接続 _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_
+* `機能` QR コード接続: "サーバーモード | QR コード" でコンピューターの接続用 QR コードを表示し, AutoJs6 6.8.0+ のクライアントモードで読み取ると自動接続 _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_
+* `機能` 通信プロトコル v2: アプリケーション層のハートビート (ping/pong) で半切断状態を検出し, 拡張機能から開始した接続 (LAN/ADB) が予期せず切断された場合に自動再接続 _[`issue #3`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/3)_ _[`issue #13`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/13)_
 * `機能` 自動再接続セッション: 予期せぬ切断後, 指数バックオフで再接続を継続 (既定で 5 分間. 回数 / 制限時間 / 最大間隔を設定可能). VSCode の再起動後に前回の接続を自動復元 (`autojs6.connection.restoreOnStartup`); "前回のデバイスに再接続 (Reconnect)" と "自動再接続を停止 (Cancel Reconnect)" コマンドを追加し, ステータスバーに再接続の進行状況を表示
 * `機能` 切断通知 `bye`: どちらかが明示的に接続を切断すると相手に通知し, 相手は自動再接続や起動時の復元を行わない. VSCode の終了時は `bye(shutdown)` を送信し, AutoJs6 (6.8.0+) が後で自動再接続できるようにする
 * `機能` ペアリング確認: 未知のデバイスがクライアントモードで接続する際に "許可して記憶 / 今回のみ許可 / 拒否" を確認. QR コードで接続するデバイスは使い捨てトークンで自動的に信頼. "信頼済みデバイスを管理 (Manage Trusted Devices)" コマンドと `autojs6.server.confirmUnknownDevices` 設定を追加 (AutoJs6 6.8.0+ に "VSCode 側の確認を待機中" と表示)
@@ -65,24 +65,24 @@
 * `機能` 国際化: 画面の文言が VSCode の表示言語に従う (簡体字中国語 / English). コマンドと設定の説明もローカライズ済み (vscode.l10n)
 * `機能` ステータスバーのデバイスインジケーター (クリックするとデバイスをすばやく選択し, 実行/保存/ログ表示/切断などを操作可能)
 * `機能` 設定項目 (`autojs6.*`): 待受ポート, HTTP コマンドサービスのアドレスとポート, adb パス, 接続/ハンドシェイク/ハートビートのタイムアウト, 自動再接続, ログパネルの動作, 保存時の相対パス維持など
-* `機能` 接続アドレスにドメイン名とカスタムポートを指定可能 (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_
-* `機能` "プロジェクト全体を再同期 (Resync Project)" コマンドでデバイス上のプロジェクトを全量で強制上書き _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `修正` ポート 6347/10347 が使用中の場合 (複数の VSCode ウィンドウを同時に開いた場合など) に拡張機能の有効化に失敗し, すべてのコマンドが "not found" になる問題を修正 _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_
-* `修正` Linux / macOS で `adb devices` の結果を Windows の改行コードで解析したためデバイスを認識できない問題を修正. adb パスの自動検出 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 一般的なインストール先) と `autojs6.adb.path` 設定を追加 _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_
-* `修正` プロジェクトの差分同期で `override` フラグが反転していた問題と, Windows で `deletedFiles` にバックスラッシュが含まれ, デバイス側のファイルを削除できない問題を修正 (AutoJs6 6.8.0+ が必要) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
+* `機能` 接続アドレスにドメイン名とカスタムポートを指定可能 (`host:port`, `[ipv6]:port`) _[`issue #20`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/20)_
+* `機能` "プロジェクト全体を再同期 (Resync Project)" コマンドでデバイス上のプロジェクトを全量で強制上書き _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_
+* `修正` ポート 6347/10347 が使用中の場合 (複数の VSCode ウィンドウを同時に開いた場合など) に拡張機能の有効化に失敗し, すべてのコマンドが "not found" になる問題を修正 _[`issue #14`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/14)_ _[`issue #15`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/15)_
+* `修正` Linux / macOS で `adb devices` の結果を Windows の改行コードで解析したためデバイスを認識できない問題を修正. adb パスの自動検出 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 一般的なインストール先) と `autojs6.adb.path` 設定を追加 _[`issue #35`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/35)_
+* `修正` プロジェクトの差分同期で `override` フラグが反転していた問題と, Windows で `deletedFiles` にバックスラッシュが含まれ, デバイス側のファイルを削除できない問題を修正 (AutoJs6 6.8.0+ が必要) _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_
 * `修正` 出力パネルにフォーカスがあると "現在のスクリプトを停止" と "保存" コマンドが誤ったエディターを取得する問題を修正
 * `修正` ハンドシェイクのタイムアウトや切断後に破棄済みの接続へアクセスすると例外が発生する問題を修正
-* `修正` デバイス切断後に出力パネルを処理していなかった問題を修正: 既定ではログを保持して切断済みと表示し, `autojs6.log.disposeChannelOnDisconnect` で自動削除可能 _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_
+* `修正` デバイス切断後に出力パネルを処理していなかった問題を修正: 既定ではログを保持して切断済みと表示し, `autojs6.log.disposeChannelOnDisconnect` で自動削除可能 _[`issue #30`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/30)_
 * `修正` ADB 接続の切断後にポート転送が削除されない問題を修正
 * `修正` 予期せぬ切断後に "再接続できません ..., 再試行を停止しました" と誤って表示されることがある問題を修正 (従来は固定の 5 回, 約 31 s で断念). 失敗の通知は再接続の制限時間終了後に 1 回だけ表示し, "再試行" / "今後は自動復元しない" を選択可能に変更
-* `改善` ファイルの保存/実行時にワークスペースからの相対パスを送信し, AutoJs6 6.8.0+ がディレクトリ構成に沿って作業ディレクトリに保存 _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_
+* `改善` ファイルの保存/実行時にワークスペースからの相対パスを送信し, AutoJs6 6.8.0+ がディレクトリ構成に沿って作業ディレクトリに保存 _[`issue #37`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/37)_
 * `改善` HTTP コマンドサービスは既定で `127.0.0.1` のみを待ち受けるよう変更 (従来は `0.0.0.0`). LAN 内の他のホストからローカルコマンドを実行されることを防止
-* `改善` ネットワークインターフェース一覧で Hyper-V / VirtualBox / Docker / WSL などの仮想アダプターを除外し, 既定のゲートウェイのインターフェースを優先表示 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
+* `改善` ネットワークインターフェース一覧で Hyper-V / VirtualBox / Docker / WSL などの仮想アダプターを除外し, 既定のゲートウェイのインターフェースを優先表示 _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_
 * `改善` 接続用 QR コードのモジュール密度を低減 (ペイロード短縮, 低い誤り訂正レベル) し, サイズ調整スライダーを追加して AutoJs6 で読み取り時にピントを合わせやすく改善
 * `改善` プロジェクト同期の走査時に `ignore` ディレクトリ (`node_modules` など) を直接スキップし, パッケージ全体のバイト列のデバッグ出力を削除
 * `改善` コードをプロトコル/デバイス/画面/リモートファイル/QR コードなどのモジュールに分割し, 純粋な Node.js 単体テスト (`npm test`) を追加
 * `改善` esbuild でパッケージ化し, vsix のサイズを 9.6 MB から約 1 MB に縮小. `pinyin` / `systeminformation` への依存を `tiny-pinyin` とシステムルーティングテーブルの検出に置換
-* `改善` README にポートの説明とプロトコルドキュメント `protocol.md` を追加 _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
+* `改善` README にポートの説明とプロトコルドキュメント `protocol.md` を追加 _[`issue #10`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/10)_
 
 # v1.0.13
 
@@ -97,14 +97,14 @@
 
 ###### 2025/04/14
 
-* `修正` バージョン判定の誤りによりサーバーモードで接続できない問題を修正 _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `改善` 新規プロジェクトで `dts-link` スクリプトタスクによる [AutoJs6 型宣言ファイル](http://dts-project.autojs6.com/) のシンボリックリンク自動作成に対応 _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
+* `修正` バージョン判定の誤りによりサーバーモードで接続できない問題を修正 _[`issue #27`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/27)_
+* `改善` 新規プロジェクトで `dts-link` スクリプトタスクによる [AutoJs6 型宣言ファイル](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations/) のシンボリックリンク自動作成に対応 _[`issue #8`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/8)_
 
 # v1.0.11
 
 ###### 2025/04/14
 
-* `修正` VSCode エディターのメニューバーにあるプロジェクト実行と保存ボタンが動作しない問題を修正 (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](http://vscext-project.autojs6.com/issues/26)_ _[`issue #24`](http://vscext-project.autojs6.com/issues/24)_ _[`issue #23`](http://vscext-project.autojs6.com/issues/23)_
+* `修正` VSCode エディターのメニューバーにあるプロジェクト実行と保存ボタンが動作しない問題を修正 (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/26)_ _[`issue #24`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/24)_ _[`issue #23`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/23)_
 
 # v1.0.10
 
@@ -143,15 +143,15 @@
 
 ###### 2023/07/21
 
-* `修正` サーバーが送信するメッセージの長さが 10 進数 4 桁を超えると, 長さのデータが切り詰められる問題を修正 _[`issue #7`](http://vscext-project.autojs6.com/issues/7)_ _[`issue #9`](http://vscext-project.autojs6.com/issues/9)_
+* `修正` サーバーが送信するメッセージの長さが 10 進数 4 桁を超えると, 長さのデータが切り詰められる問題を修正 _[`issue #7`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/7)_ _[`issue #9`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/9)_
 
 # v1.0.5
 
 ###### 2023/07/06
 
-* `機能` HTTP プロトコルで引数を渡して拡張機能のコマンドを実行する機能に対応 _[`issue #6`](http://vscext-project.autojs6.com/issues/6)_
+* `機能` HTTP プロトコルで引数を渡して拡張機能のコマンドを実行する機能に対応 _[`issue #6`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/6)_
 * `機能` 接続履歴にあるクライアントの最終接続時刻を表示可能
-* `修正` デバイスへのファイル保存とプロジェクトの実行や保存ができない問題を修正 _[`issue #5`](http://vscext-project.autojs6.com/issues/5)_
+* `修正` デバイスへのファイル保存とプロジェクトの実行や保存ができない問題を修正 _[`issue #5`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/5)_
 * `改善` 拡張機能のコマンド選択画面に詳細な説明を追加し, ユーザーが適切な接続方式を理解して選択できるよう改善
 * `改善` VSCode 拡張機能と AutoJs6 の双方向のバージョン検査を実装し, 異常な検査結果を通知
 * `改善` 同じデバイスが同じ方式で重複接続する動作の検出と通知に対応
@@ -161,7 +161,7 @@
 
 ###### 2022/02/05
 
-* `修正` AutoJs6 が 1 回に生成するログが長いと正しく連結できない問題を修正 _[`issue #4`](http://vscext-project.autojs6.com/issues/4)_
+* `修正` AutoJs6 が 1 回に生成するログが長いと正しく連結できない問題を修正 _[`issue #4`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/4)_
 * `修正` 新しいデバイスの接続後, フォーカスが出力パネル (OUTPUT) に自動移動する問題を修正
 
 # v1.0.3

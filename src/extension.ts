@@ -994,7 +994,7 @@ export class Extension implements vscode.Disposable, PairingHandler {
     /* Commands. zh-CN: 命令. */
 
     viewDocument() {
-        vscode.env.openExternal(Uri.parse('https://docs.autojs6.com/'));
+        vscode.env.openExternal(Uri.parse('https://supermonster003.github.io/AutoJs6-Documentation/'));
     }
 
     disconnectAll() {

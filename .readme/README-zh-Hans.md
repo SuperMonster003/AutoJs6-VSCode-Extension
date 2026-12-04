@@ -176,7 +176,7 @@
 - 数据断点 (值改变时暂停, 需要 3-Probe Debugger 1.1.0+, 仅限在 Rhino 上运行的脚本)
     - 脚本暂停时, 在 "变量" 视图中右键对象的属性, 数组元素或变量, 选择 "Break on Value Change"; 之后它被写入时, 脚本停在写入之后的一句, 暂停原因 "Paused on data breakpoint" 的说明写明新值与写入所在的行
     - 在 "断点" 视图中右键数据断点, 用 "Edit Condition" 设置条件 (可用 `$newValue` 取写入的值), 用 "Edit Hit Count" 设置命中次数 (按写入次数计); 每个脚本至多 32 个, 调试会话结束后不保留
-    - getter / setter 属性, 数组的 `length` 等内置属性, 常量与 Java 对象等不能监视, 右键菜单中没有该项; 局部变量所在的函数返回 (函数中有嵌套函数时除外), 属性被删除或数组缩短后数据断点失效, VSCode 不把它变灰, 悬停可见说明 (详见项目文档 [调试脚本](https://docs.autojs6.com/#/debugScripts?id=数据断点))
+    - getter / setter 属性, 数组的 `length` 等内置属性, 常量与 Java 对象等不能监视, 右键菜单中没有该项; 局部变量所在的函数返回 (函数中有嵌套函数时除外), 属性被删除或数组缩短后数据断点失效, VSCode 不把它变灰, 悬停可见说明 (详见项目文档 [调试脚本](https://supermonster003.github.io/AutoJs6-Documentation/#/debugScripts?id=数据断点))
 
 7. 伴生包 (AutoJs6 6.8.1+)
 
@@ -367,9 +367,9 @@
 
 ******
 
-* [AutoJs6](http://autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6](https://github.com/SuperMonster003/AutoJs6) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `安卓平台 JavaScript 自动化工具 (二次开发项目)`
-* [AutoJs6-TypeScript-Declarations](http://dts-project.autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6-TypeScript-Declarations](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `AutoJs6 声明文件 (代码智能补全)`
 * [Auto.js-VSCode-Extension](https://github.com/hyb1996/Auto.js-VSCode-Extension) { author: [hyb1996](https://github.com/hyb1996) }
     - `Auto.js VSCode 开发插件`

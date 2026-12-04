@@ -176,7 +176,7 @@
 - Points d'arrêt de données (pause quand une valeur change; nécessite 3-Probe Debugger 1.1.0+, scripts exécutés par Rhino seulement)
     - Script en pause, faites un clic droit sur une propriété d'objet, un élément de tableau ou une variable dans la vue Variables et choisissez "Break on Value Change"; à chaque écriture, le script se met en pause à l'instruction qui suit l'écriture, et la description de la raison "Paused on data breakpoint" indique la nouvelle valeur et la ligne de l'écriture
     - Clic droit sur un point d'arrêt de données dans la vue Points d'arrêt: "Edit Condition" définit une condition (la valeur écrite est `$newValue`), "Edit Hit Count" un nombre de passages (compté en écritures); jusqu'à 32 par script, non conservés après la fin de la session de débogage
-    - Les propriétés getter / setter, les propriétés intégrées comme `length` d'un tableau, les constantes, les objets Java, etc. ne peuvent pas être surveillés et leur menu contextuel n'a pas cet élément; un point d'arrêt de données cesse de fonctionner quand la fonction de sa variable locale se termine (sauf si elle définit des fonctions imbriquées), que sa propriété est supprimée ou que son tableau raccourcit, et VSCode ne le grise pas: survolez-le pour voir pourquoi (détails dans la documentation du projet: [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))
+    - Les propriétés getter / setter, les propriétés intégrées comme `length` d'un tableau, les constantes, les objets Java, etc. ne peuvent pas être surveillés et leur menu contextuel n'a pas cet élément; un point d'arrêt de données cesse de fonctionner quand la fonction de sa variable locale se termine (sauf si elle définit des fonctions imbriquées), que sa propriété est supprimée ou que son tableau raccourcit, et VSCode ne le grise pas: survolez-le pour voir pourquoi (détails dans la documentation du projet: [Debug Scripts](https://supermonster003.github.io/AutoJs6-Documentation/#/debugScripts?id=数据断点))
 
 7. Packs compagnons (AutoJs6 6.8.1+)
 
@@ -367,9 +367,9 @@ Exemple:
 
 ******
 
-* [AutoJs6](http://autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6](https://github.com/SuperMonster003/AutoJs6) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `Outil d'automatisation JavaScript pour Android (projet dérivé)`
-* [AutoJs6-TypeScript-Declarations](http://dts-project.autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6-TypeScript-Declarations](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `Fichiers de déclaration AutoJs6 (complétion intelligente du code)`
 * [Auto.js-VSCode-Extension](https://github.com/hyb1996/Auto.js-VSCode-Extension) { author: [hyb1996](https://github.com/hyb1996) }
     - `Extension de développement Auto.js pour VSCode`

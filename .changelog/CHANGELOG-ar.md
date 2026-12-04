@@ -54,8 +54,8 @@
 * `ميزة` عرض "AutoJs6" في شريط النشاط: قائمة "الأجهزة (Devices)" وشجرة "ملفات الجهاز (Device Files)", مع دعم تصفح ملفات الجهاز وفتحها وتحريرها ورفعها وتنزيلها وإعادة تسميتها وحذفها وتشغيل سكربتات الجهاز (يتطلب AutoJs6 6.8.0+)
 * `ميزة` يدعم عرض ملفات الجهاز رفع المجلدات المحلية (مع الاختيار المتعدد), والاحتفاظ بالمجلدات الفرعية والفارغة, ودمج المجلدات المتطابقة الاسم واستبدال الملفات المتطابقة الاسم, مع عرض التقدم والإلغاء
 * `ميزة` نظام الملفات البعيد `autojs6fs://`, يتيح فتح ملفات الجهاز مباشرة في المحرر وحفظها مجددا على الجهاز; ويمكن لأمر "تصفح ملفات الجهاز" إضافة مجلد الجهاز إلى مساحة العمل
-* `ميزة` الاتصال عبر رمز QR: يعرض "وضع الخادم | رمز QR" رمز اتصال هذا الحاسوب, ويتصل وضع العميل في AutoJs6 6.8.0+ تلقائيا بعد مسحه _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
-* `ميزة` نبض الاتصال على مستوى التطبيق في بروتوكول الاتصال v2: (ping/pong) لاكتشاف الاتصالات نصف المفتوحة, وإعادة الاتصال التلقائي بعد الانقطاع غير المتوقع لاتصال بدأته الإضافة (الشبكة المحلية/ADB) _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_
+* `ميزة` الاتصال عبر رمز QR: يعرض "وضع الخادم | رمز QR" رمز اتصال هذا الحاسوب, ويتصل وضع العميل في AutoJs6 6.8.0+ تلقائيا بعد مسحه _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_
+* `ميزة` نبض الاتصال على مستوى التطبيق في بروتوكول الاتصال v2: (ping/pong) لاكتشاف الاتصالات نصف المفتوحة, وإعادة الاتصال التلقائي بعد الانقطاع غير المتوقع لاتصال بدأته الإضافة (الشبكة المحلية/ADB) _[`issue #3`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/3)_ _[`issue #13`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/13)_
 * `ميزة` جلسات إعادة الاتصال التلقائي: تكرار المحاولة بتأخير يتزايد أسيا بعد انقطاع غير متوقع (5 دقائق افتراضيا, مع إمكانية ضبط عدد المحاولات / المدة المتاحة / الفاصل الأقصى), واستعادة آخر اتصال بعد إعادة تشغيل VSCode (`autojs6.connection.restoreOnStartup`); إضافة أمري "إعادة الاتصال بآخر جهاز (Reconnect)" و"إيقاف إعادة الاتصال التلقائي (Cancel Reconnect)", وعرض تقدم إعادة الاتصال في شريط الحالة
 * `ميزة` إشعار قطع الاتصال `bye`: إذا قطع أي طرف الاتصال صراحة, يبلغ الطرف الآخر ليتوقف عن إعادة الاتصال التلقائي واستعادته عند بدء التشغيل; وعند إغلاق VSCode, يرسل `bye(shutdown)` ليتمكن AutoJs6 (6.8.0+) من إعادة الاتصال تلقائيا لاحقا
 * `ميزة` تأكيد الاقتران: عند اتصال جهاز غير معروف في وضع العميل, يظهر طلب "السماح والتذكر / السماح هذه المرة فقط / رفض"; وتكتسب الأجهزة المتصلة بمسح الرمز الثقة تلقائيا باستخدام رمز مميز لمرة واحدة. إضافة أمر "إدارة الأجهزة الموثوقة (Manage Trusted Devices)" وإعداد `autojs6.server.confirmUnknownDevices` (يعرض AutoJs6 6.8.0+ رسالة "بانتظار التأكيد من VSCode")
@@ -65,24 +65,24 @@
 * `ميزة` دعم اللغات: تتبع نصوص الواجهة لغة عرض VSCode (الصينية المبسطة / English), مع ترجمة الأوامر وأوصاف الإعدادات أيضا (vscode.l10n)
 * `ميزة` مؤشر أجهزة في شريط الحالة (انقر لاختيار جهاز بسرعة وتشغيل السكربتات أو الحفظ أو عرض السجلات أو قطع الاتصال وغيرها)
 * `ميزة` إعدادات (`autojs6.*`): منفذ الاستماع وعنوان خدمة أوامر HTTP ومنفذها ومسار adb ومهل الاتصال/المصافحة/نبض الاتصال وإعادة الاتصال التلقائي وسلوك لوحة السجلات والاحتفاظ بالمسارات النسبية عند الحفظ وغيرها
-* `ميزة` عناوين الاتصال تدعم أسماء النطاقات والمنافذ المخصصة (`host:port`, و`[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_
-* `ميزة` أمر "إعادة مزامنة المشروع بالكامل (Resync Project)", لفرض استبدال المشروع على الجهاز بالكامل _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
-* `إصلاح` إصلاح فشل تفعيل الإضافة عند انشغال المنفذ 6347/10347 (مثل فتح عدة نوافذ VSCode في الوقت نفسه), مما كان يؤدي إلى "not found" لجميع الأوامر _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_
-* `إصلاح` إصلاح عدم التعرف على الأجهزة في Linux / macOS بسبب تحليل ناتج `adb devices` باستخدام فواصل الأسطر Windows; وإضافة الاكتشاف التلقائي لمسار adb (`ANDROID_HOME`, و`ANDROID_SDK_ROOT`, ومجلدات التثبيت الشائعة) وإعداد `autojs6.adb.path` _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_
-* `إصلاح` إصلاح عكس علم `override` في المزامنة التزايدية للمشروع, ووجود شرطات مائلة عكسية في `deletedFiles` على Windows بما يمنع حذف ملفات الجهاز (يتطلب AutoJs6 6.8.0+) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_
+* `ميزة` عناوين الاتصال تدعم أسماء النطاقات والمنافذ المخصصة (`host:port`, و`[ipv6]:port`) _[`issue #20`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/20)_
+* `ميزة` أمر "إعادة مزامنة المشروع بالكامل (Resync Project)", لفرض استبدال المشروع على الجهاز بالكامل _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_
+* `إصلاح` إصلاح فشل تفعيل الإضافة عند انشغال المنفذ 6347/10347 (مثل فتح عدة نوافذ VSCode في الوقت نفسه), مما كان يؤدي إلى "not found" لجميع الأوامر _[`issue #14`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/14)_ _[`issue #15`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/15)_
+* `إصلاح` إصلاح عدم التعرف على الأجهزة في Linux / macOS بسبب تحليل ناتج `adb devices` باستخدام فواصل الأسطر Windows; وإضافة الاكتشاف التلقائي لمسار adb (`ANDROID_HOME`, و`ANDROID_SDK_ROOT`, ومجلدات التثبيت الشائعة) وإعداد `autojs6.adb.path` _[`issue #35`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/35)_
+* `إصلاح` إصلاح عكس علم `override` في المزامنة التزايدية للمشروع, ووجود شرطات مائلة عكسية في `deletedFiles` على Windows بما يمنع حذف ملفات الجهاز (يتطلب AutoJs6 6.8.0+) _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_
 * `إصلاح` إصلاح استخدام محرر خاطئ في أمري "إيقاف السكربت الحالي" و"حفظ" عندما يكون التركيز على لوحة الإخراج
 * `إصلاح` إصلاح الاستثناء الناتج عن الوصول إلى اتصال أتلف بعد انتهاء مهلة المصافحة أو انقطاع الاتصال
-* `إصلاح` إصلاح عدم معالجة لوحة الإخراج بعد فصل الجهاز: الاحتفاظ بالسجلات افتراضيا مع الإشارة إلى الانقطاع, وإتاحة الإزالة التلقائية عبر `autojs6.log.disposeChannelOnDisconnect` _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_
+* `إصلاح` إصلاح عدم معالجة لوحة الإخراج بعد فصل الجهاز: الاحتفاظ بالسجلات افتراضيا مع الإشارة إلى الانقطاع, وإتاحة الإزالة التلقائية عبر `autojs6.log.disposeChannelOnDisconnect` _[`issue #30`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/30)_
 * `إصلاح` إصلاح عدم إزالة إعادة توجيه المنفذ بعد فصل اتصال ADB
 * `إصلاح` إصلاح الإنذار الخاطئ العرضي "تعذرت إعادة الاتصال ..., توقفت المحاولات" بعد انقطاع غير متوقع (كان يتوقف سابقا بعد 5 محاولات ثابتة, أي نحو 31 s); تظهر رسالة الفشل الآن مرة واحدة فقط عند انتهاء المدة المتاحة لإعادة الاتصال, وتقدم "إعادة المحاولة" / "عدم الاستعادة تلقائيا مجددا"
-* `تحسين` إرفاق المسار النسبي إلى مساحة العمل عند حفظ الملفات/تشغيلها, ليحفظها AutoJs6 6.8.0+ في مجلد العمل مع الاحتفاظ ببنية المجلدات _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_
+* `تحسين` إرفاق المسار النسبي إلى مساحة العمل عند حفظ الملفات/تشغيلها, ليحفظها AutoJs6 6.8.0+ في مجلد العمل مع الاحتفاظ ببنية المجلدات _[`issue #37`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/37)_
 * `تحسين` تستمع خدمة أوامر HTTP افتراضيا إلى `127.0.0.1` فقط (كانت `0.0.0.0`), لمنع الحواسيب الأخرى على الشبكة المحلية من استدعاء أوامر هذا الحاسوب
-* `تحسين` ترشيح بطاقات الشبكة الافتراضية مثل Hyper-V / VirtualBox / Docker / WSL من قائمة الواجهات, وإعطاء الأولوية لواجهة البوابة الافتراضية في العرض _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_
+* `تحسين` ترشيح بطاقات الشبكة الافتراضية مثل Hyper-V / VirtualBox / Docker / WSL من قائمة الواجهات, وإعطاء الأولوية لواجهة البوابة الافتراضية في العرض _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_
 * `تحسين` خفض كثافة وحدات رمز QR للاتصال (محتوى أقصر ومستوى تصحيح أخطاء منخفض) وإضافة شريط لضبط الحجم, لتسهيل التركيز أثناء مسحه عبر AutoJs6
 * `تحسين` تخطي مجلدات `ignore` (مثل `node_modules`) مباشرة عند اجتياز ملفات المشروع للمزامنة, وإزالة إخراج التصحيح لبايتات الحزمة كاملة
 * `تحسين` تقسيم بنية الكود إلى وحدات للبروتوكول/الأجهزة/الواجهة/الملفات البعيدة/رموز QR وغيرها, وإضافة اختبارات وحدات بـ Node.js خالص (`npm test`)
 * `تحسين` التحزيم باستخدام esbuild, وخفض حجم vsix من 9.6 MB إلى نحو 1 MB; واستبدال اعتماديتي `pinyin` / `systeminformation` بـ `tiny-pinyin` والاستكشاف باستخدام جدول توجيه النظام
-* `تحسين` إضافة شرح المنافذ ووثائق البروتوكول `protocol.md` إلى README _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_
+* `تحسين` إضافة شرح المنافذ ووثائق البروتوكول `protocol.md` إلى README _[`issue #10`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/10)_
 
 # v1.0.13
 
@@ -97,14 +97,14 @@
 
 ###### 2025/04/14
 
-* `إصلاح` إصلاح تعذر الاتصال في وضع الخادم بسبب التحقق الخاطئ من الإصدار _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_
-* `تحسين` دعم استخدام مهمة سكربت `dts-link` عند إنشاء مشروع لإنشاء رابط رمزي إلى [ملفات تصريحات AutoJs6](http://dts-project.autojs6.com/) تلقائيا _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_
+* `إصلاح` إصلاح تعذر الاتصال في وضع الخادم بسبب التحقق الخاطئ من الإصدار _[`issue #27`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/27)_
+* `تحسين` دعم استخدام مهمة سكربت `dts-link` عند إنشاء مشروع لإنشاء رابط رمزي إلى [ملفات تصريحات AutoJs6](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations/) تلقائيا _[`issue #8`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/8)_
 
 # v1.0.11
 
 ###### 2025/04/14
 
-* `إصلاح` إصلاح تعطل زري تشغيل المشروع وحفظه في شريط قائمة محرر VSCode (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](http://vscext-project.autojs6.com/issues/26)_ _[`issue #24`](http://vscext-project.autojs6.com/issues/24)_ _[`issue #23`](http://vscext-project.autojs6.com/issues/23)_
+* `إصلاح` إصلاح تعطل زري تشغيل المشروع وحفظه في شريط قائمة محرر VSCode (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/26)_ _[`issue #24`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/24)_ _[`issue #23`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/23)_
 
 # v1.0.10
 
@@ -143,15 +143,15 @@
 
 ###### 2023/07/21
 
-* `إصلاح` إصلاح اقتطاع بيانات الطول عندما يتجاوز طول رسالة يرسلها الخادم أربعة أرقام عشرية _[`issue #7`](http://vscext-project.autojs6.com/issues/7)_ _[`issue #9`](http://vscext-project.autojs6.com/issues/9)_
+* `إصلاح` إصلاح اقتطاع بيانات الطول عندما يتجاوز طول رسالة يرسلها الخادم أربعة أرقام عشرية _[`issue #7`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/7)_ _[`issue #9`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/9)_
 
 # v1.0.5
 
 ###### 2023/07/06
 
-* `ميزة` دعم تنفيذ أوامر الإضافة مع معاملات عبر بروتوكول HTTP _[`issue #6`](http://vscext-project.autojs6.com/issues/6)_
+* `ميزة` دعم تنفيذ أوامر الإضافة مع معاملات عبر بروتوكول HTTP _[`issue #6`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/6)_
 * `ميزة` دعم عرض وقت آخر اتصال للعملاء الذين سبق اتصالهم والمسجلين في السجل
-* `إصلاح` إصلاح تعذر حفظ الملفات على الجهاز وتعذر تشغيل المشاريع أو حفظها _[`issue #5`](http://vscext-project.autojs6.com/issues/5)_
+* `إصلاح` إصلاح تعذر حفظ الملفات على الجهاز وتعذر تشغيل المشاريع أو حفظها _[`issue #5`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/5)_
 * `تحسين` إضافة شروحات تفصيلية إلى نافذة اختيار أوامر الإضافة لمساعدة المستخدم على فهم طرق الاتصال واختيار الطريقة المناسبة
 * `تحسين` التحقق المتبادل من الإصدارات بين إضافة VSCode وAutoJs6, والتنبيه إلى نتائج التحقق غير الطبيعية
 * `تحسين` دعم اكتشاف تكرار اتصال الجهاز نفسه بالطريقة نفسها وإظهار تنبيه
@@ -161,7 +161,7 @@
 
 ###### 2022/02/05
 
-* `إصلاح` إصلاح التجميع غير الصحيح للسجل عندما ينتج AutoJs6 سجلا كبيرا في دفعة واحدة _[`issue #4`](http://vscext-project.autojs6.com/issues/4)_
+* `إصلاح` إصلاح التجميع غير الصحيح للسجل عندما ينتج AutoJs6 سجلا كبيرا في دفعة واحدة _[`issue #4`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/4)_
 * `إصلاح` إصلاح انتقال التركيز تلقائيا إلى لوحة الإخراج (OUTPUT) بعد اتصال جهاز جديد
 
 # v1.0.3

@@ -176,7 +176,7 @@
 - 데이터 중단점 (값이 바뀔 때 일시 중지, 3-Probe Debugger 1.1.0+ 필요, Rhino에서 실행되는 스크립트만)
     - 스크립트가 일시 중지된 동안 "변수" 보기에서 객체 속성, 배열 요소, 변수를 마우스 오른쪽 단추로 클릭하고 "Break on Value Change"를 선택; 그 값이 쓰이면 쓴 문의 다음 문에서 일시 중지하며, 일시 중지 이유 "Paused on data breakpoint"의 설명에 새 값과 쓰기가 일어난 줄이 표시됨
     - "중단점" 보기에서 데이터 중단점을 마우스 오른쪽 단추로 클릭해 "Edit Condition"으로 조건 (쓰인 값은 `$newValue`), "Edit Hit Count"로 적중 횟수 (쓰기 횟수 기준)를 설정; 스크립트마다 최대 32개, 디버그 세션이 끝나면 남지 않음
-    - getter / setter 속성, 배열의 `length` 같은 내장 속성, 상수, Java 객체 등은 감시할 수 없고 오른쪽 클릭 메뉴에 해당 항목이 없음; 지역 변수가 속한 함수가 반환되거나 (그 함수가 중첩 함수를 정의한 경우는 제외) 속성이 삭제되거나 배열이 짧아지면 데이터 중단점은 무효가 되며, VSCode는 이를 회색으로 표시하지 않고 마우스를 올리면 이유가 보임 (자세한 내용은 프로젝트 문서 [Debug Scripts](https://docs.autojs6.com/#/debugScripts?id=数据断点))
+    - getter / setter 속성, 배열의 `length` 같은 내장 속성, 상수, Java 객체 등은 감시할 수 없고 오른쪽 클릭 메뉴에 해당 항목이 없음; 지역 변수가 속한 함수가 반환되거나 (그 함수가 중첩 함수를 정의한 경우는 제외) 속성이 삭제되거나 배열이 짧아지면 데이터 중단점은 무효가 되며, VSCode는 이를 회색으로 표시하지 않고 마우스를 올리면 이유가 보임 (자세한 내용은 프로젝트 문서 [Debug Scripts](https://supermonster003.github.io/AutoJs6-Documentation/#/debugScripts?id=数据断点))
 
 7. 컴패니언 팩 (AutoJs6 6.8.1+)
 
@@ -367,9 +367,9 @@
 
 ******
 
-* [AutoJs6](http://autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6](https://github.com/SuperMonster003/AutoJs6) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `Android용 JavaScript 자동화 도구 (파생 프로젝트)`
-* [AutoJs6-TypeScript-Declarations](http://dts-project.autojs6.com) { author: [SuperMonster003](https://github.com/SuperMonster003) }
+* [AutoJs6-TypeScript-Declarations](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations) { author: [SuperMonster003](https://github.com/SuperMonster003) }
     - `AutoJs6 타입 선언 파일 (코드 자동 완성)`
 * [Auto.js-VSCode-Extension](https://github.com/hyb1996/Auto.js-VSCode-Extension) { author: [hyb1996](https://github.com/hyb1996) }
     - `Auto.js VSCode 개발 확장 기능`

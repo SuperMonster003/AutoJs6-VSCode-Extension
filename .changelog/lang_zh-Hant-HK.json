@@ -126,11 +126,11 @@
         },
         {
           "category": "feature",
-          "text": "二維碼連接: \"服務端模式 | 二維碼\" 顯示本機連接二維碼, AutoJs6 6.8.0+ 客户端模式掃碼後自動連接 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_"
+          "text": "二維碼連接: \"服務端模式 | 二維碼\" 顯示本機連接二維碼, AutoJs6 6.8.0+ 客户端模式掃碼後自動連接 _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_"
         },
         {
           "category": "feature",
-          "text": "通信協議 v2: 應用層心跳 (ping/pong) 檢測半死連接, 插件主動連接 (局域網/ADB) 意外斷開後自動重連 _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_"
+          "text": "通信協議 v2: 應用層心跳 (ping/pong) 檢測半死連接, 插件主動連接 (局域網/ADB) 意外斷開後自動重連 _[`issue #3`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/3)_ _[`issue #13`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/13)_"
         },
         {
           "category": "feature",
@@ -170,23 +170,23 @@
         },
         {
           "category": "feature",
-          "text": "連接地址支持域名與自定義端口 (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_"
+          "text": "連接地址支持域名與自定義端口 (`host:port`, `[ipv6]:port`) _[`issue #20`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/20)_"
         },
         {
           "category": "feature",
-          "text": "\"重新完整同步項目 (Resync Project)\" 命令, 強制全量覆蓋設備上的項目 _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_"
+          "text": "\"重新完整同步項目 (Resync Project)\" 命令, 強制全量覆蓋設備上的項目 _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_"
         },
         {
           "category": "fix",
-          "text": "端口 6347/10347 被佔用 (如同時打開多個 VSCode 窗口) 時插件激活失敗, 導致所有命令 \"not found\" 的問題 _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_"
+          "text": "端口 6347/10347 被佔用 (如同時打開多個 VSCode 窗口) 時插件激活失敗, 導致所有命令 \"not found\" 的問題 _[`issue #14`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/14)_ _[`issue #15`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/15)_"
         },
         {
           "category": "fix",
-          "text": "Linux / macOS 下 `adb devices` 結果按 Windows 換行符解析導致無法識別設備的問題; 增加 adb 路徑自動探測 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 常見安裝目錄) 與 `autojs6.adb.path` 配置 _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_"
+          "text": "Linux / macOS 下 `adb devices` 結果按 Windows 換行符解析導致無法識別設備的問題; 增加 adb 路徑自動探測 (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, 常見安裝目錄) 與 `autojs6.adb.path` 配置 _[`issue #35`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/35)_"
         },
         {
           "category": "fix",
-          "text": "項目增量同步 `override` 標誌取反以及 Windows 下 `deletedFiles` 含反斜槓導致設備端文件無法刪除的問題 (需配合 AutoJs6 6.8.0+) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_"
+          "text": "項目增量同步 `override` 標誌取反以及 Windows 下 `deletedFiles` 含反斜槓導致設備端文件無法刪除的問題 (需配合 AutoJs6 6.8.0+) _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_"
         },
         {
           "category": "fix",
@@ -198,7 +198,7 @@
         },
         {
           "category": "fix",
-          "text": "設備斷開後輸出面板未處理的問題: 默認保留日誌並標記斷開, 可通過 `autojs6.log.disposeChannelOnDisconnect` 自動移除 _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_"
+          "text": "設備斷開後輸出面板未處理的問題: 默認保留日誌並標記斷開, 可通過 `autojs6.log.disposeChannelOnDisconnect` 自動移除 _[`issue #30`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/30)_"
         },
         {
           "category": "fix",
@@ -210,7 +210,7 @@
         },
         {
           "category": "improvement",
-          "text": "保存/運行文件時攜帶相對工作區路徑, AutoJs6 6.8.0+ 按目錄結構保存到工作目錄 _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_"
+          "text": "保存/運行文件時攜帶相對工作區路徑, AutoJs6 6.8.0+ 按目錄結構保存到工作目錄 _[`issue #37`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/37)_"
         },
         {
           "category": "improvement",
@@ -218,7 +218,7 @@
         },
         {
           "category": "improvement",
-          "text": "網絡接口列表過濾 Hyper-V / VirtualBox / Docker / WSL 等虛擬網卡並優先展示默認網關接口 _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_"
+          "text": "網絡接口列表過濾 Hyper-V / VirtualBox / Docker / WSL 等虛擬網卡並優先展示默認網關接口 _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_"
         },
         {
           "category": "improvement",
@@ -238,7 +238,7 @@
         },
         {
           "category": "improvement",
-          "text": "README 補充端口説明與協議文檔 `protocol.md` _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_"
+          "text": "README 補充端口説明與協議文檔 `protocol.md` _[`issue #10`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/10)_"
         }
       ]
     },
@@ -268,11 +268,11 @@
       "entries": [
         {
           "category": "fix",
-          "text": "服務端模式因版本判斷失誤導致無法連接的問題 _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_"
+          "text": "服務端模式因版本判斷失誤導致無法連接的問題 _[`issue #27`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/27)_"
         },
         {
           "category": "improvement",
-          "text": "新建項目支持使用 `dts-link` 腳本任務自動創建 [AutoJs6 聲明文件](http://dts-project.autojs6.com/) 軟鏈接 _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_"
+          "text": "新建項目支持使用 `dts-link` 腳本任務自動創建 [AutoJs6 聲明文件](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations/) 軟鏈接 _[`issue #8`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/8)_"
         }
       ]
     },
@@ -281,7 +281,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "VSCode 編輯器菜單欄運行項目及保存項目按鈕功能失效的問題 (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](http://vscext-project.autojs6.com/issues/26)_ _[`issue #24`](http://vscext-project.autojs6.com/issues/24)_ _[`issue #23`](http://vscext-project.autojs6.com/issues/23)_"
+          "text": "VSCode 編輯器菜單欄運行項目及保存項目按鈕功能失效的問題 (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/26)_ _[`issue #24`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/24)_ _[`issue #23`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/23)_"
         }
       ]
     },
@@ -362,7 +362,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "服務端發送消息長度超過四位十進制數時長度數據被截斷的問題 _[`issue #7`](http://vscext-project.autojs6.com/issues/7)_ _[`issue #9`](http://vscext-project.autojs6.com/issues/9)_"
+          "text": "服務端發送消息長度超過四位十進制數時長度數據被截斷的問題 _[`issue #7`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/7)_ _[`issue #9`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/9)_"
         }
       ]
     },
@@ -371,7 +371,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "支持通過 HTTP 協議攜帶參數執行插件命令 _[`issue #6`](http://vscext-project.autojs6.com/issues/6)_"
+          "text": "支持通過 HTTP 協議攜帶參數執行插件命令 _[`issue #6`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/6)_"
         },
         {
           "category": "feature",
@@ -379,7 +379,7 @@
         },
         {
           "category": "fix",
-          "text": "無法保存文件到設備以及無法運行或保存項目的問題 _[`issue #5`](http://vscext-project.autojs6.com/issues/5)_"
+          "text": "無法保存文件到設備以及無法運行或保存項目的問題 _[`issue #5`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/5)_"
         },
         {
           "category": "improvement",
@@ -404,7 +404,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "當 AutoJs6 單次生成日誌長度較大時無法正常拼接的問題 _[`issue #4`](http://vscext-project.autojs6.com/issues/4)_"
+          "text": "當 AutoJs6 單次生成日誌長度較大時無法正常拼接的問題 _[`issue #4`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/4)_"
         },
         {
           "category": "fix",

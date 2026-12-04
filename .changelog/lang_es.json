@@ -126,11 +126,11 @@
         },
         {
           "category": "feature",
-          "text": "Conexión por QR: \"Modo servidor | Código QR\" muestra el código de conexión del ordenador, y el modo cliente de AutoJs6 6.8.0+ se conecta automáticamente tras escanearlo _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_"
+          "text": "Conexión por QR: \"Modo servidor | Código QR\" muestra el código de conexión del ordenador, y el modo cliente de AutoJs6 6.8.0+ se conecta automáticamente tras escanearlo _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_"
         },
         {
           "category": "feature",
-          "text": "Protocolo de comunicación v2: las comprobaciones de actividad de la capa de aplicación (ping/pong) detectan conexiones semiabiertas; las conexiones iniciadas por la extensión (red local/ADB) se reconectan automáticamente tras desconexiones inesperadas _[`issue #3`](http://vscext-project.autojs6.com/issues/3)_ _[`issue #13`](http://vscext-project.autojs6.com/issues/13)_"
+          "text": "Protocolo de comunicación v2: las comprobaciones de actividad de la capa de aplicación (ping/pong) detectan conexiones semiabiertas; las conexiones iniciadas por la extensión (red local/ADB) se reconectan automáticamente tras desconexiones inesperadas _[`issue #3`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/3)_ _[`issue #13`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/13)_"
         },
         {
           "category": "feature",
@@ -170,23 +170,23 @@
         },
         {
           "category": "feature",
-          "text": "Las direcciones de conexión admiten nombres de dominio y puertos personalizados (`host:port`, `[ipv6]:port`) _[`issue #20`](http://vscext-project.autojs6.com/issues/20)_"
+          "text": "Las direcciones de conexión admiten nombres de dominio y puertos personalizados (`host:port`, `[ipv6]:port`) _[`issue #20`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/20)_"
         },
         {
           "category": "feature",
-          "text": "El comando \"Volver a sincronizar el proyecto completo (Resync Project)\" fuerza la sobrescritura completa del proyecto del dispositivo _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_"
+          "text": "El comando \"Volver a sincronizar el proyecto completo (Resync Project)\" fuerza la sobrescritura completa del proyecto del dispositivo _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_"
         },
         {
           "category": "fix",
-          "text": "Corregido el fallo de activación cuando el puerto 6347/10347 está ocupado (por ejemplo, al abrir varias ventanas de VSCode), que provocaba que todos los comandos mostraran \"not found\" _[`issue #14`](http://vscext-project.autojs6.com/issues/14)_ _[`issue #15`](http://vscext-project.autojs6.com/issues/15)_"
+          "text": "Corregido el fallo de activación cuando el puerto 6347/10347 está ocupado (por ejemplo, al abrir varias ventanas de VSCode), que provocaba que todos los comandos mostraran \"not found\" _[`issue #14`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/14)_ _[`issue #15`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/15)_"
         },
         {
           "category": "fix",
-          "text": "Corregida la detección de dispositivos en Linux / macOS cuando se analizaba el resultado de `adb devices` con saltos de línea de Windows; añadidas la detección automática de la ruta de adb (`ANDROID_HOME`, `ANDROID_SDK_ROOT` y directorios habituales de instalación) y la configuración `autojs6.adb.path` _[`issue #35`](http://vscext-project.autojs6.com/issues/35)_"
+          "text": "Corregida la detección de dispositivos en Linux / macOS cuando se analizaba el resultado de `adb devices` con saltos de línea de Windows; añadidas la detección automática de la ruta de adb (`ANDROID_HOME`, `ANDROID_SDK_ROOT` y directorios habituales de instalación) y la configuración `autojs6.adb.path` _[`issue #35`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/35)_"
         },
         {
           "category": "fix",
-          "text": "Corregidos el indicador `override` invertido en la sincronización incremental del proyecto y la imposibilidad de eliminar archivos del dispositivo cuando `deletedFiles` contiene barras invertidas en Windows (requiere AutoJs6 6.8.0+) _[`issue #29`](http://vscext-project.autojs6.com/issues/29)_"
+          "text": "Corregidos el indicador `override` invertido en la sincronización incremental del proyecto y la imposibilidad de eliminar archivos del dispositivo cuando `deletedFiles` contiene barras invertidas en Windows (requiere AutoJs6 6.8.0+) _[`issue #29`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/29)_"
         },
         {
           "category": "fix",
@@ -198,7 +198,7 @@
         },
         {
           "category": "fix",
-          "text": "Corregida la falta de gestión del panel de salida tras desconectar un dispositivo: por defecto conserva los registros y marca la desconexión, o se elimina automáticamente mediante `autojs6.log.disposeChannelOnDisconnect` _[`issue #30`](http://vscext-project.autojs6.com/issues/30)_"
+          "text": "Corregida la falta de gestión del panel de salida tras desconectar un dispositivo: por defecto conserva los registros y marca la desconexión, o se elimina automáticamente mediante `autojs6.log.disposeChannelOnDisconnect` _[`issue #30`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/30)_"
         },
         {
           "category": "fix",
@@ -210,7 +210,7 @@
         },
         {
           "category": "improvement",
-          "text": "Al guardar o ejecutar archivos se incluye la ruta relativa al área de trabajo; AutoJs6 6.8.0+ conserva la estructura de directorios en el directorio de trabajo _[`issue #37`](http://vscext-project.autojs6.com/issues/37)_"
+          "text": "Al guardar o ejecutar archivos se incluye la ruta relativa al área de trabajo; AutoJs6 6.8.0+ conserva la estructura de directorios en el directorio de trabajo _[`issue #37`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/37)_"
         },
         {
           "category": "improvement",
@@ -218,7 +218,7 @@
         },
         {
           "category": "improvement",
-          "text": "La lista de interfaces de red filtra adaptadores virtuales como Hyper-V / VirtualBox / Docker / WSL y prioriza la interfaz de la puerta de enlace predeterminada _[`issue #12`](http://vscext-project.autojs6.com/issues/12)_"
+          "text": "La lista de interfaces de red filtra adaptadores virtuales como Hyper-V / VirtualBox / Docker / WSL y prioriza la interfaz de la puerta de enlace predeterminada _[`issue #12`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/12)_"
         },
         {
           "category": "improvement",
@@ -238,7 +238,7 @@
         },
         {
           "category": "improvement",
-          "text": "Añadidas explicaciones de puertos y el documento de protocolo `protocol.md` a README _[`issue #10`](http://vscext-project.autojs6.com/issues/10)_"
+          "text": "Añadidas explicaciones de puertos y el documento de protocolo `protocol.md` a README _[`issue #10`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/10)_"
         }
       ]
     },
@@ -268,11 +268,11 @@
       "entries": [
         {
           "category": "fix",
-          "text": "Corregidos los fallos de conexión en modo servidor causados por comprobaciones incorrectas de versión _[`issue #27`](http://vscext-project.autojs6.com/issues/27)_"
+          "text": "Corregidos los fallos de conexión en modo servidor causados por comprobaciones incorrectas de versión _[`issue #27`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/27)_"
         },
         {
           "category": "improvement",
-          "text": "Los proyectos nuevos pueden usar la tarea de script `dts-link` para crear automáticamente un enlace simbólico a los [archivos de declaración de AutoJs6](http://dts-project.autojs6.com/) _[`issue #8`](http://vscext-project.autojs6.com/issues/8)_"
+          "text": "Los proyectos nuevos pueden usar la tarea de script `dts-link` para crear automáticamente un enlace simbólico a los [archivos de declaración de AutoJs6](https://github.com/SuperMonster003/AutoJs6-TypeScript-Declarations/) _[`issue #8`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/8)_"
         }
       ]
     },
@@ -281,7 +281,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "Corregido el funcionamiento de los botones Ejecutar proyecto y Guardar proyecto de la barra de menú del editor de VSCode (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](http://vscext-project.autojs6.com/issues/26)_ _[`issue #24`](http://vscext-project.autojs6.com/issues/24)_ _[`issue #23`](http://vscext-project.autojs6.com/issues/23)_"
+          "text": "Corregido el funcionamiento de los botones Ejecutar proyecto y Guardar proyecto de la barra de menú del editor de VSCode (Ref to [terwer](https://github.com/terwer)) _[`pr #25`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/pull/25)_ _[`issue #26`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/26)_ _[`issue #24`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/24)_ _[`issue #23`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/23)_"
         }
       ]
     },
@@ -362,7 +362,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "Corregido el truncamiento de los datos de longitud cuando la longitud de un mensaje enviado por el servidor supera cuatro dígitos decimales _[`issue #7`](http://vscext-project.autojs6.com/issues/7)_ _[`issue #9`](http://vscext-project.autojs6.com/issues/9)_"
+          "text": "Corregido el truncamiento de los datos de longitud cuando la longitud de un mensaje enviado por el servidor supera cuatro dígitos decimales _[`issue #7`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/7)_ _[`issue #9`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/9)_"
         }
       ]
     },
@@ -371,7 +371,7 @@
       "entries": [
         {
           "category": "feature",
-          "text": "Compatibilidad con la ejecución de comandos de la extensión con argumentos mediante el protocolo HTTP _[`issue #6`](http://vscext-project.autojs6.com/issues/6)_"
+          "text": "Compatibilidad con la ejecución de comandos de la extensión con argumentos mediante el protocolo HTTP _[`issue #6`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/6)_"
         },
         {
           "category": "feature",
@@ -379,7 +379,7 @@
         },
         {
           "category": "fix",
-          "text": "Corregida la imposibilidad de guardar archivos en el dispositivo y de ejecutar o guardar proyectos _[`issue #5`](http://vscext-project.autojs6.com/issues/5)_"
+          "text": "Corregida la imposibilidad de guardar archivos en el dispositivo y de ejecutar o guardar proyectos _[`issue #5`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/5)_"
         },
         {
           "category": "improvement",
@@ -404,7 +404,7 @@
       "entries": [
         {
           "category": "fix",
-          "text": "Corregida la concatenación incorrecta de mensajes de registro cuando AutoJs6 genera una gran cantidad de texto de una sola vez _[`issue #4`](http://vscext-project.autojs6.com/issues/4)_"
+          "text": "Corregida la concatenación incorrecta de mensajes de registro cuando AutoJs6 genera una gran cantidad de texto de una sola vez _[`issue #4`](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/issues/4)_"
         },
         {
           "category": "fix",
