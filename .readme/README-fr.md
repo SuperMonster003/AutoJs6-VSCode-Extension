@@ -380,15 +380,22 @@ Exemple:
 
 ## Journal des modifications
 
+### v1.4.1
+
+###### 2026/12/05
+
+* `Correction` Correction de l'appareil considéré à tort comme ne répondant plus et déconnecté lors de l'exécution ou de l'enregistrement d'un projet volumineux sur une connexion lente (transfert de plus d'environ 25 secondes), ou lorsque le processus d'extensions de VSCode est occupé pendant plus de 10 secondes
+* `Amélioration` Débogage: pour un 3-Probe Debugger fraîchement installé et jamais ouvert, le message d'erreur indique de l'activer d'abord dans le centre de plugins d'AutoJs6; lorsque l'appareil est joignable mais qu'aucun canal n'atteint 3-Probe Debugger, le message se termine par la même étape
+* `Amélioration` Remplacement des liens vers autojs6.com par leurs adresses GitHub (ce domaine expire en mars 2027)
+
 ### v1.4.0
 
-###### 2026/11/30
+###### 2026/11/27
 
 * `Fonctionnalité` Débogage: points d'arrêt de données (pause quand une valeur change): clic droit sur une propriété, un élément de tableau ou une variable dans la vue Variables, puis "Break on Value Change"; le script se met en pause à l'instruction qui suit l'écriture, avec conditions et nombres de passages (nécessite AutoJs6 6.8.1+ et 3-Probe Debugger 1.1.0+, pas pour les scripts Node.js)
-* `Correction` Correction de l'appareil considéré à tort comme ne répondant plus et déconnecté lors de l'exécution ou de l'enregistrement d'un projet volumineux sur une connexion lente (transfert de plus d'environ 25 secondes), ou lorsque le processus d'extensions de VSCode est occupé pendant plus de 10 secondes
 * `Amélioration` Packs compagnons: "Annuler" dans la notification de progression d'un déploiement ou d'une création arrête désormais la tâche (auparavant, seulement l'attente): elle s'arrête après l'étape en cours, donc une installation de plugin en cours se termine, une tâche déjà lancée par AutoJs6 est attendue, un téléchargement en cours s'arrête et les étapes non commencées ne sont pas faites; un déploiement annulé liste par appareil dans le panneau de sortie ce qui n'a pas été fait, et déployer de nouveau le pack le complète; une création annulée n'écrit pas de pack compagnon
 * `Amélioration` Débogage: l'indication affichée pendant l'attente de l'appairage et la FAQ du README suivent le comportement de 3-Probe Debugger 1.0.0: le téléphone demande par une notification, allume l'écran et affiche la demande en plein écran quand l'écran est éteint (Refuser fonctionne sur l'écran de verrouillage, autoriser demande d'abord de déverrouiller), et l'on peut aussi répondre depuis la page d'accueil du plugin
-* `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet; pour un 3-Probe Debugger fraîchement installé et jamais ouvert, le message indique de l'activer d'abord dans le centre de plugins d'AutoJs6
+* `Amélioration` Débogage: "En savoir plus" dans les messages d'erreur de débogage ouvre le guide "Déboguer des scripts" de la documentation du projet
 * `Amélioration` Le document du protocole (protocol.md) décrit les champs d'identité du client dans le hello (`client`, `clientVersion`, `ide`) et la vérification de la version minimale par type de client dans AutoJs6 6.8.1+, pour les autres clients comme le plugin AutoJs6 pour JetBrains; le hello de l'extension contient désormais `client` et `clientVersion`
 * `Amélioration` Le document du protocole (protocol.md) décrit la capacité de cycle de vie des scripts `script.lifecycle` (AutoJs6 6.8.1+): les événements `script` qu'AutoJs6 envoie quand les scripts lancés par les commandes d'un client démarrent et se terminent, et la requête `script.list`, pour les autres clients comme le plugin AutoJs6 pour JetBrains; l'extension ne l'utilise pas et son comportement ne change pas
 * `Dépendance` Mise à niveau de autojs6-companion version 1.1.0 -> 1.2.0
@@ -400,19 +407,6 @@ Exemple:
 * `Note` Les commandes de pack compagnon partagent leur code avec l'outil en ligne de commande `autojs6-companion` et écrivent leurs résumés dans le panneau de sortie "AutoJs6 Companion Pack"; lire l'index officiel des plugins demande VS Code 1.82 ou ultérieur, les versions antérieures ne font que vérifier et déployer hors ligne
 * `Fonctionnalité` Commande de pack compagnon "Pack compagnon: déployer sur les appareils (Companion Pack: Deploy to Devices)": déploie un pack compagnon (`.aj6pack`) par ADB sur un ou plusieurs appareils, avec la progression et une simulation; le cas courant déploie directement, et les parties à déployer, les versions des plugins, les catégories de paramètres, les paramètres des plugins, les fichiers existants et le paquet AutoJs6 sont sous "Options"; le mot de passe des paramètres chiffrés est saisi masqué et effacé après usage (nécessite AutoJs6 6.8.1+)
 * `Fonctionnalité` "Pack compagnon: vérifier (Companion Pack: Inspect)" contrôle la structure, les sommes de contrôle et les signatures d'un pack compagnon; "Pack compagnon: créer (Companion Pack: Make)" en crée un à partir des plugins de l'index officiel, avec paramètres, autorisations, fichiers et paquet AutoJs6; le menu contextuel des fichiers `.aj6pack` de l'Explorateur les vérifie et les déploie directement
-
-### v1.2.0
-
-###### 2026/11/16
-
-* `Fonctionnalité` Débogueur "AutoJs6" pour les scripts JavaScript, TypeScript et Node.js de l'appareil, avec points d'arrêt, pas à pas, pile d'appels, variables, espions, points d'arrêt conditionnels et points de journalisation (nécessite AutoJs6 6.8.1+ et le plugin 3-Probe Debugger 1.0.0+)
-* `Fonctionnalité` Commande et bouton de barre de titre de l'éditeur "Déboguer le script (Debug Script)"; sans launch.json, `F5` débogue le fichier courant. Les fichiers uniques (modifications non enregistrées comprises), les projets et les fichiers de l'appareil (`autojs6fs://`) peuvent être débogués
-* `Fonctionnalité` Canal de débogage choisi automatiquement entre la redirection ADB, la connexion directe en réseau local et le tunnel de la connexion AutoJs6, ou fixé par `transport` dans la configuration de débogage
-* `Fonctionnalité` Clés d'appairage pour le débogage en réseau local: après "Autoriser et mémoriser" sur le téléphone, VSCode conserve la clé dans son stockage secret et le téléphone ne demande plus, même si l'adresse de l'ordinateur change. Ajout de la commande "Oublier la clé d'appairage d'un téléphone (Forget a Phone's Debug Pairing Key)"
-* `Fonctionnalité` Les scripts Node.js reçoivent automatiquement le débogueur JavaScript intégré de VSCode; les points d'arrêt des sources TypeScript correspondent aux sources grâce aux source maps (nécessite le plugin d'exécution Node.js 2.2.0+)
-* `Fonctionnalité` Les scripts enfants peuvent rejoindre la même session de débogage ou avoir leurs propres sessions (`childSessions`), et l'on peut s'attacher aux scripts qui appellent `debugging.waitForAttach()`
-* `Fonctionnalité` Commande "Choisir l'appareil de débogage (Select Device for Debugging)", ainsi que des messages et actions lorsque le plugin est absent, désactivé ou incompatible
-* `Amélioration` Le document du protocole (protocol.md) décrit les requêtes de débogage à distance (`debug.info`, `debug.start`) et les trames du tunnel
 
 [Journal complet](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-fr.md)
 

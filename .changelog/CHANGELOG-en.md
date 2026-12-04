@@ -13,15 +13,22 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.4.1
+
+###### 2026/12/05
+
+* `Fix` Fix the device being taken for unresponsive and disconnected while a large project is run or saved over a slow connection (a transfer of more than about 25 seconds), or when the extension process of VSCode is busy for more than 10 seconds
+* `Improvement` Debugging: when a newly installed 3-Probe Debugger has not been opened yet, the error message says to turn it on in the plugin center of AutoJs6 first; when the device is reachable but none of the channels reaches 3-Probe Debugger, the message ends with the same step
+* `Improvement` Updated the links to autojs6.com to their GitHub addresses (the domain expires in March 2027)
+
 # v1.4.0
 
-###### 2026/11/30
+###### 2026/11/27
 
 * `Feature` Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose "Break on Value Change"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)
-* `Fix` Fix the device being taken for unresponsive and disconnected while a large project is run or saved over a slow connection (a transfer of more than about 25 seconds), or when the extension process of VSCode is busy for more than 10 seconds
 * `Improvement` Companion packs: "Cancel" on the progress notification of a deployment or a build now stops the task (it used to stop waiting only): it stops after the current step, so a plugin install under way finishes, a task AutoJs6 has started is waited for, a download under way stops, and the steps not begun are left out; a cancelled deployment lists what was left out per device in the output panel, and deploying the pack again completes it; a cancelled build writes no companion pack
 * `Improvement` Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page
-* `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs; when a newly installed 3-Probe Debugger has not been opened yet, the message says to turn it on in the plugin center of AutoJs6 first
+* `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs
 * `Improvement` The protocol document (protocol.md) describes the client identity fields of the hello (`client`, `clientVersion`, `ide`) and how AutoJs6 6.8.1+ checks the minimum version by client type, for other clients such as the AutoJs6 JetBrains plugin; the extension's hello now carries `client` and `clientVersion`
 * `Improvement` The protocol document (protocol.md) describes the script lifecycle capability `script.lifecycle` (AutoJs6 6.8.1+): the `script` events AutoJs6 sends when the scripts started by a client's commands begin and end, and the `script.list` request, for other clients such as the AutoJs6 JetBrains plugin; the extension does not use it and behaves as before
 * `Dependency` Upgraded autojs6-companion version 1.1.0 -> 1.2.0

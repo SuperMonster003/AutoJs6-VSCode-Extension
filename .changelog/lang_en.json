@@ -18,16 +18,29 @@
     "adjustment": "Adjustment"
   },
   "$data": {
+    "v1.4.1": {
+      "released_date": "2026/12/05",
+      "entries": [
+        {
+          "category": "fix",
+          "text": "Fix the device being taken for unresponsive and disconnected while a large project is run or saved over a slow connection (a transfer of more than about 25 seconds), or when the extension process of VSCode is busy for more than 10 seconds"
+        },
+        {
+          "category": "improvement",
+          "text": "Debugging: when a newly installed 3-Probe Debugger has not been opened yet, the error message says to turn it on in the plugin center of AutoJs6 first; when the device is reachable but none of the channels reaches 3-Probe Debugger, the message ends with the same step"
+        },
+        {
+          "category": "improvement",
+          "text": "Updated the links to autojs6.com to their GitHub addresses (the domain expires in March 2027)"
+        }
+      ]
+    },
     "v1.4.0": {
-      "released_date": "2026/11/30",
+      "released_date": "2026/11/27",
       "entries": [
         {
           "category": "feature",
           "text": "Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose \"Break on Value Change\"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)"
-        },
-        {
-          "category": "fix",
-          "text": "Fix the device being taken for unresponsive and disconnected while a large project is run or saved over a slow connection (a transfer of more than about 25 seconds), or when the extension process of VSCode is busy for more than 10 seconds"
         },
         {
           "category": "improvement",
@@ -39,7 +52,7 @@
         },
         {
           "category": "improvement",
-          "text": "Debugging: \"Learn more\" in debugging error messages opens the \"Debug Scripts\" guide of the project docs; when a newly installed 3-Probe Debugger has not been opened yet, the message says to turn it on in the plugin center of AutoJs6 first"
+          "text": "Debugging: \"Learn more\" in debugging error messages opens the \"Debug Scripts\" guide of the project docs"
         },
         {
           "category": "improvement",

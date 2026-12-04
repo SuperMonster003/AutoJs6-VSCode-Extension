@@ -18,16 +18,29 @@
     "adjustment": "調整"
   },
   "$data": {
+    "v1.4.1": {
+      "released_date": "2026/12/05",
+      "entries": [
+        {
+          "category": "fix",
+          "text": "連接較慢時運行或保存較大的項目 (傳輸超過約 25 秒), 或 VSCode 的擴展進程繁忙超過 10 秒時, 設備可能被誤判為沒有回應而斷開連接的問題"
+        },
+        {
+          "category": "improvement",
+          "text": "調試: 剛安裝的 3-Probe Debugger 還沒打開過時, 出錯提示說明先在 AutoJs6 的插件中心打開它的開關; 設備可以連接但所有通道都連不上 3-Probe Debugger 時, 提示末尾也給出這一步"
+        },
+        {
+          "category": "improvement",
+          "text": "指向 autojs6.com 的連結改為 GitHub 上的地址 (該域名將於 2027 年 3 月到期)"
+        }
+      ]
+    },
     "v1.4.0": {
-      "released_date": "2026/11/30",
+      "released_date": "2026/11/27",
       "entries": [
         {
           "category": "feature",
           "text": "調試: 數據斷點 (值改變時暫停), 在 \"變量\" 視圖中右鍵屬性, 數組元素或變量選擇 \"Break on Value Change\", 值被寫入後腳本停在寫入之後的一句, 可設條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 腳本)"
-        },
-        {
-          "category": "fix",
-          "text": "連接較慢時運行或保存較大的項目 (傳輸超過約 25 秒), 或 VSCode 的擴展進程繁忙超過 10 秒時, 設備可能被誤判為沒有回應而斷開連接的問題"
         },
         {
           "category": "improvement",
@@ -39,7 +52,7 @@
         },
         {
           "category": "improvement",
-          "text": "調試: 出錯提示中的 \"了解更多\" 開啓項目文檔的 \"調試腳本\" 指南; 剛安裝的 3-Probe Debugger 還沒打開過時, 提示裏說明先在 AutoJs6 的插件中心打開它的開關"
+          "text": "調試: 出錯提示中的 \"了解更多\" 開啓項目文檔的 \"調試腳本\" 指南"
         },
         {
           "category": "improvement",

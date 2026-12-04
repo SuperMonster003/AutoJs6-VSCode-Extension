@@ -18,16 +18,29 @@
     "adjustment": "調整"
   },
   "$data": {
+    "v1.4.1": {
+      "released_date": "2026/12/05",
+      "entries": [
+        {
+          "category": "fix",
+          "text": "連線較慢時執行或儲存較大的專案 (傳輸超過約 25 秒), 或 VSCode 的擴充功能處理程序忙碌超過 10 秒時, 裝置可能被誤判為沒有回應而中斷連線的問題"
+        },
+        {
+          "category": "improvement",
+          "text": "偵錯: 剛安裝的 3-Probe Debugger 還沒開啟過時, 錯誤提示會說明先在 AutoJs6 的外掛程式中心開啟它的開關; 裝置可以連線但所有通道都連不上 3-Probe Debugger 時, 提示末尾也會給出這一步"
+        },
+        {
+          "category": "improvement",
+          "text": "指向 autojs6.com 的連結改為 GitHub 上的網址 (該網域將於 2027 年 3 月到期)"
+        }
+      ]
+    },
     "v1.4.0": {
-      "released_date": "2026/11/30",
+      "released_date": "2026/11/27",
       "entries": [
         {
           "category": "feature",
           "text": "偵錯: 資料中斷點 (值改變時暫停), 在 \"變數\" 檢視中右鍵屬性, 陣列元素或變數選擇 \"Break on Value Change\", 值被寫入後指令碼停在寫入之後的下一個陳述式, 可設定條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 指令碼)"
-        },
-        {
-          "category": "fix",
-          "text": "連線較慢時執行或儲存較大的專案 (傳輸超過約 25 秒), 或 VSCode 的擴充功能處理程序忙碌超過 10 秒時, 裝置可能被誤判為沒有回應而中斷連線的問題"
         },
         {
           "category": "improvement",
@@ -39,7 +52,7 @@
         },
         {
           "category": "improvement",
-          "text": "偵錯: 錯誤提示中的 \"了解更多\" 開啟專案文件的 \"偵錯指令碼\" 指南; 剛安裝的 3-Probe Debugger 還沒開啟過時, 提示中會說明先在 AutoJs6 的外掛程式中心開啟它的開關"
+          "text": "偵錯: 錯誤提示中的 \"了解更多\" 開啟專案文件的 \"偵錯指令碼\" 指南"
         },
         {
           "category": "improvement",

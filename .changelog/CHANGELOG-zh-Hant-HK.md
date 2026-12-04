@@ -13,15 +13,22 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-ar.md)
 
+# v1.4.1
+
+###### 2026/12/05
+
+* `修復` 連接較慢時運行或保存較大的項目 (傳輸超過約 25 秒), 或 VSCode 的擴展進程繁忙超過 10 秒時, 設備可能被誤判為沒有回應而斷開連接的問題
+* `優化` 調試: 剛安裝的 3-Probe Debugger 還沒打開過時, 出錯提示說明先在 AutoJs6 的插件中心打開它的開關; 設備可以連接但所有通道都連不上 3-Probe Debugger 時, 提示末尾也給出這一步
+* `優化` 指向 autojs6.com 的連結改為 GitHub 上的地址 (該域名將於 2027 年 3 月到期)
+
 # v1.4.0
 
-###### 2026/11/30
+###### 2026/11/27
 
 * `新增` 調試: 數據斷點 (值改變時暫停), 在 "變量" 視圖中右鍵屬性, 數組元素或變量選擇 "Break on Value Change", 值被寫入後腳本停在寫入之後的一句, 可設條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 腳本)
-* `修復` 連接較慢時運行或保存較大的項目 (傳輸超過約 25 秒), 或 VSCode 的擴展進程繁忙超過 10 秒時, 設備可能被誤判為沒有回應而斷開連接的問題
 * `優化` 伴生包: 部署與製作進度通知上的 "取消" 現在會停止任務 (此前只停止等待): 等當前步驟完成後停止, 進行中的插件安裝會做完, AutoJs6 已開始的任務會等它結束, 進行中的下載會停止, 還沒開始的步驟不再做; 部署被取消時輸出面板按設備列出沒做的項, 再次部署即可補齊; 製作被取消時不寫出伴生包
 * `優化` 調試: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 熄屏時亮屏並全屏顯示 (鎖屏時可以直接拒絕, 允許前要先解鎖), 也可以在插件首頁回答
-* `優化` 調試: 出錯提示中的 "了解更多" 開啓項目文檔的 "調試腳本" 指南; 剛安裝的 3-Probe Debugger 還沒打開過時, 提示裏說明先在 AutoJs6 的插件中心打開它的開關
+* `優化` 調試: 出錯提示中的 "了解更多" 開啓項目文檔的 "調試腳本" 指南
 * `優化` 通信協議文檔 (protocol.md) 增補 hello 的客戶端身份字段 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 按客戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 插件等其他客戶端參照; 本擴展的 hello 隨之攜帶 `client` 與 `clientVersion`
 * `優化` 通信協議文檔 (protocol.md) 增補腳本生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由客戶端的命令啓動的腳本開始與結束時 AutoJs6 發送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 插件等其他客戶端參照; 本擴展不使用該能力, 行為不變
 * `依賴` 升級 autojs6-companion 版本 1.1.0 -> 1.2.0

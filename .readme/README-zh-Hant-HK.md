@@ -380,15 +380,22 @@
 
 ## 更新日誌
 
+### v1.4.1
+
+###### 2026/12/05
+
+* `修復` 連接較慢時運行或保存較大的項目 (傳輸超過約 25 秒), 或 VSCode 的擴展進程繁忙超過 10 秒時, 設備可能被誤判為沒有回應而斷開連接的問題
+* `優化` 調試: 剛安裝的 3-Probe Debugger 還沒打開過時, 出錯提示說明先在 AutoJs6 的插件中心打開它的開關; 設備可以連接但所有通道都連不上 3-Probe Debugger 時, 提示末尾也給出這一步
+* `優化` 指向 autojs6.com 的連結改為 GitHub 上的地址 (該域名將於 2027 年 3 月到期)
+
 ### v1.4.0
 
-###### 2026/11/30
+###### 2026/11/27
 
 * `新增` 調試: 數據斷點 (值改變時暫停), 在 "變量" 視圖中右鍵屬性, 數組元素或變量選擇 "Break on Value Change", 值被寫入後腳本停在寫入之後的一句, 可設條件與命中次數 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 1.1.0+, 不適用於 Node.js 腳本)
-* `修復` 連接較慢時運行或保存較大的項目 (傳輸超過約 25 秒), 或 VSCode 的擴展進程繁忙超過 10 秒時, 設備可能被誤判為沒有回應而斷開連接的問題
 * `優化` 伴生包: 部署與製作進度通知上的 "取消" 現在會停止任務 (此前只停止等待): 等當前步驟完成後停止, 進行中的插件安裝會做完, AutoJs6 已開始的任務會等它結束, 進行中的下載會停止, 還沒開始的步驟不再做; 部署被取消時輸出面板按設備列出沒做的項, 再次部署即可補齊; 製作被取消時不寫出伴生包
 * `優化` 調試: 等待配對時的提示與 README 常見問題按 3-Probe Debugger 1.0.0 的行為更新: 手機以通知詢問, 熄屏時亮屏並全屏顯示 (鎖屏時可以直接拒絕, 允許前要先解鎖), 也可以在插件首頁回答
-* `優化` 調試: 出錯提示中的 "了解更多" 開啓項目文檔的 "調試腳本" 指南; 剛安裝的 3-Probe Debugger 還沒打開過時, 提示裏說明先在 AutoJs6 的插件中心打開它的開關
+* `優化` 調試: 出錯提示中的 "了解更多" 開啓項目文檔的 "調試腳本" 指南
 * `優化` 通信協議文檔 (protocol.md) 增補 hello 的客戶端身份字段 (`client`, `clientVersion`, `ide`) 與 AutoJs6 6.8.1+ 按客戶端類型檢查最低版本的規則, 供 AutoJs6 JetBrains 插件等其他客戶端參照; 本擴展的 hello 隨之攜帶 `client` 與 `clientVersion`
 * `優化` 通信協議文檔 (protocol.md) 增補腳本生命週期能力 `script.lifecycle` (AutoJs6 6.8.1+): 由客戶端的命令啓動的腳本開始與結束時 AutoJs6 發送的 `script` 事件, 以及請求 `script.list`, 供 AutoJs6 JetBrains 插件等其他客戶端參照; 本擴展不使用該能力, 行為不變
 * `依賴` 升級 autojs6-companion 版本 1.1.0 -> 1.2.0
@@ -400,19 +407,6 @@
 * `提示` 伴生包命令與命令行工具 `autojs6-companion` 使用同一套代碼, 匯總寫入輸出面板 "AutoJs6 Companion Pack"; 讀取官方插件索引需要 VS Code 1.82 或更高版本, 更早的版本只能檢查與離線部署
 * `新增` 伴生包命令 "伴生包: 部署到設備 (Companion Pack: Deploy to Devices)": 經 ADB 把伴生包 (`.aj6pack`) 部署到一台或多台設備, 顯示進度, 可演練; 常用的直接部署, 部署哪些部分, 插件版本, 設定分類, 插件設定, 同名文件與 AutoJs6 安裝包放在 "選項" 中; 加密設定的密碼不回顯輸入, 用後即清除 (需要 AutoJs6 6.8.1+)
 * `新增` "伴生包: 檢查 (Companion Pack: Inspect)" 核對伴生包的結構, 校驗值與簽名; "伴生包: 製作 (Companion Pack: Make)" 從官方插件索引挑選插件, 加入設定, 權限, 文件與 AutoJs6 安裝包後製作伴生包; 資源管理器中 `.aj6pack` 文件的右鍵菜單可直接檢查與部署
-
-### v1.2.0
-
-###### 2026/11/16
-
-* `新增` 調試器 "AutoJs6": 在 VSCode 中調試設備上的 JavaScript, TypeScript 與 Node.js 腳本, 支持斷點, 單步, 調用棧, 變量, 監視, 條件斷點與日誌點 (需要 AutoJs6 6.8.1+ 與 3-Probe Debugger 插件 1.0.0+)
-* `新增` "調試腳本 (Debug Script)" 命令與編輯器標題欄按鈕, 沒有 launch.json 時按 `F5` 直接調試當前文件; 可調試單個文件 (含未保存的修改), 項目與設備文件 (`autojs6fs://`)
-* `新增` 調試通道自動選擇 ADB 轉發, 區域網絡直連或經 AutoJs6 連接的隧道, 也可通過調試配置的 `transport` 指定
-* `新增` 區域網絡調試的配對密鑰: 手機上選擇 "允許並記住" 後由 VSCode 保存在機密存儲中, 電腦換地址後也不再詢問; 新增 "忘記手機的調試配對密鑰 (Forget a Phone's Debug Pairing Key)" 命令
-* `新增` Node.js 腳本啓動後自動附加 VSCode 自帶的 JavaScript 調試器, TypeScript 源文件中的斷點經源映射對應回源文件 (需要 Node.js 運行時插件 2.2.0+)
-* `新增` 子腳本可併入同一調試會話或使用獨立的調試會話 (`childSessions`), 也可附加到調用了 `debugging.waitForAttach()` 的腳本
-* `新增` "選擇調試設備 (Select Device for Debugging)" 命令, 以及插件未安裝, 未啓用或版本不兼容等情況的提示與操作入口
-* `優化` 通信協議文檔 (protocol.md) 增補遠程調試的請求 (`debug.info`, `debug.start`) 與隧道幀説明
 
 [完整更新日誌](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-zh-Hant-HK.md)
 

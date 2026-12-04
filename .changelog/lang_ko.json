@@ -18,16 +18,29 @@
     "adjustment": "조정"
   },
   "$data": {
+    "v1.4.1": {
+      "released_date": "2026/12/05",
+      "entries": [
+        {
+          "category": "fix",
+          "text": "연결이 느릴 때 큰 프로젝트를 실행하거나 저장하는 경우 (전송이 약 25초를 넘는 경우), 또는 VSCode의 확장 프로세스가 10초 넘게 바쁜 경우 기기가 응답하지 않는 것으로 잘못 판단되어 연결이 끊길 수 있던 문제 수정"
+        },
+        {
+          "category": "improvement",
+          "text": "디버깅: 설치 후 아직 열지 않은 3-Probe Debugger는 오류 메시지에서 먼저 AutoJs6의 플러그인 센터에서 스위치를 켜도록 안내함; 기기에는 연결되지만 어떤 경로로도 3-Probe Debugger에 연결되지 않을 때도 메시지 끝에 같은 단계를 안내함"
+        },
+        {
+          "category": "improvement",
+          "text": "autojs6.com으로 연결되던 링크를 GitHub 주소로 변경함 (해당 도메인은 2027년 3월에 만료됨)"
+        }
+      ]
+    },
     "v1.4.0": {
-      "released_date": "2026/11/30",
+      "released_date": "2026/11/27",
       "entries": [
         {
           "category": "feature",
           "text": "디버깅: 데이터 중단점 (값이 바뀔 때 일시 중지). \"변수\" 보기에서 속성, 배열 요소, 변수를 마우스 오른쪽 단추로 클릭해 \"Break on Value Change\"를 선택하면 값이 쓰인 뒤 쓴 문의 다음 문에서 스크립트가 일시 중지함. 조건과 적중 횟수 설정 가능 (AutoJs6 6.8.1+와 3-Probe Debugger 1.1.0+ 필요, Node.js 스크립트는 해당하지 않음)"
-        },
-        {
-          "category": "fix",
-          "text": "연결이 느릴 때 큰 프로젝트를 실행하거나 저장하는 경우 (전송이 약 25초를 넘는 경우), 또는 VSCode의 확장 프로세스가 10초 넘게 바쁜 경우 기기가 응답하지 않는 것으로 잘못 판단되어 연결이 끊길 수 있던 문제 수정"
         },
         {
           "category": "improvement",
@@ -39,7 +52,7 @@
         },
         {
           "category": "improvement",
-          "text": "디버깅: 오류 메시지의 \"자세히 알아보기\"가 프로젝트 문서의 \"스크립트 디버깅\" 가이드를 엶; 설치 후 아직 열지 않은 3-Probe Debugger는 먼저 AutoJs6의 플러그인 센터에서 스위치를 켜도록 안내함"
+          "text": "디버깅: 오류 메시지의 \"자세히 알아보기\"가 프로젝트 문서의 \"스크립트 디버깅\" 가이드를 엶"
         },
         {
           "category": "improvement",

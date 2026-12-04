@@ -18,16 +18,29 @@
     "adjustment": "Ajuste"
   },
   "$data": {
+    "v1.4.1": {
+      "released_date": "2026/12/05",
+      "entries": [
+        {
+          "category": "fix",
+          "text": "Corregida la desconexión del dispositivo, dado por inactivo por error, al ejecutar o guardar un proyecto grande con una conexión lenta (transferencia de más de unos 25 segundos), o cuando el proceso de extensiones de VSCode está ocupado más de 10 segundos"
+        },
+        {
+          "category": "improvement",
+          "text": "Depuración: con un 3-Probe Debugger recién instalado que aún no se ha abierto, el mensaje de error indica activarlo primero en el centro de plugins de AutoJs6; cuando el dispositivo es accesible pero ningún canal llega a 3-Probe Debugger, el mensaje termina con el mismo paso"
+        },
+        {
+          "category": "improvement",
+          "text": "Se reemplazaron los enlaces a autojs6.com por sus direcciones en GitHub (el dominio caduca en marzo de 2027)"
+        }
+      ]
+    },
     "v1.4.0": {
-      "released_date": "2026/11/30",
+      "released_date": "2026/11/27",
       "entries": [
         {
           "category": "feature",
           "text": "Depuración: puntos de interrupción de datos (pausar cuando cambia un valor): clic derecho en una propiedad, un elemento de un arreglo o una variable en la vista Variables y elija \"Break on Value Change\"; el script se pausa en la instrucción siguiente a la escritura, con condiciones y números de visitas (requiere AutoJs6 6.8.1+ y 3-Probe Debugger 1.1.0+, no para scripts de Node.js)"
-        },
-        {
-          "category": "fix",
-          "text": "Corregida la desconexión del dispositivo, dado por inactivo por error, al ejecutar o guardar un proyecto grande con una conexión lenta (transferencia de más de unos 25 segundos), o cuando el proceso de extensiones de VSCode está ocupado más de 10 segundos"
         },
         {
           "category": "improvement",
@@ -39,7 +52,7 @@
         },
         {
           "category": "improvement",
-          "text": "Depuración: \"Más información\" en los mensajes de error de depuración abre la guía \"Depurar scripts\" de la documentación del proyecto; con un 3-Probe Debugger recién instalado que aún no se ha abierto, el mensaje indica activarlo primero en el centro de plugins de AutoJs6"
+          "text": "Depuración: \"Más información\" en los mensajes de error de depuración abre la guía \"Depurar scripts\" de la documentación del proyecto"
         },
         {
           "category": "improvement",

@@ -380,15 +380,22 @@ Example:
 
 ## Changelog
 
+### v1.4.1
+
+###### 2026/12/05
+
+* `Fix` Fix the device being taken for unresponsive and disconnected while a large project is run or saved over a slow connection (a transfer of more than about 25 seconds), or when the extension process of VSCode is busy for more than 10 seconds
+* `Improvement` Debugging: when a newly installed 3-Probe Debugger has not been opened yet, the error message says to turn it on in the plugin center of AutoJs6 first; when the device is reachable but none of the channels reaches 3-Probe Debugger, the message ends with the same step
+* `Improvement` Updated the links to autojs6.com to their GitHub addresses (the domain expires in March 2027)
+
 ### v1.4.0
 
-###### 2026/11/30
+###### 2026/11/27
 
 * `Feature` Debugging: data breakpoints (pause when a value changes): right-click a property, an array element or a variable in the Variables view and choose "Break on Value Change"; the script pauses at the statement after the write, with conditions and hit counts (needs AutoJs6 6.8.1+ and 3-Probe Debugger 1.1.0+, not for Node.js scripts)
-* `Fix` Fix the device being taken for unresponsive and disconnected while a large project is run or saved over a slow connection (a transfer of more than about 25 seconds), or when the extension process of VSCode is busy for more than 10 seconds
 * `Improvement` Companion packs: "Cancel" on the progress notification of a deployment or a build now stops the task (it used to stop waiting only): it stops after the current step, so a plugin install under way finishes, a task AutoJs6 has started is waited for, a download under way stops, and the steps not begun are left out; a cancelled deployment lists what was left out per device in the output panel, and deploying the pack again completes it; a cancelled build writes no companion pack
 * `Improvement` Debugging: the hint while waiting for pairing and the README FAQ follow the behavior of 3-Probe Debugger 1.0.0: the phone asks in a notification, turns the screen on and asks in full screen while the screen is off (Deny works on the lock screen, allowing needs the phone unlocked first), and the question can also be answered on the plugin's home page
-* `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs; when a newly installed 3-Probe Debugger has not been opened yet, the message says to turn it on in the plugin center of AutoJs6 first
+* `Improvement` Debugging: "Learn more" in debugging error messages opens the "Debug Scripts" guide of the project docs
 * `Improvement` The protocol document (protocol.md) describes the client identity fields of the hello (`client`, `clientVersion`, `ide`) and how AutoJs6 6.8.1+ checks the minimum version by client type, for other clients such as the AutoJs6 JetBrains plugin; the extension's hello now carries `client` and `clientVersion`
 * `Improvement` The protocol document (protocol.md) describes the script lifecycle capability `script.lifecycle` (AutoJs6 6.8.1+): the `script` events AutoJs6 sends when the scripts started by a client's commands begin and end, and the `script.list` request, for other clients such as the AutoJs6 JetBrains plugin; the extension does not use it and behaves as before
 * `Dependency` Upgraded autojs6-companion version 1.1.0 -> 1.2.0
@@ -400,19 +407,6 @@ Example:
 * `Hint` The companion pack commands share their code with the command line tool `autojs6-companion` and write their summaries to the output panel "AutoJs6 Companion Pack"; reading the official plugin index needs VS Code 1.82 or newer, older versions can only inspect and deploy offline
 * `Feature` Companion pack command "Companion Pack: Deploy to Devices": deploys a companion pack (`.aj6pack`) over ADB to one or more devices, with progress and a dry run; the usual case deploys at once, and the parts to deploy, plugin versions, setting categories, plugin settings, existing files and the AutoJs6 package are under "Options"; the password of sealed settings is typed hidden and cleared after use (requires AutoJs6 6.8.1+)
 * `Feature` "Companion Pack: Inspect" checks the structure, checksums and signatures of a companion pack; "Companion Pack: Make" makes one from plugins of the official plugin index, with settings, permissions, files and an AutoJs6 package; the Explorer context menu of `.aj6pack` files inspects and deploys them directly
-
-### v1.2.0
-
-###### 2026/11/16
-
-* `Feature` "AutoJs6" debugger for JavaScript, TypeScript and Node.js scripts on the device, with breakpoints, stepping, call stack, variables, watch, conditional breakpoints and logpoints (requires AutoJs6 6.8.1+ and the 3-Probe Debugger plugin 1.0.0+)
-* `Feature` "Debug script (Debug Script)" command and editor title bar button; without a launch.json, `F5` debugs the current file. Single files (unsaved changes included), projects and device files (`autojs6fs://`) can be debugged
-* `Feature` Debug channels chosen automatically among ADB forwarding, a direct LAN connection and the tunnel of the AutoJs6 connection, or set with `transport` in the debug configuration
-* `Feature` Pairing keys for debugging over the LAN: after "Allow and remember" on the phone, VSCode keeps the key in its secret storage and the phone no longer asks, even after the computer's address changes. Add "Forget a phone's debug pairing key (Forget a Phone's Debug Pairing Key)" command
-* `Feature` Node.js scripts get the built-in JavaScript debugger of VSCode attached automatically; breakpoints in TypeScript sources map back through source maps (requires the Node.js runtime plugin 2.2.0+)
-* `Feature` Child scripts can join the same debug session or get sessions of their own (`childSessions`), and scripts that call `debugging.waitForAttach()` can be attached to
-* `Feature` "Select device for debugging (Select Device for Debugging)" command, plus messages and actions when the plugin is missing, turned off or incompatible
-* `Improvement` The protocol document (protocol.md) describes the remote debugging requests (`debug.info`, `debug.start`) and the tunnel frames
 
 [Full changelog](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension/blob/master/.changelog/CHANGELOG-en.md)
 
