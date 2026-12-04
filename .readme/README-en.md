@@ -36,6 +36,8 @@
   </p>
 </div>
 
+> **No longer maintained**: AutoJs6 announced its permanent end of maintenance on December 2, 2026 ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)), this extension is no longer updated, and the final version of AutoJs6 is 6.8.1. The source code and past discussions remain on GitHub. The domain autojs6.com no longer belongs to this project after it expires on March 23, 2027, and the online documentation links in older versions of the extension stop working then; please rely on the addresses on GitHub.
+
 ******
 
 ### AutoJs6 VSCode development extension
@@ -147,7 +149,7 @@
 
 6. Debug scripts (AutoJs6 6.8.1+)
 
-- Install and enable the 3-Probe Debugger plugin in the Plugin Center of AutoJs6; TypeScript scripts also need the TypeScript plugin, Node.js scripts need the Node.js runtime plugin 2.2.0 or later
+- Install and enable the 3-Probe Debugger plugin in the Plugin Center of AutoJs6; TypeScript scripts also need the TypeScript Engine plugin (0.7.0 or later is recommended: with 0.6.x the first compilation after the plugin starts may fail, and running the script again works), Node.js scripts need the Node.js runtime plugin 2.2.0 or later
 - Connect to the device as described above (any connection method works); by default AutoJs6 starts the debug service with the development connection, and VSCode starts it when it is off
 - Start debugging (any of these)
     - Click the "Debug Script" button in the editor title bar, or right-click a script file in the Explorer and choose that command

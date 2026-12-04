@@ -136,7 +136,7 @@
 - [x] 7.3 `CHANGELOG.md` / `README.md` 更新 (端口说明, 新命令, 配置项)
 - [x] 7.4 `protocol.md` 完整协议文档 (v1 + v2)
 - [x] 7.5 `vsce package` 生成 vsix 并真机验证 (客户端 LAN / 服务端 LAN / ADB / 二维码 / 远程文件): 2026-09-16 用户确认二维码连接与远程文件读写正常; 其余项见下文 "真机验证记录"
-- [ ] 7.6 发布到 VSCode Marketplace
+- [x] 7.6 发布到 VSCode Marketplace: 1.3.0 于 2026-11-17 上架 (含调试功能), 1.4.0 于 2026-11-27; 最后一版 1.4.1 (AutoJs6 已于 2026-12 停止维护)
 
 ## 8. 测试方法 (Test Methods)
 

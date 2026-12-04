@@ -1,8 +1,8 @@
 /**
- * Debugging scripts on a device with 3-Probe Debugger (roadmap P5.1 - P5.4 of 3-Probe Debugger, extension 1.2.0):
+ * Debugging scripts on a device with 3-Probe Debugger (roadmap P5.1 - P5.4 of 3-Probe Debugger, first released in extension 1.3.0):
  * the `autojs6` debugger, its configurations, the way to the DAP server (`adb forward`, LAN, development connection
  * tunnel), the sources of a launch, and the automatic `node` attach for Node.js scripts.
- * zh-CN: 用 3-Probe Debugger 调试设备上的脚本 (3-Probe Debugger 路线图 P5.1 - P5.4, 扩展 1.2.0): `autojs6` 调试器与其配置, 到 DAP 服务端的通道
+ * zh-CN: 用 3-Probe Debugger 调试设备上的脚本 (3-Probe Debugger 路线图 P5.1 - P5.4, 随扩展 1.3.0 首次发布): `autojs6` 调试器与其配置, 到 DAP 服务端的通道
  * (`adb forward`, 局域网, 开发连接隧道), 启动的脚本来源, 以及 Node.js 脚本的自动 `node` 附加.
  */
 

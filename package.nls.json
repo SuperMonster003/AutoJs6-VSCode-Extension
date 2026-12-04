@@ -1,5 +1,5 @@
 {
-    "extension.description": "Develop AutoJs6 scripts and projects in VSCode",
+    "extension.description": "Develop AutoJs6 scripts and projects in VSCode (no longer maintained)",
     "command.extension.viewDocument.title": "View Online Document",
     "command.extension.connect.title": "Connect",
     "command.extension.showQrCode.title": "Show QR Code",

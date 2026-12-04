@@ -1,5 +1,5 @@
 {
-    "extension.description": "使用 VSCode 开发 AutoJs6 脚本文件或项目",
+    "extension.description": "使用 VSCode 开发 AutoJs6 脚本文件或项目 (已停止维护)",
     "command.extension.viewDocument.title": "查看在线文档",
     "command.extension.connect.title": "建立设备连接",
     "command.extension.showQrCode.title": "显示连接二维码",

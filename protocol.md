@@ -1,6 +1,6 @@
 # AutoJs6 VSCode Extension - 通信协议 (Protocol)
 
-> 适用范围: AutoJs6 VSCode Extension 1.1.0+ 与 AutoJs6 6.8.0+ (协议 v2); v1 部分同样适用于旧版本; 第 3.2 节 (客户端身份) 适用于 AutoJs6 6.8.1+; 第 11 节 (调试) 适用于扩展 1.2.0+ 与 AutoJs6 6.8.1+; 第 12 节 (脚本生命周期) 适用于 AutoJs6 6.8.1+, 本扩展不使用.
+> 适用范围: AutoJs6 VSCode Extension 1.1.0+ 与 AutoJs6 6.8.0+ (协议 v2); v1 部分同样适用于旧版本; 第 3.2 节 (客户端身份) 适用于 AutoJs6 6.8.1+; 第 11 节 (调试) 适用于扩展 1.3.0+ 与 AutoJs6 6.8.1+; 第 12 节 (脚本生命周期) 适用于 AutoJs6 6.8.1+, 本扩展不使用.
 > 任何第三方工具 (如 WebStorm 插件, 命令行脚本) 均可按本文实现与 AutoJs6 的直接通信 (AutoJs6 issue #116, #482).
 
 ## 1. 连接方式与端口
@@ -163,13 +163,13 @@ AutoJs6 -> 插件:
 
 超时后关闭连接, 随后按下文的重连规则处理.
 
-传输大帧时 (插件 1.4.0+, AutoJs6 6.8.1+):
+传输大帧时 (插件 1.4.1+, AutoJs6 6.8.1+):
 
 * `ping` 与其他帧按顺序发送, 排在一个大帧之后的 `ping` 要等对端读完该帧才能得到应答. 因此 `ping` 写出之前不开始计时, 只要对端仍在收走它之前的字节 (套接字仍能写入); 对端停止收走满一个时限 (插件为 `heartbeatTimeout`, AutoJs6 为 40 s) 仍判定超时. 同时最多一个 `ping` 在等待写出.
 * 除此之外, 本端发出的内容不算对端的存活证明: 停止读取或不再应答的对端照旧超时.
 * 接收一帧的途中每 5 s 发送一次 `ping` (插件: 且不长于 `heartbeatInterval` 的三分之一), 使正忙于发送的对端能看到本端的动静. 对端的 `pong` 排在它正在发送的帧之后, 本端不等待它.
 
-更早的版本不同: AutoJs6 6.8.0 只认完整的入站消息, 一帧传输超过 60 - 80 s 时由 AutoJs6 断开. 插件 1.3.0 及更早版本 (以及 AutoJs6 JetBrains 插件 1.0.0) 的 `heartbeatTimeout` 从 `ping` 入队时算起, 一帧发送超过 25 - 30 s 时可能断开; AutoJs6 6.8.1+ 在接收途中发送的 `ping` 使它们也能保持连接.
+更早的版本不同: AutoJs6 6.8.0 只认完整的入站消息, 一帧传输超过 60 - 80 s 时由 AutoJs6 断开. 插件 1.4.0 及更早版本 (以及 AutoJs6 JetBrains 插件 1.0.0) 的 `heartbeatTimeout` 从 `ping` 入队时算起, 一帧发送超过 25 - 30 s 时可能断开; AutoJs6 6.8.1+ 在接收途中发送的 `ping` 使它们也能保持连接.
 
 ### 5.1 主动断开通告 (`bye`, v2)
 
@@ -312,7 +312,7 @@ TXT:  v=<应用版本>  p=<协议版本>  n=<设备名>  id=<设备 ID>
 插件 "客户端模式 | 局域网" 的连接列表使用 `bonjour-service` 浏览该类型, 发现的设备以 `[ 发现 ] - <设备名>` 列出 (地址为 A 记录 + SRV 端口).
 Windows 下通配 socket 的组播可能只经某一 (虚拟) 网卡发出, 因此插件会为每个 IPv4 接口分别打开一个浏览 socket. `autojs6.discovery.enabled` 可关闭发现.
 
-## 11. 调试 (`dap`, 扩展 1.2.0+ / AutoJs6 6.8.1+)
+## 11. 调试 (`dap`, 扩展 1.3.0+ / AutoJs6 6.8.1+)
 
 设备上的调试由 AutoJs6 官方插件 **3-Probe Debugger** 提供: 它在手机上运行 DAP (Debug Adapter Protocol) 服务端 (默认端口 `8347`) 与 Node.js Inspector 中继 (默认端口 `8348`), AutoJs6 负责发现插件, 在开发连接上应答调试请求并转发隧道帧. 本节写编辑器一侧的用法; AutoJs6 一侧的权威说明见 AutoJs6 仓库 `docs/dev/debug-adapter-protocol-v1.md` 的 "Development Connection Tunnel" 一节, 两者互相引用. 用户层面的用法见 README 的 "调试脚本".
 

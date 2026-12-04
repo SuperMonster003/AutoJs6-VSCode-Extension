@@ -36,6 +36,8 @@
   </p>
 </div>
 
+> **已停止維護**: AutoJs6 已於 2026 年 12 月 2 日宣布永久停止維護 ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)), 本擴充功能不再更新, AutoJs6 的最後一個版本是 6.8.1. 原始碼與歷史討論保留在 GitHub. 網域 autojs6.com 在 2027 年 3 月 23 日到期後不再屬於本專案, 舊版本擴充功能中的線上文件連結屆時失效, 請以 GitHub 上的網址為準.
+
 ******
 
 ### AutoJs6 VSCode 開發外掛
@@ -147,7 +149,7 @@
 
 6. 除錯指令碼 (AutoJs6 6.8.1+)
 
-- 在 AutoJs6 外掛中心安裝並啟用 3-Probe Debugger 外掛; TypeScript 指令碼還需要 TypeScript 外掛, Node.js 指令碼需要 Node.js 執行環境外掛 2.2.0 或更高版本
+- 在 AutoJs6 外掛中心安裝並啟用 3-Probe Debugger 外掛; TypeScript 指令碼還需要 TypeScript Engine 外掛 (建議 0.7.0 或更新版本: 0.6.x 在外掛啟動後的第一次編譯可能失敗, 再執行一次指令碼即可), Node.js 指令碼需要 Node.js 執行環境外掛 2.2.0 或更高版本
 - 按上文與裝置建立連線 (任一種方式均可); AutoJs6 預設隨開發連線開啟除錯服務, 未開啟時 VSCode 會自動開啟
 - 開始除錯 (任選其一)
     - 點選編輯器標題列的 "除錯指令碼 (Debug Script)" 按鈕, 或在檔案總管中右鍵指令碼檔案選擇該命令

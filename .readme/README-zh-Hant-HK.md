@@ -36,6 +36,8 @@
   </p>
 </div>
 
+> **已停止維護**: AutoJs6 已於 2026 年 12 月 2 日宣佈永久停止維護 ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)), 本擴展不再更新, AutoJs6 的最後一個版本是 6.8.1. 源代碼與歷史討論保留在 GitHub. 域名 autojs6.com 在 2027 年 3 月 23 日到期後不再屬於本項目, 舊版本擴展中的在線文檔鏈接屆時失效, 請以 GitHub 上的地址為準.
+
 ******
 
 ### AutoJs6 VSCode 開發插件
@@ -147,7 +149,7 @@
 
 6. 調試腳本 (AutoJs6 6.8.1+)
 
-- 在 AutoJs6 插件中心安裝並啓用 3-Probe Debugger 插件; TypeScript 腳本還需要 TypeScript 插件, Node.js 腳本需要 Node.js 運行時插件 2.2.0 或更高版本
+- 在 AutoJs6 插件中心安裝並啓用 3-Probe Debugger 插件; TypeScript 腳本還需要 TypeScript Engine 插件 (建議 0.7.0 或更高版本: 0.6.x 在插件啓動後的第一次編譯可能失敗, 再運行一次腳本即可), Node.js 腳本需要 Node.js 運行時插件 2.2.0 或更高版本
 - 按上文與設備建立連接 (任一種方式均可); AutoJs6 默認隨開發連接開啓調試服務, 未開啓時 VSCode 會自動開啓
 - 開始調試 (任選其一)
     - 點擊編輯器標題欄的 "調試腳本 (Debug Script)" 按鈕, 或在資源管理器中右鍵腳本文件選擇該命令

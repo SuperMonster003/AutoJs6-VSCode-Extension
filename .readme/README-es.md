@@ -36,6 +36,8 @@
   </p>
 </div>
 
+> **Sin mantenimiento**: AutoJs6 anunció el fin definitivo de su mantenimiento el 2 de diciembre de 2026 ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)); esta extensión ya no se actualiza y la última versión de AutoJs6 es la 6.8.1. El código fuente y las discusiones anteriores siguen en GitHub. El dominio autojs6.com dejará de pertenecer al proyecto cuando caduque el 23 de marzo de 2027, y los enlaces a la documentación en línea de las versiones anteriores de la extensión dejarán de funcionar entonces; usa las direcciones de GitHub.
+
 ******
 
 ### Extensión de desarrollo de AutoJs6 VSCode
@@ -147,7 +149,7 @@
 
 6. Depurar scripts (AutoJs6 6.8.1+)
 
-- Instala y habilita el plugin 3-Probe Debugger en el Centro de plugins de AutoJs6; los scripts TypeScript también necesitan el plugin TypeScript, y los scripts Node.js el plugin de entorno de ejecución Node.js 2.2.0 o posterior
+- Instala y habilita el plugin 3-Probe Debugger en el Centro de plugins de AutoJs6; los scripts TypeScript también necesitan el plugin TypeScript Engine (se recomienda 0.7.0 o posterior: con 0.6.x la primera compilación tras iniciarse el plugin puede fallar, y basta con volver a ejecutar el script), y los scripts Node.js el plugin de entorno de ejecución Node.js 2.2.0 o posterior
 - Conecta el dispositivo como se describe arriba (sirve cualquier modo de conexión); de forma predeterminada AutoJs6 inicia el servicio de depuración con la conexión de desarrollo, y VSCode lo inicia si está detenido
 - Iniciar la depuración (cualquiera de estas opciones)
     - Haz clic en el botón "Debug Script" de la barra de título del editor, o haz clic derecho en un archivo de script en el Explorador y elige ese comando

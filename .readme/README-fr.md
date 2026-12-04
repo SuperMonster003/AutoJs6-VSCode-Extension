@@ -36,6 +36,8 @@
   </p>
 </div>
 
+> **Plus maintenu**: AutoJs6 a annoncé l'arrêt définitif de sa maintenance le 2 décembre 2026 ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)); cette extension n'est plus mise à jour, et la dernière version d'AutoJs6 est la 6.8.1. Le code source et les discussions passées restent sur GitHub. Le domaine autojs6.com n'appartiendra plus au projet après son expiration le 23 mars 2027, et les liens vers la documentation en ligne des anciennes versions de l'extension cesseront alors de fonctionner; fiez-vous aux adresses sur GitHub.
+
 ******
 
 ### Extension de développement AutoJs6 VSCode
@@ -147,7 +149,7 @@
 
 6. Déboguer des scripts (AutoJs6 6.8.1+)
 
-- Installez et activez le plugin 3-Probe Debugger dans le Centre des plugins de AutoJs6; les scripts TypeScript nécessitent aussi le plugin TypeScript, les scripts Node.js le plugin d'exécution Node.js 2.2.0 ou ultérieur
+- Installez et activez le plugin 3-Probe Debugger dans le Centre des plugins de AutoJs6; les scripts TypeScript nécessitent aussi le plugin TypeScript Engine (0.7.0 ou ultérieur recommandé: avec 0.6.x, la première compilation après le démarrage du plugin peut échouer, et il suffit de relancer le script), les scripts Node.js le plugin d'exécution Node.js 2.2.0 ou ultérieur
 - Connectez l'appareil comme décrit ci-dessus (n'importe quel mode de connexion); par défaut, AutoJs6 démarre le service de débogage avec la connexion de développement, et VSCode le démarre s'il est arrêté
 - Démarrer le débogage (au choix)
     - Cliquez sur le bouton "Debug Script" de la barre de titre de l'éditeur, ou faites un clic droit sur un fichier de script dans l'Explorateur et choisissez cette commande
