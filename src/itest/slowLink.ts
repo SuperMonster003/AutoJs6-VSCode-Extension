@@ -6,11 +6,13 @@
  *
  *     npm run compile && node out/itest/slowLink.js <adb serial> [KiB per second]
  *
- * Needs a debuggable AutoJs6 (run-as): server mode is started by a script of the host when it is not running yet and put
- * back afterwards; the project folder on the device is deleted. Prints PASS / FAIL and key numbers only. The project is
+ * Server mode is started by a script of the host when it is not running yet and put back afterwards (a debug build of
+ * AutoJs6 runs it from its private files with run-as, a released one from /sdcard/Download with its storage permission);
+ * the project folder on the device is deleted. Prints PASS / FAIL and key numbers only. The project is
  * sent right after connecting, because AutoJs6 before 6.8.1 pings only 20 - 40 s after the last whole message; a rate
  * under 600 KiB/s needs AutoJs6 6.8.1 (older ones drop the connection after 60 - 80 s without a whole message).
- * zh-CN: 需要可调试的 AutoJs6 (run-as): 服务端模式未运行时由宿主脚本开启, 之后恢复原状; 设备上的项目目录会删除. 只打印通过 / 失败与关键数值.
+ * zh-CN: 服务端模式未运行时由宿主脚本开启, 之后恢复原状 (debug 构建的 AutoJs6 经 run-as 从私有目录运行该脚本, 发布版凭存储权限从 /sdcard/Download 运行);
+ * 设备上的项目目录会删除. 只打印通过 / 失败与关键数值.
  * 连接后立即发送项目, 因为 6.8.1 之前的 AutoJs6 在最后一条完整消息 20 - 40 s 之后才发 ping; 低于 600 KiB/s 的速率需要 AutoJs6 6.8.1
  * (更早的版本在 60 - 80 s 没有完整消息时断开).
  */
@@ -27,6 +29,7 @@ const PKG = 'org.autojs.autojs6';
 const RUN_INTENT = `${PKG}/org.autojs.autojs.external.open.RunIntentActivity`;
 const HELPER = 'files/vscode-slow-link-helper.js';
 const TMP = '/data/local/tmp/aj6-slow-link.js';
+const SHARED_HELPER = '/sdcard/Download/aj6-slow-link-helper.js';
 const MARKER = 'AJ6SLOWLINK';
 const FILE_BYTES = 36 * 1024 * 1024;
 const QUIET = 40_000;
@@ -53,6 +56,14 @@ function adb(...args: string[]): string {
 
 const shell = (command: string) => adb('shell', command);
 
+let isDebuggable: boolean | undefined;
+
+/** Whether run-as works for AutoJs6 (a debug build); a released one reads the helper from shared storage. zh-CN: AutoJs6 能否 run-as (debug 构建); 发布版从共享存储读取助手脚本. */
+function debuggable(): boolean {
+    isDebuggable ??= shell(`run-as ${PKG} id`).includes('uid=');
+    return isDebuggable;
+}
+
 /** Runs a script of the host that starts or stops server mode. zh-CN: 运行宿主脚本以开启或停止服务端模式. */
 async function helper(mode: 'start' | 'stop', normally = 'true'): Promise<RegExpMatchArray | null> {
     const script = `
@@ -76,11 +87,15 @@ console.log('${MARKER} ${mode} before=' + before + ' listening=' + svc.isServerS
 `;
     const local = path.join(os.tmpdir(), `aj6-slow-link-${process.pid}.js`);
     fs.writeFileSync(local, script);
-    adb('push', local, TMP);
+    if (debuggable()) {
+        adb('push', local, TMP);
+        shell(`chmod 644 ${TMP} && run-as ${PKG} sh -c 'mkdir -p files && cp ${TMP} ${HELPER}'; rm -f ${TMP}`);
+    } else {
+        adb('push', local, SHARED_HELPER);
+    }
     fs.unlinkSync(local);
-    shell(`chmod 644 ${TMP} && run-as ${PKG} sh -c 'mkdir -p files && cp ${TMP} ${HELPER}'; rm -f ${TMP}`);
     adb('logcat', '-c');
-    shell(`am start -n ${RUN_INTENT} -e path /data/user/0/${PKG}/${HELPER}`);
+    shell(`am start -n ${RUN_INTENT} -e path ${debuggable() ? `/data/user/0/${PKG}/${HELPER}` : SHARED_HELPER}`);
     for (let waited = 0; waited < 25_000; waited += 500) {
         await sleep(500);
         const match = adb('logcat', '-d').match(new RegExp(`${MARKER} ${mode} before=(\\w+) listening=(\\w+) normally=(\\w+)`));
@@ -219,7 +234,7 @@ async function main() {
         if (started![1] === 'false') {
             report('server mode off again', (await helper('stop', started![3]))?.[2] === 'false');
         }
-        shell(`run-as ${PKG} rm -f ${HELPER}`);
+        shell(debuggable() ? `run-as ${PKG} rm -f ${HELPER}` : `rm -f ${SHARED_HELPER}`);
         if (remote) shell(`rm -rf ${remote}`);
         report('the project on the device is deleted', !!remote && !shell(`ls -d ${remote} 2>/dev/null`).trim());
         fs.rmSync(path.dirname(folder), { recursive: true, force: true });

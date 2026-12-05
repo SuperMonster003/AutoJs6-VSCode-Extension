@@ -96,6 +96,8 @@ async function main() {
             AJ6_ITEST_RESULT: result,
             AJ6_ITEST_WORKSPACE: workspace,
             AJ6_ITEST_DEVICE_SCRIPT: path.join(root, '.internal', 'debug_device.py'),
+            // The extension's output channels are written here (the `stopped-probe-hint` scenario reads its message). zh-CN: 扩展的输出面板写在这里 (`stopped-probe-hint` 场景读取其中的提示).
+            AJ6_ITEST_LOGS: path.join(userData, 'logs'),
             ...(process.env.AJ6_ITEST_STATE ? { AJ6_ITEST_STATE: path.resolve(process.env.AJ6_ITEST_STATE) } : {}),
             ...pairing,
         },

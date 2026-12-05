@@ -581,6 +581,62 @@ function api(): any {
     return vscode.extensions.getExtension('003.autojs6-vscode-ext')!.exports;
 }
 
+/** The lines `debug preparation failed: ...` in the extension's debug output of this run. zh-CN: 本次运行中扩展调试输出里的 `debug preparation failed: ...` 行. */
+function preparationErrors(): string[] {
+    const found: string[] = [];
+    const walk = (dir: string) => {
+        for (const entry of dir && fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                walk(full);
+            } else if (entry.name.endsWith('AutoJs6 VSCode Extension Debug.log')) {
+                found.push(...fs.readFileSync(full, 'utf8').split(/\r?\n/).filter(l => l.includes('debug preparation failed:')));
+            }
+        }
+    };
+    walk(process.env.AJ6_ITEST_LOGS || '');
+    return found;
+}
+
+function probeStopped(): boolean {
+    return /\bstopped=true\b/.test(adbShell('dumpsys', 'package', PROBE));
+}
+
+/**
+ * 3-Probe N1 (T304, extension d966252) on the device: while 3-Probe Debugger is in the Android stopped state (as after a
+ * new install; `am force-stop` puts it there as well), AutoJs6 answers `activation_required`, no session starts, and the
+ * extension's message carries the first-open hint. Opening 3-Probe Debugger once, as the hint says, ends the state, and
+ * the same launch then reaches its breakpoint. Not in the default list, because it stops the plugin.
+ * zh-CN: 3-Probe N1 (T304, 扩展 d966252) 的真机检查: 3-Probe Debugger 处于 Android 停止状态时 (刚安装时如此, `am force-stop` 也会进入该状态),
+ * AutoJs6 应答 `activation_required`, 不启动会话, 扩展的提示里带 "先打开一次" 这一句. 照提示打开一次 3-Probe Debugger 即解除停止状态, 同样的启动随后停在断点.
+ * 会停止插件, 所以不在默认列表里.
+ */
+async function stoppedProbeHint() {
+    const label = 'stopped-probe-hint';
+    const device = api().devices.devices[0];
+    const file = path.join(workspace, 'rhino', 'demo.js');
+    adbShell('am', 'force-stop', PROBE);
+    await sleep(1_000);
+    check(probeStopped(), `${label}: 3-Probe Debugger is in the stopped state`);
+    const info = await device.request('debug.info', {});
+    check(info?.reason === 'activation_required', `${label}: AutoJs6 answers activation_required`, `available ${info?.available}, state ${info?.state}, reason ${info?.reason}`);
+    const seen = preparationErrors().length;
+    const before = sessions.size;
+    const started = await vscode.debug.startDebugging(folder(), { type: 'autojs6', request: 'launch', name: label, program: file });
+    await sleep(2_000);
+    check(!started && sessionsOf([ 'autojs6' ], before).length === 0, `${label}: no session starts`, `startDebugging ${started}`);
+    const message = await until(() => preparationErrors().slice(seen).find(l => l.includes('3-Probe Debugger')), 15_000, 'the message in the extension log').catch(() => '');
+    const activation = [ 'has to be activated first', '需要先激活' ].some(s => message.includes(s));
+    const hint = [ 'A newly installed 3-Probe Debugger has to be opened once on the device first', '刚安装的 3-Probe Debugger 需要先在设备上打开一次' ].some(s => message.includes(s));
+    check(activation && hint, `${label}: the message is activation_required with the first-open hint`, `activation ${activation}, hint ${hint}`);
+    adbShell('monkey', '-p', PROBE, '-c', 'android.intent.category.LAUNCHER', '1');
+    await sleep(3_000);
+    adbShell('monkey', '-p', 'org.autojs.autojs6', '-c', 'android.intent.category.LAUNCHER', '1');
+    await sleep(2_000);
+    check(!probeStopped(), `${label}: opening 3-Probe Debugger once ends the stopped state`);
+    await rhinoFile(`${label} (after opening)`, {}, 'adb');
+}
+
 let lanDeviceId: string | undefined;
 
 /**
@@ -781,6 +837,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     'e4-logpoint': logpoint,
     'e4-inspect': inspect,
     'e4-reconnect': reconnect,
+    'stopped-probe-hint': stoppedProbeHint,
     'lan-key-js': lanKeyFile,
     'lan-node': lanNode,
     'lan-tunnel-js': lanTunnelFile,

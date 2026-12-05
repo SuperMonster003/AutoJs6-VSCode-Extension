@@ -18,14 +18,17 @@ forwards are removed. `lan` moves the debug service to the LAN without token mod
 service off) and stores a paired record for the computer without the phone (debug package of 3-Probe Debugger, decision
 T144); the pairing key and the record id go into the state file only, never to the output, and `restore` revokes the
 record. `token on` / `token off` (after `lan`) switches the token mode of the LAN listener and the service off, so that
-the next open uses it (the `lan-token` scenario runs it). Output: one line per step, PASS / FAIL with key values only.
+the next open uses it (the `lan-token` scenario runs it). Without --host the installed AutoJs6 stays; a released
+(not debuggable) one runs the helper script from shared storage instead of its private files. Output: one line per
+step, PASS / FAIL with key values only.
 
 zh-CN: 为调试集成测试 (3-Probe 路线图 P5) 准备测试设备, 结束后恢复. `prepare` 备份现装的 AutoJs6 (以及 --node 替换的 Node.js 运行时插件) 并记 md5,
 安装给定的 debug 包, 启动一次 3-Probe Debugger (激活), 在 AutoJs6 插件中心打开它, 开启 AutoJs6 服务端模式 (端口 7347), 并把设备样例文件推到
 /sdcard/Download/probe-vscode. `restore` 逆向恢复: 调试服务与服务端模式回到运行前的状态, 恢复插件中心的选择, 原本未装的 3-Probe Debugger 被卸载, 重新安装备份并核对 md5,
 删除样例文件与端口转发. `lan` 让调试服务下次打开时监听局域网且不用令牌模式 (会先关闭服务), 并不经手机为这台电脑保存一条配对记录 (3-Probe Debugger
 的 debug 包, 决策 T144); 配对密钥与记录 id 只写进状态文件, 从不输出, `restore` 会撤销这条记录. `token on` / `token off` (在 `lan` 之后) 切换局域网
-监听的令牌模式并关闭服务, 让下次打开时生效 (`lan-token` 场景调用它). 输出每步一行, 只有通过 / 失败与关键数值.
+监听的令牌模式并关闭服务, 让下次打开时生效 (`lan-token` 场景调用它). 不给 --host 时保留现装的 AutoJs6; 发布版 (不可调试) 的 AutoJs6 从共享存储
+而不是私有目录运行助手脚本. 输出每步一行, 只有通过 / 失败与关键数值.
 """
 
 import argparse
@@ -47,6 +50,7 @@ E2E_PAIR = 'io.github.supermonster003.autojs6.plugin.three.probe.debugger.e2e.PA
 E2E_REVOKE = 'io.github.supermonster003.autojs6.plugin.three.probe.debugger.e2e.REVOKE'
 SAMPLES = '/sdcard/Download/probe-vscode'
 HELPER = 'files/probe-vscode-helper.js'
+SHARED_HELPER = f'{SAMPLES}/probe-vscode-helper.js'
 MARKER = 'AJ6VSC'
 
 HELPER_SCRIPT = """
@@ -165,11 +169,29 @@ def bring_to_front(serial, package):
     time.sleep(2)
 
 
+_DEBUGGABLE = {}
+
+
+def host_debuggable(serial):
+    """Whether run-as works for AutoJs6 (a debug build). zh-CN: AutoJs6 能否 run-as (debug 构建)."""
+    if serial not in _DEBUGGABLE:
+        _DEBUGGABLE[serial] = 'uid=' in shell(serial, f'run-as {HOST} id')
+    return _DEBUGGABLE[serial]
+
+
 def run_helper(serial, mode, pattern, timeout=40):
     script = HELPER_SCRIPT.replace('%MODE%', mode).replace('%MARKER%', MARKER).replace('%PLUGIN%', PLUGIN)
-    adb(serial, 'shell', f'run-as {HOST} sh -c "mkdir -p files && cat > {HELPER}"', stdin=script.encode(), check=False)
+    if host_debuggable(serial):
+        adb(serial, 'shell', f'run-as {HOST} sh -c "mkdir -p files && cat > {HELPER}"', stdin=script.encode(), check=False)
+        script_path = f'/data/user/0/{HOST}/{HELPER}'
+    else:
+        # A released AutoJs6 is not debuggable: the script goes to shared storage, which AutoJs6 reads with its storage
+        # permission; `restore` deletes the folder. zh-CN: 发布版 AutoJs6 不可调试: 脚本放到共享存储 (AutoJs6 凭存储权限读取), `restore` 删除该目录.
+        shell(serial, f'mkdir -p {SAMPLES}')
+        adb(serial, 'shell', f'cat > {SHARED_HELPER}', stdin=script.encode(), check=False)
+        script_path = SHARED_HELPER
     adb(serial, 'logcat', '-c', check=False)
-    shell(serial, f'am start -n {RUN_INTENT} -e path /data/user/0/{HOST}/{HELPER}')
+    shell(serial, f'am start -n {RUN_INTENT} -e path {script_path}')
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         for line in adb(serial, 'logcat', '-d', check=False).splitlines():
@@ -315,18 +337,28 @@ def restore(args):
     if not state.get('pluginInstalledBefore'):
         out = adb(serial, 'uninstall', PLUGIN, check=False)
         failures += not report('Success' in out, 'uninstall 3-Probe Debugger')
+    check = state_file.parent / 'device-backup' / 'check.apk'
+
+    def installed_md5(package):
+        paths = [l[8:].strip() for l in shell(serial, f'pm path {package}').splitlines() if l.startswith('package:')]
+        if not paths:
+            return None
+        adb(serial, 'pull', paths[0], str(check))
+        value = md5(check)
+        check.unlink()
+        return value
+
     for package, info in state.get('backups', {}).items():
         if not info:
             continue
+        # A package the run did not replace (no --host / --node) stays as it is: reinstalling it would only change its
+        # update time. zh-CN: 本次没有替换的包 (未给 --host / --node) 保持原样: 重装只会改变它的更新时间.
+        if installed_md5(package) == info['md5']:
+            report(True, f'{package} unchanged', f"md5 {info['md5'][:8]}, not reinstalled")
+            continue
         ok, line = install(serial, info['apk'])
-        paths = [l[8:].strip() for l in shell(serial, f'pm path {package}').splitlines() if l.startswith('package:')]
-        check = state_file.parent / 'device-backup' / 'check.apk'
-        same = False
-        if ok and paths:
-            adb(serial, 'pull', paths[0], str(check))
-            same = md5(check) == info['md5']
-            check.unlink()
-        failures += not report(ok and same, f'reinstall {package}', f"md5 {info['md5'][:8]} {'matches' if same else 'differs'}")
+        same = ok and installed_md5(package) == info['md5']
+        failures += not report(same, f'reinstall {package}', f"md5 {info['md5'][:8]} {'matches' if same else 'differs'}")
     shell(serial, f'rm -rf {SAMPLES}')
     report(True, 'device samples removed', SAMPLES)
     return 1 if failures else 0
